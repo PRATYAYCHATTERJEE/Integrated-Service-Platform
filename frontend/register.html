@@ -1,0 +1,292 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Create Account | ServiceHub</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- Registration CSS -->
+    <link rel="stylesheet" href="css/register.css">
+</head>
+
+<body>
+
+    <main class="register-page">
+
+        <!-- LEFT PANEL -->
+        <section class="register-left">
+
+            <a href="index.html" class="logo">
+                <span class="logo-icon">
+                    <i class="fa-solid fa-layer-group"></i>
+                </span>
+                <span>Service<span class="logo-highlight">Hub</span></span>
+            </a>
+
+            <div class="register-welcome">
+
+                <span class="welcome-tag">JOIN OUR COMMUNITY</span>
+
+                <h1>
+                    Start Your
+                    <span>Journey With Us.</span>
+                </h1>
+
+                <p>
+                    Create your account and discover a smarter
+                    way to access education, room rental and
+                    domestic help services.
+                </p>
+
+                <div class="register-benefits">
+
+                    <div>
+                        <i class="fa-solid fa-user-plus"></i>
+                        <span>Simple account registration</span>
+                    </div>
+
+                    <div>
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <span>Secure account access</span>
+                    </div>
+
+                    <div>
+                        <i class="fa-solid fa-users"></i>
+                        <span>One connected community</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <p class="register-copyright">
+                © 2026 ServiceHub. All rights reserved.
+            </p>
+
+        </section>
+
+
+        <!-- RIGHT PANEL -->
+        <section class="register-right">
+
+            <div class="register-card">
+
+                <div class="register-heading">
+
+                    <h2>Create Your Account</h2>
+
+                    <p>
+                        Fill in your details to get started.
+                    </p>
+
+                </div>
+
+
+                <!-- ROLE SELECTION -->
+                <div class="role-label">
+                    I want to register as
+                </div>
+
+                <div class="role-selection">
+
+                    <button
+                        type="button"
+                        class="role-btn active"
+                        data-role="STUDENT">
+
+                        <i class="fa-solid fa-user-graduate"></i>
+                        <span>Student</span>
+
+                    </button>
+
+                    <button
+                        type="button"
+                        class="role-btn"
+                        data-role="TEACHER">
+
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                        <span>Teacher</span>
+
+                    </button>
+
+                </div>
+
+
+                <!-- REGISTRATION FORM -->
+                <form id="registerForm">
+
+                    <div class="input-group">
+
+                        <label for="fullName">Full Name</label>
+
+                        <div class="input-wrapper">
+
+                            <i class="fa-regular fa-user"></i>
+
+                            <input
+                                type="text"
+                                id="fullName"
+                                placeholder="Enter your full name"
+                                required
+                                minlength="2"
+                            >
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="input-group">
+
+                        <label for="email">Email Address</label>
+
+                        <div class="input-wrapper">
+
+                            <i class="fa-regular fa-envelope"></i>
+
+                            <input
+                                type="email"
+                                id="email"
+                                placeholder="Enter your email address"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="input-group">
+
+                        <label for="password">Password</label>
+
+                        <div class="input-wrapper">
+
+                            <i class="fa-solid fa-lock"></i>
+
+                            <input
+                                type="password"
+                                id="password"
+                                placeholder="Create a password"
+                                required
+                                minlength="8"
+                            >
+
+                            <button
+                                type="button"
+                                class="password-toggle"
+                                id="togglePassword"
+                                aria-label="Show password">
+
+                                <i class="fa-regular fa-eye"></i>
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="input-group">
+
+                        <label for="confirmPassword">Confirm Password</label>
+
+                        <div class="input-wrapper">
+
+                            <i class="fa-solid fa-lock"></i>
+
+                            <input
+                                type="password"
+                                id="confirmPassword"
+                                placeholder="Re-enter your password"
+                                required
+                                minlength="8"
+                            >
+
+                            <button
+                                type="button"
+                                class="password-toggle"
+                                id="toggleConfirmPassword"
+                                aria-label="Show confirm password">
+
+                                <i class="fa-regular fa-eye"></i>
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <label class="terms-label">
+
+                        <input type="checkbox" id="terms" required>
+
+                        <span>
+                            I agree to the
+                            <a href="#">Terms and Conditions</a>
+                            and
+                            <a href="#">Privacy Policy</a>.
+                        </span>
+
+                    </label>
+
+
+                    <button
+                        type="submit"
+                        class="register-submit"
+                        id="registerButton">
+
+                        <span>Create Account</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+
+                    </button>
+
+
+                    <div
+                        id="registerMessage"
+                        class="register-message"
+                        role="status"
+                        aria-live="polite">
+                    </div>
+
+                </form>
+
+
+                <div class="login-prompt">
+
+                    Already have an account?
+
+                    <a href="login.html">Login Here</a>
+
+                </div>
+
+
+                <a href="index.html" class="back-home">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    Back to Home
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- Registration JavaScript -->
+    <script src="js/register.js"></script>
+
+</body>
+</html>

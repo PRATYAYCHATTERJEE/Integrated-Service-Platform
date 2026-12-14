@@ -1,0 +1,432 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Teacher Application | ServiceHub</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- Leaflet Map CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <link rel="stylesheet" href="css/teacher-register.css">
+</head>
+
+<body>
+
+<header class="application-navbar">
+
+    <a href="index.html" class="logo">
+        <span class="logo-icon">
+            <i class="fa-solid fa-layer-group"></i>
+        </span>
+        <span>Service<span class="logo-highlight">Hub</span></span>
+    </a>
+
+    <a href="register.html" class="back-link">
+        <i class="fa-solid fa-arrow-left"></i>
+        Back
+    </a>
+
+</header>
+
+
+<main class="application-container">
+
+    <div class="application-heading">
+
+        <span class="section-tag">TEACHER VERIFICATION PROGRAM</span>
+
+        <h1>Teacher Registration</h1>
+
+        <p>
+            Complete your professional profile to apply as a teacher
+            on our platform. Your application will be reviewed by our admin team.
+        </p>
+
+        <div class="application-status">
+            <i class="fa-solid fa-shield-halved"></i>
+            Admin verification required before dashboard access.
+        </div>
+
+    </div>
+
+
+    <form id="teacherApplicationForm">
+
+        <!-- =================================
+             SECTION 1: PERSONAL INFORMATION
+        ================================== -->
+
+        <section class="form-section">
+
+            <div class="section-title">
+                <span class="section-number">01</span>
+                <div>
+                    <h2>Personal Information</h2>
+                    <p>Tell us about yourself.</p>
+                </div>
+            </div>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="fullName">Full Name *</label>
+                    <input type="text" id="fullName" name="fullName" required placeholder="Enter your full name">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address *</label>
+                    <input type="email" id="email" name="email" required placeholder="Enter your email">
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Mobile Number *</label>
+                    <input type="tel" id="phone" name="phone" required placeholder="Enter mobile number">
+                </div>
+
+                <div class="form-group">
+                    <label for="dateOfBirth">Date of Birth *</label>
+                    <input type="date" id="dateOfBirth" name="dateOfBirth" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="gender">Gender *</label>
+                    <select id="gender" name="gender" required>
+                        <option value="">Select gender</option>
+                        <option value="MALE">Male</option>
+                        <option value="FEMALE">Female</option>
+                        <option value="OTHER">Other</option>
+                        <option value="PREFER_NOT_TO_SAY">Prefer not to say</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="profilePhoto">Profile Photograph *</label>
+                    <input type="file" id="profilePhoto" name="profilePhoto" accept="image/*" required>
+                    <small>Upload a clear recent photograph.</small>
+                </div>
+
+            </div>
+
+            <div class="form-group full-width">
+                <label for="bio">About Yourself *</label>
+                <textarea id="bio" name="bio" rows="4" required placeholder="Write a short introduction about yourself and your teaching approach..."></textarea>
+            </div>
+
+        </section>
+
+
+        <!-- =================================
+             SECTION 2: EDUCATION
+        ================================== -->
+
+        <section class="form-section">
+
+            <div class="section-title">
+                <span class="section-number">02</span>
+                <div>
+                    <h2>Educational Qualifications</h2>
+                    <p>Provide your academic background.</p>
+                </div>
+            </div>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="qualification">Highest Qualification *</label>
+                    <select id="qualification" name="qualification" required>
+                        <option value="">Select qualification</option>
+                        <option value="HIGHER_SECONDARY">Higher Secondary</option>
+                        <option value="DIPLOMA">Diploma</option>
+                        <option value="BACHELOR">Bachelor's Degree</option>
+                        <option value="MASTER">Master's Degree</option>
+                        <option value="DOCTORATE">Doctorate / PhD</option>
+                        <option value="OTHER">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="institution">College / University *</label>
+                    <input type="text" id="institution" name="institution" required placeholder="Institution name">
+                </div>
+
+                <div class="form-group">
+                    <label for="specialization">Specialization / Degree *</label>
+                    <input type="text" id="specialization" name="specialization" required placeholder="e.g. B.Sc Mathematics">
+                </div>
+
+                <div class="form-group">
+                    <label for="graduationYear">Year of Completion *</label>
+                    <input type="number" id="graduationYear" name="graduationYear" min="1950" max="2100" required placeholder="e.g. 2024">
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="educationCertificate">Educational Certificate *</label>
+                    <input type="file" id="educationCertificate" name="educationCertificate" accept=".pdf,.jpg,.jpeg,.png" required>
+                    <small>Upload your highest qualification certificate.</small>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================
+             SECTION 3: TEACHING INFORMATION
+        ================================== -->
+
+        <section class="form-section">
+
+            <div class="section-title">
+                <span class="section-number">03</span>
+                <div>
+                    <h2>Teaching Information</h2>
+                    <p>Tell students what and how you teach.</p>
+                </div>
+            </div>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="experience">Teaching Experience *</label>
+                    <select id="experience" name="experience" required>
+                        <option value="">Select experience</option>
+                        <option value="FRESHER">Fresher</option>
+                        <option value="LESS_THAN_1">Less than 1 year</option>
+                        <option value="1_TO_3">1–3 years</option>
+                        <option value="3_TO_5">3–5 years</option>
+                        <option value="5_TO_10">5–10 years</option>
+                        <option value="MORE_THAN_10">More than 10 years</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="teachingMode">Teaching Mode *</label>
+                    <select id="teachingMode" name="teachingMode" required>
+                        <option value="">Select mode</option>
+                        <option value="ONLINE">Online</option>
+                        <option value="OFFLINE">Offline</option>
+                        <option value="BOTH">Both</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="classes">Classes / Academic Levels *</label>
+                    <input type="text" id="classes" name="classes" required placeholder="e.g. Class 6–12, College">
+                </div>
+
+                <div class="form-group">
+                    <label for="languages">Teaching Languages *</label>
+                    <input type="text" id="languages" name="languages" required placeholder="e.g. English, Bengali, Hindi">
+                </div>
+
+            </div>
+
+            <div class="form-group full-width">
+                <label for="subjects">Subjects You Teach *</label>
+                <textarea id="subjects" name="subjects" rows="3" required placeholder="Enter your subjects, separated by commas. Example: Mathematics, Physics, Chemistry"></textarea>
+            </div>
+
+            <div class="form-group full-width">
+                <label for="experienceCertificate">Teaching Experience Certificate</label>
+                <input type="file" id="experienceCertificate" name="experienceCertificate" accept=".pdf,.jpg,.jpeg,.png">
+                <small>Optional, if available.</small>
+            </div>
+
+        </section>
+
+
+        <!-- =================================
+             SECTION 4: ADDRESS AND LOCATION
+        ================================== -->
+
+        <section class="form-section">
+
+            <div class="section-title">
+                <span class="section-number">04</span>
+                <div>
+                    <h2>Address & Location</h2>
+                    <p>Provide your complete address and map location.</p>
+                </div>
+            </div>
+
+            <div class="form-group full-width">
+
+                <label for="fullAddress">Complete Address *</label>
+
+                <textarea
+                    id="fullAddress"
+                    name="fullAddress"
+                    rows="4"
+                    required
+                    placeholder="Enter your complete address including house number, street, village, city, district, state and PIN code..."
+                ></textarea>
+
+            </div>
+
+
+            <div class="form-group full-width">
+
+                <label>Exact Map Location *</label>
+
+                <p class="field-description">
+                    Search for your location or click on the map to place your location pin.
+                </p>
+
+                <div class="map-search">
+
+                    <input
+                        type="text"
+                        id="mapSearch"
+                        placeholder="Search for your area, city or PIN code..."
+                    >
+
+                    <button type="button" id="searchLocation">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        Search
+                    </button>
+
+                </div>
+
+                <div id="teacherMap"></div>
+
+                <div class="map-actions">
+
+                    <button type="button" id="useCurrentLocation">
+                        <i class="fa-solid fa-location-crosshairs"></i>
+                        Use My Current Location
+                    </button>
+
+                    <span id="mapStatus">No location selected yet.</span>
+
+                </div>
+
+                <input type="hidden" id="latitude" name="latitude" required>
+                <input type="hidden" id="longitude" name="longitude" required>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================
+             SECTION 5: IDENTITY VERIFICATION
+        ================================== -->
+
+        <section class="form-section">
+
+            <div class="section-title">
+                <span class="section-number">05</span>
+                <div>
+                    <h2>Identity Verification</h2>
+                    <p>Upload a document to verify your identity.</p>
+                </div>
+            </div>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="idType">Identity Document Type *</label>
+                    <select id="idType" name="idType" required>
+                        <option value="">Select document</option>
+                        <option value="AADHAAR">Aadhaar Card</option>
+                        <option value="PASSPORT">Passport</option>
+                        <option value="VOTER_ID">Voter ID</option>
+                        <option value="DRIVING_LICENSE">Driving Licence</option>
+                        <option value="OTHER">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="identityDocument">Identity Document *</label>
+                    <input type="file" id="identityDocument" name="identityDocument" accept=".pdf,.jpg,.jpeg,.png" required>
+                    <small>Upload a clear document image or PDF.</small>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================
+             SECTION 6: ACCOUNT SECURITY
+        ================================== -->
+
+        <section class="form-section">
+
+            <div class="section-title">
+                <span class="section-number">06</span>
+                <div>
+                    <h2>Account Security</h2>
+                    <p>Create your teacher account password.</p>
+                </div>
+            </div>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="password">Create Password *</label>
+                    <input type="password" id="password" name="password" minlength="8" required placeholder="Enter password">
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm Password *</label>
+                    <input type="password" id="confirmPassword" name="confirmPassword" minlength="8" required placeholder="Confirm password">
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================
+             SUBMISSION
+        ================================== -->
+
+        <div class="application-submit">
+
+            <label class="declaration">
+                <input type="checkbox" id="declaration" required>
+
+                <span>
+                    I confirm that the information and documents provided
+                    are accurate and genuine.
+                </span>
+            </label>
+
+            <button type="submit" id="submitApplication">
+                Submit Teacher Application
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+
+            <div id="applicationMessage" role="status" aria-live="polite"></div>
+
+            <p>
+                Your application will remain pending until reviewed by an administrator.
+            </p>
+
+        </div>
+
+    </form>
+
+</main>
+
+
+<!-- Leaflet Map JavaScript -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<!-- Teacher Registration JavaScript -->
+<script src="js/teacher-register.js"></script>
+
+</body>
+</html>

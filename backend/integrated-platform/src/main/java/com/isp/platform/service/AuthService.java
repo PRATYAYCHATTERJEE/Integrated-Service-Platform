@@ -2,6 +2,7 @@
 package com.isp.platform.service;
 
 import com.isp.platform.entity.User;
+import com.isp.platform.enums.UserRole;
 import com.isp.platform.repository.UserRepository;
 
 import org.springframework.stereotype.Service;
@@ -16,7 +17,6 @@ public class AuthService {
     public AuthService(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder) {
-
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
     }
@@ -40,16 +40,11 @@ public class AuthService {
             throw new RuntimeException("Password must be at least 8 characters!");
         }
 
-        if (user.getRole() == null ||
-                !(user.getRole().equalsIgnoreCase("TEACHER")
-                || user.getRole().equalsIgnoreCase("STUDENT"))) {
-            throw new RuntimeException("Invalid user role!");
+        if (user.getRole() == null) {
+            throw new RuntimeException("User role is required!");
         }
 
         user.setEmail(user.getEmail().trim().toLowerCase());
-        user.setRole(user.getRole().toUpperCase());
-
-        // Encrypt password before saving
         user.setPassword(passwordEncoder.encode(user.getPassword()));
 
         return userRepository.save(user);
@@ -58,7 +53,8 @@ public class AuthService {
     // User Login
     public User login(String email, String password) {
 
-        User user = userRepository.findByEmail(email.trim().toLowerCase())
+        User user = userRepository
+                .findByEmail(email.trim().toLowerCase())
                 .orElseThrow(() ->
                         new RuntimeException("Invalid email or password!"));
 

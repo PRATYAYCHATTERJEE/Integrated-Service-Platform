@@ -3,6 +3,7 @@ package com.isp.platform.controller;
 
 import com.isp.platform.dto.AuthResponse;
 import com.isp.platform.entity.User;
+import com.isp.platform.security.JwtService;
 import com.isp.platform.service.AuthService;
 
 import org.springframework.http.HttpStatus;
@@ -17,11 +18,16 @@ import java.util.Map;
 public class AuthController {
 
     private final AuthService authService;
+    private final JwtService jwtService;
 
-    public AuthController(AuthService authService) {
+    public AuthController(
+            AuthService authService,
+            JwtService jwtService) {
         this.authService = authService;
+        this.jwtService = jwtService;
     }
 
+    // Registration
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody User user) {
         try {
@@ -31,8 +37,9 @@ public class AuthController {
                     registeredUser.getId(),
                     registeredUser.getFullName(),
                     registeredUser.getEmail(),
-                    registeredUser.getRole(),
-                    "Registration successful!"
+                    registeredUser.getRole().name(),
+                    "Registration successful!",
+                    null
             );
 
             return ResponseEntity.status(HttpStatus.CREATED).body(response);
@@ -43,25 +50,31 @@ public class AuthController {
         }
     }
 
+    // Login
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody Map<String, String> request) {
+    public ResponseEntity<?> login(
+            @RequestBody Map<String, String> request) {
         try {
             String email = request.get("email");
             String password = request.get("password");
 
             if (email == null || password == null) {
                 return ResponseEntity.badRequest()
-                        .body(Map.of("message", "Email and password are required!"));
+                        .body(Map.of("message",
+                                "Email and password are required!"));
             }
 
             User user = authService.login(email, password);
+
+            String token = jwtService.generateToken(user);
 
             AuthResponse response = new AuthResponse(
                     user.getId(),
                     user.getFullName(),
                     user.getEmail(),
-                    user.getRole(),
-                    "Login successful!"
+                    user.getRole().name(),
+                    "Login successful!",
+                    token
             );
 
             return ResponseEntity.ok(response);
@@ -71,4 +84,17 @@ public class AuthController {
                     .body(Map.of("message", e.getMessage()));
         }
     }
+
+@GetMapping("/profile")
+public ResponseEntity<?> getProfile(
+        org.springframework.security.core.Authentication authentication) {
+
+    return ResponseEntity.ok(
+            Map.of(
+                    "email", authentication.getName(),
+                    "message", "JWT authentication successful!"
+            )
+    );
+}
+
 }

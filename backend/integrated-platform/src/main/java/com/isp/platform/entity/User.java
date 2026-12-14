@@ -1,6 +1,7 @@
 
 package com.isp.platform.entity;
 
+import com.isp.platform.enums.UserRole;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
@@ -21,8 +22,9 @@ public class User {
     @Column(nullable = false)
     private String password;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private String role;
+    private UserRole role;
 
     private LocalDateTime createdAt;
 
@@ -33,8 +35,6 @@ public class User {
 
     public User() {
     }
-
-    // Getters and Setters
 
     public Long getId() {
         return id;
@@ -68,11 +68,11 @@ public class User {
         this.password = password;
     }
 
-    public String getRole() {
+    public UserRole getRole() {
         return role;
     }
 
-    public void setRole(String role) {
+    public void setRole(UserRole role) {
         this.role = role;
     }
 

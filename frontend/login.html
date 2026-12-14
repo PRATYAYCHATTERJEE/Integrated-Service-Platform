@@ -1,0 +1,231 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login | ServiceHub</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- Login CSS -->
+    <link rel="stylesheet" href="css/login.css">
+</head>
+
+<body>
+
+    <main class="login-page">
+
+        <!-- LEFT SIDE -->
+        <section class="login-left">
+
+            <a href="index.html" class="logo">
+                <span class="logo-icon">
+                    <i class="fa-solid fa-layer-group"></i>
+                </span>
+                <span>Service<span class="logo-highlight">Hub</span></span>
+            </a>
+
+            <div class="login-welcome">
+
+                <span class="welcome-tag">WELCOME TO SERVICEHUB</span>
+
+                <h1>
+                    One Account.
+                    <span>Multiple Possibilities.</span>
+                </h1>
+
+                <p>
+                    Access education, room rental and domestic
+                    help services through one integrated platform.
+                </p>
+
+                <div class="login-benefits">
+
+                    <div>
+                        <i class="fa-solid fa-graduation-cap"></i>
+                        <span>Learn and connect with teachers</span>
+                    </div>
+
+                    <div>
+                        <i class="fa-solid fa-house"></i>
+                        <span>Discover comfortable living spaces</span>
+                    </div>
+
+                    <div>
+                        <i class="fa-solid fa-hand-holding-heart"></i>
+                        <span>Find reliable domestic services</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <p class="login-copyright">
+                © 2026 ServiceHub. All rights reserved.
+            </p>
+
+        </section>
+
+
+        <!-- RIGHT SIDE -->
+        <section class="login-right">
+
+            <div class="login-card">
+
+                <div class="login-heading">
+
+                    <h2>Welcome Back!</h2>
+
+                    <p>
+                        Enter your account details to continue.
+                    </p>
+
+                </div>
+
+
+                <!-- ROLE SELECTION -->
+                <div class="role-label">
+                    Select Your Account Type
+                </div>
+
+                <div class="role-selection">
+
+                    <button type="button"
+                            class="role-btn active"
+                            data-role="STUDENT">
+
+                        <i class="fa-solid fa-user-graduate"></i>
+
+                        <span>Student</span>
+
+                    </button>
+
+                    <button type="button"
+                            class="role-btn"
+                            data-role="TEACHER">
+
+                        <i class="fa-solid fa-chalkboard-user"></i>
+
+                        <span>Teacher</span>
+
+                    </button>
+
+                </div>
+
+
+                <!-- LOGIN FORM -->
+                <form id="loginForm">
+
+                    <div class="input-group">
+
+                        <label for="email">Email Address</label>
+
+                        <div class="input-wrapper">
+
+                            <i class="fa-regular fa-envelope"></i>
+
+                            <input
+                                type="email"
+                                id="email"
+                                placeholder="Enter your email address"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="input-group">
+
+                        <label for="password">Password</label>
+
+                        <div class="input-wrapper">
+
+                            <i class="fa-solid fa-lock"></i>
+
+                            <input
+                                type="password"
+                                id="password"
+                                placeholder="Enter your password"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                id="togglePassword"
+                                class="password-toggle"
+                                aria-label="Show password">
+
+                                <i class="fa-regular fa-eye"></i>
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="form-options">
+
+                        <label class="remember-me">
+                            <input type="checkbox" id="rememberMe">
+                            <span>Remember me</span>
+                        </label>
+
+                        <a href="#" class="forgot-password">
+                            Forgot Password?
+                        </a>
+
+                    </div>
+
+
+                    <button type="submit" class="login-submit" id="loginButton">
+
+                        <span>Login to Your Account</span>
+
+                        <i class="fa-solid fa-arrow-right"></i>
+
+                    </button>
+
+
+                    <div id="loginMessage" class="login-message" role="status" aria-live="polite"></div>
+
+                </form>
+
+
+                <div class="register-prompt">
+
+                    Don't have an account?
+
+                    <a href="register.html">Create Account</a>
+
+                </div>
+
+
+                <a href="index.html" class="back-home">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    Back to Home
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- Login JavaScript -->
+    <script src="js/login.js"></script>
+
+</body>
+</html>

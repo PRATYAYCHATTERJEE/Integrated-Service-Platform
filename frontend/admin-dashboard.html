@@ -1,0 +1,292 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard | ServiceHub</title>
+
+    <link rel="stylesheet" href="css/admin-dashboard.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+<div class="dashboard-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-logo">
+            <i class="fa-solid fa-handshake"></i>
+            <span>ServiceHub</span>
+        </div>
+
+        <div class="admin-profile">
+            <div class="profile-avatar">
+                <i class="fa-solid fa-user-shield"></i>
+            </div>
+
+            <div>
+                <h3>Administrator</h3>
+                <p>Super Admin</p>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+
+            <p class="nav-heading">MAIN MENU</p>
+
+            <a href="#overview" class="nav-link active">
+                <i class="fa-solid fa-chart-pie"></i>
+                Dashboard
+            </a>
+
+            <a href="#applications" class="nav-link">
+                <i class="fa-solid fa-file-circle-check"></i>
+                Teacher Applications
+                <span class="nav-count" id="pendingNavCount">0</span>
+            </a>
+
+            <a href="#teachers" class="nav-link">
+                <i class="fa-solid fa-chalkboard-user"></i>
+                Teachers
+            </a>
+
+            <p class="nav-heading">SERVICES</p>
+
+            <a href="#education" class="nav-link">
+                <i class="fa-solid fa-graduation-cap"></i>
+                Education
+            </a>
+
+            <a href="#room-rental" class="nav-link">
+                <i class="fa-solid fa-house"></i>
+                Room Rental
+            </a>
+
+            <a href="#domestic-help" class="nav-link">
+                <i class="fa-solid fa-broom"></i>
+                Domestic Help
+            </a>
+
+        </nav>
+
+        <button class="logout-btn" id="adminLogout">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            Logout
+        </button>
+
+    </aside>
+
+
+    <!-- Main Content -->
+    <main class="dashboard-main">
+
+        <!-- Topbar -->
+        <header class="topbar">
+
+            <button class="menu-toggle" id="menuToggle">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <div class="topbar-title">
+                <h2>Admin Dashboard</h2>
+                <p>Welcome back! Here's your platform overview.</p>
+            </div>
+
+            <div class="topbar-right">
+                <div class="admin-top-profile">
+                    <div class="small-avatar">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+
+                    <span>Admin</span>
+                </div>
+            </div>
+
+        </header>
+
+
+        <!-- Dashboard Overview -->
+        <section class="dashboard-content" id="overview">
+
+            <div class="page-heading">
+                <div>
+                    <h1>Dashboard Overview</h1>
+                    <p>Monitor and manage your ServiceHub platform.</p>
+                </div>
+
+                <span class="date-display" id="currentDate"></span>
+            </div>
+
+
+            <!-- Statistics -->
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-icon blue">
+                        <i class="fa-solid fa-file-lines"></i>
+                    </div>
+
+                    <div>
+                        <p>Total Applications</p>
+                        <h2 id="totalApplications">0</h2>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon orange">
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+
+                    <div>
+                        <p>Pending Applications</p>
+                        <h2 id="pendingApplications">0</h2>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon green">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+
+                    <div>
+                        <p>Approved Teachers</p>
+                        <h2 id="approvedTeachers">0</h2>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon red">
+                        <i class="fa-solid fa-circle-xmark"></i>
+                    </div>
+
+                    <div>
+                        <p>Rejected Applications</p>
+                        <h2 id="rejectedApplications">0</h2>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- Applications Section -->
+            <section class="applications-section" id="applications">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Teacher Applications</h2>
+                        <p>Review and manage teacher registration requests.</p>
+                    </div>
+
+                    <button class="refresh-btn" id="refreshApplications">
+                        <i class="fa-solid fa-rotate"></i>
+                        Refresh
+                    </button>
+                </div>
+
+
+                <!-- Application Filters -->
+                <div class="application-toolbar">
+
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input
+                            type="search"
+                            id="applicationSearch"
+                            placeholder="Search by name or email..."
+                        >
+                    </div>
+
+                    <select id="applicationStatusFilter">
+                        <option value="ALL">All Applications</option>
+                        <option value="PENDING">Pending</option>
+                        <option value="APPROVED">Approved</option>
+                        <option value="REJECTED">Rejected</option>
+                    </select>
+
+                </div>
+
+
+                <!-- Applications Table -->
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Teacher</th>
+                                <th>Email</th>
+                                <th>Qualification</th>
+                                <th>Experience</th>
+                                <th>Applied Date</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="applicationsTableBody">
+
+                            <tr>
+                                <td colspan="7" class="empty-state">
+                                    <i class="fa-solid fa-folder-open"></i>
+                                    <p>No teacher applications available.</p>
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <!-- Other Sections -->
+            <section class="placeholder-section" id="teachers">
+                <i class="fa-solid fa-chalkboard-user"></i>
+                <h2>Teacher Management</h2>
+                <p>Approved teacher management will be available here.</p>
+            </section>
+
+            <section class="placeholder-section" id="education">
+                <i class="fa-solid fa-graduation-cap"></i>
+                <h2>Education Management</h2>
+                <p>Manage the education service module here.</p>
+            </section>
+
+            <section class="placeholder-section" id="room-rental">
+                <i class="fa-solid fa-house"></i>
+                <h2>Room Rental Management</h2>
+                <p>Room rental management will be available here.</p>
+            </section>
+
+            <section class="placeholder-section" id="domestic-help">
+                <i class="fa-solid fa-broom"></i>
+                <h2>Domestic Help Management</h2>
+                <p>Domestic help management will be available here.</p>
+            </section>
+
+        </section>
+
+        <footer class="dashboard-footer">
+            © 2026 ServiceHub. All rights reserved.
+        </footer>
+
+    </main>
+
+</div>
+
+<script src="js/admin-dashboard.js"></script>
+
+</body>
+</html>
