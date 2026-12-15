@@ -26,16 +26,9 @@ if (mapElement) {
         maxZoom: 19
     }).addTo(teacherMap);
 
-    // Select location by clicking the map
     teacherMap.on("click", function (event) {
-
-        const lat = event.latlng.lat;
-        const lng = event.latlng.lng;
-
-        setTeacherLocation(lat, lng);
-
+        setTeacherLocation(event.latlng.lat, event.latlng.lng);
     });
-
 }
 
 
@@ -65,14 +58,12 @@ function setTeacherLocation(lat, lng) {
             setTeacherLocation(position.lat, position.lng);
 
         });
-
     }
 
     teacherMap.setView([lat, lng], 16);
 
     mapStatus.textContent =
         `Location selected: ${Number(lat).toFixed(6)}, ${Number(lng).toFixed(6)}`;
-
 }
 
 
@@ -88,11 +79,8 @@ async function searchTeacherLocation() {
     const query = mapSearchInput.value.trim();
 
     if (!query) {
-
         mapStatus.textContent = "Please enter a location to search.";
-
         return;
-
     }
 
     searchButton.disabled = true;
@@ -112,11 +100,8 @@ async function searchTeacherLocation() {
         const results = await response.json();
 
         if (results.length === 0) {
-
             mapStatus.textContent = "Location not found. Try another search.";
-
             return;
-
         }
 
         const result = results[0];
@@ -141,9 +126,7 @@ async function searchTeacherLocation() {
 
         searchButton.innerHTML =
             '<i class="fa-solid fa-magnifying-glass"></i> Search';
-
     }
-
 }
 
 searchButton.addEventListener("click", searchTeacherLocation);
@@ -151,11 +134,8 @@ searchButton.addEventListener("click", searchTeacherLocation);
 mapSearchInput.addEventListener("keydown", function (event) {
 
     if (event.key === "Enter") {
-
         event.preventDefault();
-
         searchTeacherLocation();
-
     }
 
 });
@@ -176,7 +156,6 @@ currentLocationButton.addEventListener("click", function () {
             "Your browser does not support location detection.";
 
         return;
-
     }
 
     currentLocationButton.disabled = true;
@@ -227,7 +206,6 @@ currentLocationButton.addEventListener("click", function () {
             timeout: 15000,
             maximumAge: 0
         }
-
     );
 
 });
@@ -246,49 +224,207 @@ window.addEventListener("load", function () {
 });
 
 
+
 // ========================================
-// PASSWORD MATCH VALIDATION
+// TEACHER APPLICATION SUBMISSION
 // ========================================
 
-const teacherForm =
-    document.getElementById("teacherApplicationForm");
+const teacherForm = document.getElementById("teacherApplicationForm");
+const submitButton = document.getElementById("submitApplication");
+const applicationMessage = document.getElementById("applicationMessage");
 
-teacherForm.addEventListener("submit", function (event) {
+teacherForm.addEventListener("submit", async function (event) {
 
     event.preventDefault();
 
-    const password =
-        document.getElementById("password").value;
+    const password = document.getElementById("password").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
 
-    const confirmPassword =
-        document.getElementById("confirmPassword").value;
-
-    const message =
-        document.getElementById("applicationMessage");
-
+    // Password validation
     if (password !== confirmPassword) {
-
-        message.textContent = "Passwords do not match.";
-        message.style.color = "#dc2626";
-
+        applicationMessage.textContent = "Passwords do not match.";
+        applicationMessage.style.color = "#dc2626";
         return;
-
     }
 
+    if (password.length < 8) {
+        applicationMessage.textContent =
+            "Password must contain at least 8 characters.";
+        applicationMessage.style.color = "#dc2626";
+        return;
+    }
+
+    // Location validation
     if (!latitudeInput.value || !longitudeInput.value) {
-
-        message.textContent =
-            "Please select your exact location on the map.";
-
-        message.style.color = "#dc2626";
-
+        applicationMessage.textContent =
+            "Please select your location on the map.";
+        applicationMessage.style.color = "#dc2626";
         return;
-
     }
 
-    message.textContent =
-        "Form validation successful. Backend application submission will be connected next.";
+    // Declaration validation
+    const declaration = document.getElementById("declaration");
 
-    message.style.color = "#059669";
+    if (!declaration.checked) {
+        applicationMessage.textContent =
+            "Please accept the declaration before submitting.";
+        applicationMessage.style.color = "#dc2626";
+        return;
+    }
 
+    const getValue = (id) => {
+        const element = document.getElementById(id);
+        return element ? element.value.trim() : "";
+    };
+
+    // Convert experience selection to backend Integer
+    const experienceMap = {
+        "FRESHER": 0,
+        "LESS_THAN_1": 0,
+        "1_TO_3": 2,
+        "3_TO_5": 4,
+        "5_TO_10": 7,
+        "MORE_THAN_10": 11
+    };
+
+    const experienceValue = experienceMap[getValue("experience")];
+
+    if (experienceValue === undefined) {
+        applicationMessage.textContent =
+            "Please select your teaching experience.";
+        applicationMessage.style.color = "#dc2626";
+        return;
+    }
+
+    // ========================================
+    // CREATE MULTIPART FORM DATA
+    // ========================================
+
+    const formData = new FormData();
+
+    const applicationData = {
+        // Personal Information
+        fullName: getValue("fullName"),
+        email: getValue("email"),
+        phone: getValue("phone"),
+        dateOfBirth: getValue("dateOfBirth"),
+        gender: getValue("gender"),
+        bio: getValue("bio"),
+
+        // Education Information
+        qualification: getValue("qualification"),
+        institution: getValue("institution"),
+        specialization: getValue("specialization"),
+        graduationYear: getValue("graduationYear"),
+
+        // Teaching Information
+        experience: experienceValue,
+        teachingMode: getValue("teachingMode"),
+        classes: getValue("classes"),
+        languages: getValue("languages"),
+        subjects: getValue("subjects"),
+
+        // Address and Location
+        fullAddress: getValue("fullAddress"),
+        latitude: latitudeInput.value,
+        longitude: longitudeInput.value,
+
+        // Identity Information
+        idType: getValue("idType"),
+
+        // Account Security
+        password: password,
+        confirmPassword: confirmPassword
+    };
+
+    // Append all application fields
+    Object.entries(applicationData).forEach(([key, value]) => {
+        if (value !== null && value !== undefined) {
+            formData.append(key, String(value));
+        }
+    });
+
+    // ========================================
+    // APPEND DOCUMENT FILES
+    // ========================================
+
+    const fileFields = [
+        {
+            id: "profilePhoto",
+            name: "profilePhoto"
+        },
+        {
+            id: "educationCertificate",
+            name: "educationCertificate"
+        },
+        {
+            id: "experienceCertificate",
+            name: "experienceCertificate"
+        },
+        {
+            id: "identityDocument",
+            name: "identityDocument"
+        }
+    ];
+
+    for (const field of fileFields) {
+
+        const fileInput = document.getElementById(field.id);
+
+        if (fileInput && fileInput.files.length > 0) {
+            formData.append(field.name, fileInput.files[0]);
+        }
+    }
+
+    // ========================================
+    // SUBMIT APPLICATION
+    // ========================================
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Uploading Documents...";
+
+    applicationMessage.style.color = "#2864e8";
+    applicationMessage.textContent =
+        "Please wait. Uploading your application and documents...";
+
+    try {
+
+        const response = await fetch(
+            "http://localhost:8080/api/teacher-applications/apply",
+            {
+                method: "POST",
+                body: formData
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                result.message ||
+                result.error ||
+                "Unable to submit your application."
+            );
+        }
+
+        applicationMessage.style.color = "#059669";
+
+        applicationMessage.textContent =
+            `${result.message} Application ID: ${result.applicationId}. Status: ${result.status}.`;
+
+        submitButton.textContent = "Application Submitted";
+
+        console.log("Teacher application response:", result);
+
+    } catch (error) {
+
+        console.error("Application submission error:", error);
+
+        applicationMessage.style.color = "#dc2626";
+        applicationMessage.textContent =
+            error.message || "Something went wrong. Please try again.";
+
+        submitButton.disabled = false;
+        submitButton.textContent = "Submit Teacher Application";
+    }
 });

@@ -75,6 +75,14 @@ public class TeacherApplicationRequest {
     @NotBlank
     private String idType;
 
+    // Account Security
+    @NotBlank
+    @Size(min = 8, message = "Password must contain at least 8 characters")
+    private String password;
+
+    @NotBlank
+    private String confirmPassword;
+
     // Getters and Setters
 
     public String getFullName() {
@@ -227,5 +235,21 @@ public class TeacherApplicationRequest {
 
     public void setIdType(String idType) {
         this.idType = idType;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public String getConfirmPassword() {
+        return confirmPassword;
+    }
+
+    public void setConfirmPassword(String confirmPassword) {
+        this.confirmPassword = confirmPassword;
     }
 }

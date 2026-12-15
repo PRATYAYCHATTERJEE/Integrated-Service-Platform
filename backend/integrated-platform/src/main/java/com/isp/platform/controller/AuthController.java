@@ -93,8 +93,8 @@ public ResponseEntity<?> getProfile(
             Map.of(
                     "email", authentication.getName(),
                     "message", "JWT authentication successful!"
-            )
-    );
+             )
+    );  
 }
 
 }
