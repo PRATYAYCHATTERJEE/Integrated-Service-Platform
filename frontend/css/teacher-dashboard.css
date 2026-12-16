@@ -686,3 +686,345 @@ a {
         grid-template-columns: 1fr;
     }
 }
+
+
+
+
+
+
+
+
+
+
+/* ========================================
+   TEACHER FEE MANAGEMENT
+======================================== */
+
+.fee-management-container {
+    width: 100%;
+}
+
+.fee-management-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.fee-management-header h2 {
+    font-size: 25px;
+    color: #17243b;
+    margin-bottom: 7px;
+}
+
+.fee-management-header p {
+    color: #778398;
+    font-size: 14px;
+}
+
+.fee-status-badge {
+    background: #fff3cd;
+    color: #946c00;
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.fee-form-card {
+    background: #ffffff;
+    padding: 25px;
+    border: 1px solid #e8edf5;
+    border-radius: 14px;
+    margin-bottom: 22px;
+    box-shadow: 0 4px 15px rgba(20, 40, 80, 0.035);
+}
+
+.fee-form-card h3 {
+    color: #17243b;
+    font-size: 18px;
+    margin-bottom: 7px;
+}
+
+.fee-form-card p {
+    color: #8993a5;
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+.fee-form-card label {
+    display: block;
+    color: #46546a;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 16px 0 8px;
+}
+
+.fee-form-card input {
+    width: 100%;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid #dce3ed;
+    border-radius: 9px;
+    background: #fbfcfe;
+    font-size: 14px;
+    outline: none;
+    transition: 0.2s ease;
+}
+
+.fee-form-card input:focus {
+    border-color: #2864e8;
+    box-shadow: 0 0 0 3px rgba(40, 100, 232, 0.1);
+    background: #ffffff;
+}
+
+.fee-dynamic-row {
+    display: grid;
+    grid-template-columns: 1fr 180px;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.fee-add-btn {
+    margin-top: 8px;
+    padding: 10px 15px;
+    border: 1px dashed #2864e8;
+    border-radius: 8px;
+    background: #f2f6ff;
+    color: #2864e8;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.fee-add-btn:hover {
+    background: #e5edff;
+}
+
+.fee-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin: 25px 0;
+}
+
+#saveTeacherFees {
+    padding: 13px 25px;
+    background: #2864e8;
+    color: #ffffff;
+    border: none;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+#saveTeacherFees:hover {
+    background: #174fc9;
+    transform: translateY(-1px);
+}
+
+#saveTeacherFees:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+@media (max-width: 600px) {
+    .fee-management-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .fee-form-card {
+        padding: 18px;
+    }
+
+    .fee-dynamic-row {
+        grid-template-columns: 1fr;
+    }
+
+    .fee-form-actions {
+        justify-content: stretch;
+    }
+
+    #saveTeacherFees {
+        width: 100%;
+    }
+}
+
+
+
+/* =====================================
+   TEACHER FEE MANAGEMENT - EXTRA CSS
+===================================== */
+
+.fee-dynamic-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 12px;
+    align-items: end;
+    margin-bottom: 15px;
+}
+
+.fee-dynamic-row .fee-input-group {
+    min-width: 0;
+}
+
+.fee-remove-btn {
+    padding: 11px 14px;
+    border: none;
+    border-radius: 6px;
+    background: #ffe5e5;
+    color: #d93025;
+    cursor: pointer;
+}
+
+.fee-add-btn {
+    padding: 10px 16px;
+    border: 1px solid #00a6c7;
+    border-radius: 6px;
+    background: transparent;
+    color: #008eaa;
+    cursor: pointer;
+}
+
+.fee-add-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.subject-limit-message {
+    margin-top: 8px;
+    font-size: 13px;
+    color: #777;
+}
+
+.fee-status-badge {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: #eeeeee;
+    color: #555;
+    font-size: 13px;
+}
+
+.fee-status-badge.fee-ready {
+    background: #e1f5e9;
+    color: #168348;
+}
+
+#saveTeacherFees:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+    .fee-dynamic-row {
+        grid-template-columns: 1fr;
+    }
+
+    .fee-remove-btn {
+        width: fit-content;
+    }
+}
+
+
+/* =====================================
+   SERVICEHUB CUSTOM FEE POPUP
+===================================== */
+
+.fee-popup-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(5, 15, 30, 0.65);
+    backdrop-filter: blur(5px);
+
+    opacity: 0;
+    visibility: hidden;
+    transition: 0.3s ease;
+}
+
+.fee-popup-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.fee-popup-box {
+    width: min(400px, calc(100% - 35px));
+    padding: 35px 28px;
+    background: #ffffff;
+    border-radius: 18px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+
+    transform: translateY(25px) scale(0.95);
+    transition: 0.3s ease;
+}
+
+.fee-popup-overlay.active .fee-popup-box {
+    transform: translateY(0) scale(1);
+}
+
+.fee-popup-icon {
+    width: 75px;
+    height: 75px;
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #e4f8ec;
+    color: #16a05a;
+    font-size: 38px;
+    font-weight: 700;
+    animation: feePopupPulse 0.5s ease;
+}
+
+.fee-popup-box h2 {
+    margin: 0 0 12px;
+    color: #17243a;
+    font-size: 23px;
+}
+
+.fee-popup-box p {
+    margin: 0 0 25px;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.fee-popup-box button {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 9px;
+    background: #087f8c;
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+.fee-popup-box button:hover {
+    background: #066773;
+    transform: translateY(-2px);
+}
+
+@keyframes feePopupPulse {
+    0% {
+        transform: scale(0.5);
+        opacity: 0;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}

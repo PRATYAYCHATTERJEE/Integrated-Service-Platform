@@ -68,10 +68,10 @@
                 <span>My Students</span>
             </a>
 
-            <a href="#appointments" class="nav-link" data-section="appointments">
-                <i class="fa-solid fa-calendar-check"></i>
-                <span>Appointments</span>
-            </a>
+           <a href="#" class="nav-link" data-section="appointments">
+    <i class="fas fa-wallet"></i>
+    <span>Fee Management</span>
+</a>
 
             <a href="#earnings" class="nav-link" data-section="earnings">
                 <i class="fa-solid fa-wallet"></i>
@@ -291,16 +291,208 @@
 
 
         <!-- APPOINTMENTS SECTION -->
-        <section class="dashboard-view" id="appointments">
-            <div class="page-heading">
-                <h1>Appointments</h1>
-                <p>Manage your teaching sessions and requests.</p>
+        
+
+<!-- FEE MANAGEMENT SECTION -->
+
+<!-- FEE MANAGEMENT SECTION -->
+<section class="dashboard-view" id="appointments">
+
+    <div class="page-heading">
+        <h1>Fee Management</h1>
+        <p>Set your teaching fees and manage your pricing.</p>
+    </div>
+
+    <div class="fee-management-container">
+
+        <div class="fee-management-header">
+            <div>
+                <h2>Your Teaching Fees</h2>
+                <p>Configure your tuition charges for students.</p>
             </div>
 
-            <div class="content-card" id="appointmentsContent">
-                <p>No appointments available yet.</p>
+            <span class="fee-status-badge" id="feeSaveStatus">
+                Not saved
+            </span>
+        </div>
+
+        <form id="teacherFeeForm">
+
+            <!-- 1. MONTHLY TUITION FEE -->
+            <div class="fee-form-card">
+
+                <h3>
+                    <i class="fa-solid fa-calendar-alt"></i>
+                    Monthly Tuition Fee
+                </h3>
+
+                <p>Set your standard monthly teaching fee.</p>
+
+                <label for="monthlyFee">Monthly Fee (₹)</label>
+
+                <input
+                    type="number"
+                    id="monthlyFee"
+                    min="1"
+                    step="1"
+                    placeholder="Example: 2000"
+                    required
+                >
+
             </div>
-        </section>
+
+
+            <!-- 2. SUBJECT-WISE FEE (MAXIMUM 3) -->
+            <div class="fee-form-card">
+
+                <h3>
+                    <i class="fa-solid fa-book-open"></i>
+                    Fee Per Subject
+                </h3>
+
+                <p>Add fees for up to 3 subjects you teach.</p>
+
+                <div id="subjectFeeRows">
+
+                    <div class="fee-dynamic-row">
+
+                        <input
+                            type="text"
+                            name="subjectName"
+                            placeholder="Subject 1"
+                            required
+                        >
+
+                        <input
+                            type="number"
+                            name="subjectFee"
+                            min="1"
+                            step="1"
+                            placeholder="Fee (₹)"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+                <button
+                    type="button"
+                    class="fee-add-btn"
+                    id="addSubjectFee"
+                >
+                    <i class="fa-solid fa-plus"></i>
+                    Add Another Subject
+                </button>
+
+                <p
+                    id="subjectLimitMessage"
+                    class="subject-limit-message"
+                >
+                    1/3 subjects added.
+                </p>
+
+            </div>
+
+
+            <!-- 3. TEACHING TYPE FEES -->
+            <div class="fee-form-card">
+
+                <h3>
+                    <i class="fa-solid fa-users"></i>
+                    Teaching Type Fees
+                </h3>
+
+                <p>Set different fees for individual and group classes.</p>
+
+                <label for="oneToOneFee">
+                    One-to-One Teaching Fee (₹)
+                </label>
+
+                <input
+                    type="number"
+                    id="oneToOneFee"
+                    min="1"
+                    step="1"
+                    placeholder="Enter fee"
+                    required
+                >
+
+                <label for="groupFee">
+                    Group Teaching Fee (₹)
+                </label>
+
+                <input
+                    type="number"
+                    id="groupFee"
+                    min="1"
+                    step="1"
+                    placeholder="Enter fee"
+                    required
+                >
+
+            </div>
+
+
+            <!-- 4. TEACHING MODE FEES -->
+            <div class="fee-form-card">
+
+                <h3>
+                    <i class="fa-solid fa-laptop"></i>
+                    Teaching Mode Fees
+                </h3>
+
+                <p>Set separate fees for online and offline teaching.</p>
+
+                <label for="onlineFee">
+                    Online Teaching Fee (₹)
+                </label>
+
+                <input
+                    type="number"
+                    id="onlineFee"
+                    min="1"
+                    step="1"
+                    placeholder="Enter fee"
+                    required
+                >
+
+                <label for="offlineFee">
+                    Offline Teaching Fee (₹)
+                </label>
+
+                <input
+                    type="number"
+                    id="offlineFee"
+                    min="1"
+                    step="1"
+                    placeholder="Enter fee"
+                    required
+                >
+
+            </div>
+
+
+            <!-- SAVE BUTTON -->
+            <div class="fee-form-actions">
+
+                <button
+                    type="submit"
+                    id="saveTeacherFees"
+                >
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    Save Fee Details
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+
+
 
 
         <!-- EARNINGS SECTION -->
@@ -337,6 +529,30 @@
     </main>
 
 </div>
+
+
+<!-- Fee Success Popup -->
+<div class="fee-popup-overlay" id="feePopup">
+    <div class="fee-popup-box" id="feePopupBox">
+
+        <div class="fee-popup-icon" id="feePopupIcon">
+            ✓
+        </div>
+
+        <h2 id="feePopupTitle">Success!</h2>
+
+        <p id="feePopupMessage">
+            Your fee structure has been saved successfully.
+        </p>
+
+        <button type="button" id="feePopupButton">
+            Okay, Great!
+        </button>
+
+    </div>
+</div>
+
+
 
 
 <script src="js/teacher-dashboard.js"></script>

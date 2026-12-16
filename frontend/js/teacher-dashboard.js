@@ -443,10 +443,508 @@ loadTeacherDetails();
     });
 
 
+    
+// ==========================================
+// TEACHER FEE MANAGEMENT
+// ==========================================
+
+const teacherFeeForm = document.getElementById("teacherFeeForm");
+
+const subjectFeeRows = document.getElementById("subjectFeeRows");
+const addSubjectButton = document.getElementById("addSubjectFee");
+const subjectLimitMessage = document.getElementById("subjectLimitMessage");
+
+const feeSaveStatus = document.getElementById("feeSaveStatus");
+const saveTeacherFeesButton = document.getElementById("saveTeacherFees");
+
+const MAX_SUBJECTS = 3;
+
+
+// ==========================================
+// 1. UPDATE SUBJECT ROWS
+// ==========================================
+
+function updateSubjectRows() {
+
+    if (!subjectFeeRows) return;
+
+    const rows = subjectFeeRows.querySelectorAll(".fee-dynamic-row");
+
+    const currentCount = rows.length;
+
+    if (addSubjectButton) {
+        addSubjectButton.disabled = currentCount >= MAX_SUBJECTS;
+    }
+
+    if (subjectLimitMessage) {
+        subjectLimitMessage.textContent =
+            `${currentCount} of ${MAX_SUBJECTS} subjects added.`;
+
+        if (currentCount >= MAX_SUBJECTS) {
+            subjectLimitMessage.textContent =
+                "Maximum 3 subjects allowed.";
+        }
+    }
+
+    rows.forEach((row, index) => {
+
+        const removeButton = row.querySelector(".fee-remove-btn");
+
+        if (removeButton) {
+            removeButton.style.display =
+                currentCount > 1 ? "inline-flex" : "none";
+        }
+
+        const subjectInput = row.querySelector(
+            'input[name="subjectName"]'
+        );
+
+        if (subjectInput) {
+            subjectInput.placeholder = `Subject ${index + 1}`;
+        }
+    });
+}
+
+
+// ==========================================
+// 2. ADD SUBJECT ROW
+// ==========================================
+
+if (addSubjectButton && subjectFeeRows) {
+
+    addSubjectButton.addEventListener("click", function () {
+
+        const currentCount =
+            subjectFeeRows.querySelectorAll(".fee-dynamic-row").length;
+
+        if (currentCount >= MAX_SUBJECTS) {
+            updateSubjectRows();
+            return;
+        }
+
+        const newRow = document.createElement("div");
+
+        newRow.className = "fee-dynamic-row";
+
+        newRow.innerHTML = `
+            <div class="fee-input-group">
+                <label>Subject Name</label>
+                <input
+                    type="text"
+                    name="subjectName"
+                    placeholder="Enter subject name"
+                    maxlength="100"
+                    required
+                >
+            </div>
+
+            <div class="fee-input-group">
+                <label>Subject Fee (₹)</label>
+                <input
+                    type="number"
+                    name="subjectFee"
+                    placeholder="Enter fee"
+                    min="0"
+                    step="0.01"
+                    required
+                >
+            </div>
+
+            <button
+                type="button"
+                class="fee-remove-btn"
+                aria-label="Remove subject"
+            >
+                Remove
+            </button>
+        `;
+
+        subjectFeeRows.appendChild(newRow);
+
+        updateSubjectRows();
+    });
+
+
+    // ==========================================
+    // 3. REMOVE SUBJECT ROW
+    // ==========================================
+
+    subjectFeeRows.addEventListener("click", function (event) {
+
+        const removeButton = event.target.closest(".fee-remove-btn");
+
+        if (!removeButton) return;
+
+        const rows =
+            subjectFeeRows.querySelectorAll(".fee-dynamic-row");
+
+        if (rows.length <= 1) return;
+
+        removeButton.closest(".fee-dynamic-row").remove();
+
+        updateSubjectRows();
+    });
+
+    updateSubjectRows();
+}
+
+
+// ==========================================
+// 4. COLLECT ALL FEE INFORMATION
+// ==========================================
+
+function collectTeacherFees() {
+
+    const subjectRows = subjectFeeRows
+        ? subjectFeeRows.querySelectorAll(".fee-dynamic-row")
+        : [];
+
+    const subjects = [];
+
+    subjectRows.forEach(row => {
+
+        const subjectName = row
+            .querySelector('input[name="subjectName"]')
+            .value.trim();
+
+        const subjectFee = Number(
+            row.querySelector('input[name="subjectFee"]').value
+        );
+
+        subjects.push({
+            subjectName: subjectName,
+            fee: subjectFee
+        });
+    });
+
+    return {
+
+        monthlyFee: Number(
+            document.getElementById("monthlyFee").value
+        ),
+
+        subjects: subjects,
+
+        oneToOneFee: Number(
+            document.getElementById("oneToOneFee").value
+        ),
+
+        groupFee: Number(
+            document.getElementById("groupFee").value
+        ),
+
+        onlineFee: Number(
+            document.getElementById("onlineFee").value
+        ),
+
+        offlineFee: Number(
+            document.getElementById("offlineFee").value
+        )
+    };
+}
+
+
+// ==========================================
+// 5. VALIDATE FEE INFORMATION
+// ==========================================
+
+function validateTeacherFees(fees) {
+
+    const feeValues = [
+        fees.monthlyFee,
+        fees.oneToOneFee,
+        fees.groupFee,
+        fees.onlineFee,
+        fees.offlineFee
+    ];
+
+    if (feeValues.some(fee =>
+        !Number.isFinite(fee) || fee < 0
+    )) {
+        alert("Please enter valid fee amounts.");
+        return false;
+    }
+
+    if (fees.subjects.length < 1 ||
+        fees.subjects.length > MAX_SUBJECTS) {
+
+        alert("Please add between 1 and 3 subjects.");
+        return false;
+    }
+
+    const subjectNames = fees.subjects.map(subject =>
+        subject.subjectName.toLowerCase()
+    );
+
+    if (fees.subjects.some(subject =>
+        !subject.subjectName ||
+        !Number.isFinite(subject.fee) ||
+        subject.fee < 0
+    )) {
+        alert("Please enter a valid subject name and fee.");
+        return false;
+    }
+
+    if (new Set(subjectNames).size !== subjectNames.length) {
+        alert("Please do not enter the same subject more than once.");
+        return false;
+    }
+
+    return true;
+}
+
+
+
+// ==========================================
+// 6. SAVE FEE INFORMATION TO DATABASE
+// ==========================================
+
+if (teacherFeeForm) {
+
+    teacherFeeForm.addEventListener("submit", async function (event) {
+
+        event.preventDefault();
+
+        const fees = collectTeacherFees();
+
+        if (!validateTeacherFees(fees)) {
+            return;
+        }
+
+        // Get logged-in teacher session
+        const teacherSession = JSON.parse(
+            localStorage.getItem("teacherSession") ||
+            sessionStorage.getItem("teacherSession") ||
+            "null"
+        );
+
+        if (!teacherSession || !teacherSession.token) {
+            alert("Your session has expired. Please log in again.");
+            window.location.href = "login.html?role=TEACHER";
+            return;
+        }
+
+        try {
+
+            saveTeacherFeesButton.disabled = true;
+            saveTeacherFeesButton.textContent = "Saving...";
+
+            if (feeSaveStatus) {
+                feeSaveStatus.textContent = "Saving fee structure...";
+                feeSaveStatus.classList.remove("fee-ready");
+            }
+
+            const response = await fetch(
+                "http://localhost:8080/api/teacher/fees",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${teacherSession.token}`
+                    },
+
+                    body: JSON.stringify(fees)
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    result.message || "Unable to save fee structure."
+                );
+            }
+
+            if (feeSaveStatus) {
+                feeSaveStatus.textContent =
+                    "Fee structure saved successfully!";
+
+                feeSaveStatus.classList.add("fee-ready");
+            }
+
+            saveTeacherFeesButton.textContent = "Saved Successfully";
+
+           showFeePopup(
+    "Fees Saved Successfully!",
+    "Your teaching fee structure has been saved securely. Students will be able to view your fees when searching for teachers."
+);
+            console.log("Saved fee information:", result);
+
+        } catch (error) {
+
+           showFeePopup(
+    "Unable to Save!",
+    error.message || "Something went wrong while saving your fees."
+);
+
+            if (feeSaveStatus) {
+                feeSaveStatus.textContent = "Failed to save fees.";
+                feeSaveStatus.classList.remove("fee-ready");
+            }
+
+            alert(error.message || "Something went wrong while saving fees.");
+
+        } finally {
+
+            saveTeacherFeesButton.disabled = false;
+
+            setTimeout(() => {
+                saveTeacherFeesButton.textContent = "Save Fee Structure";
+            }, 2000);
+        }
+
+    });
+}
+
+
+
+// ==========================================
+// 7. LOAD SAVED TEACHER FEES
+// ==========================================
+
+async function loadTeacherFees() {
+
+    try {
+
+        const teacherSession = JSON.parse(
+            localStorage.getItem("teacherSession") ||
+            sessionStorage.getItem("teacherSession") ||
+            "null"
+        );
+
+        if (!teacherSession || !teacherSession.token) {
+            return;
+        }
+
+        const response = await fetch(
+            "http://localhost:8080/api/teacher/fees",
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": `Bearer ${teacherSession.token}`
+                }
+            }
+        );
+
+        // No saved fees yet
+        if (response.status === 404) {
+            return;
+        }
+
+        if (!response.ok) {
+            throw new Error("Unable to load saved fee information.");
+        }
+
+        const fees = await response.json();
+
+        // Fill fixed fee fields
+        document.getElementById("monthlyFee").value =
+            fees.monthlyFee ?? "";
+
+        document.getElementById("oneToOneFee").value =
+            fees.oneToOneFee ?? "";
+
+        document.getElementById("groupFee").value =
+            fees.groupFee ?? "";
+
+        document.getElementById("onlineFee").value =
+            fees.onlineFee ?? "";
+
+        document.getElementById("offlineFee").value =
+            fees.offlineFee ?? "";
+
+        // Restore subject rows
+        if (subjectFeeRows && Array.isArray(fees.subjects)) {
+
+            // Keep the first row and remove the others
+            const existingRows =
+                subjectFeeRows.querySelectorAll(".fee-dynamic-row");
+
+            existingRows.forEach((row, index) => {
+                if (index > 0) {
+                    row.remove();
+                }
+            });
+
+            const subjects = fees.subjects.slice(0, MAX_SUBJECTS);
+
+            subjects.forEach((subject, index) => {
+
+                if (index > 0 && addSubjectButton) {
+                    addSubjectButton.click();
+                }
+
+                const rows =
+                    subjectFeeRows.querySelectorAll(".fee-dynamic-row");
+
+                const currentRow = rows[index];
+
+                if (currentRow) {
+
+                    currentRow.querySelector(
+                        'input[name="subjectName"]'
+                    ).value = subject.subjectName ?? "";
+
+                    currentRow.querySelector(
+                        'input[name="subjectFee"]'
+                    ).value = subject.fee ?? "";
+                }
+            });
+
+            updateSubjectRows();
+        }
+
+        if (feeSaveStatus) {
+            feeSaveStatus.textContent = "Saved fee structure loaded.";
+            feeSaveStatus.classList.add("fee-ready");
+        }
+
+        console.log("Teacher fees loaded:", fees);
+
+    } catch (error) {
+
+        console.error("Loading teacher fees failed:", error);
+
+        if (feeSaveStatus) {
+            feeSaveStatus.textContent = "Could not load saved fees.";
+        }
+    }
+}
+
+
+// ==========================================
+// CUSTOM FEE POPUP
+// ==========================================
+
+function showFeePopup(title, message) {
+
+    const popup = document.getElementById("feePopup");
+
+    document.getElementById("feePopupTitle").textContent = title;
+    document.getElementById("feePopupMessage").textContent = message;
+
+    popup.classList.add("active");
+}
+
+document.getElementById("feePopupButton").addEventListener("click", () => {
+    document.getElementById("feePopup").classList.remove("active");
+});
+
+// Close when clicking outside the popup
+document.getElementById("feePopup").addEventListener("click", (event) => {
+
+    if (event.target.id === "feePopup") {
+        event.currentTarget.classList.remove("active");
+    }
+
+});
+
+
     // ========================================
     // 10. INITIAL LOAD
     // ========================================
-
+    loadTeacherFees();
     loadTeacherProfile();
 
 });

@@ -184,12 +184,31 @@ if (data.role === "TEACHER") {
         window.location.href = "teacher-dashboard.html";
     }, 700);
 
-} else {
+} else if (data.role === "STUDENT") {
+
+    // Save student session separately
+    const studentSession = {
+        id: data.id,
+        fullName: data.fullName,
+        email: data.email,
+        role: data.role,
+        token: data.token,
+        loggedIn: true
+    };
+
+    storage.setItem(
+        "studentSession",
+        JSON.stringify(studentSession)
+    );
 
     showMessage(
-        "Login successful! Welcome, " + data.fullName + ".",
+        "Login successful! Redirecting to your dashboard...",
         "success"
     );
+
+    setTimeout(() => {
+        window.location.href = "student-dashboard.html";
+    }, 700);
 
 }
 

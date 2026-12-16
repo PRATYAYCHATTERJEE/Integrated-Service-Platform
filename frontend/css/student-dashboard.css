@@ -1,0 +1,403 @@
+
+/* =========================================
+   SERVICEHUB STUDENT DASHBOARD
+========================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f4f6fb;
+    color: #17243a;
+}
+
+.dashboard-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* =========================================
+   SIDEBAR
+========================================= */
+
+.sidebar {
+    width: 260px;
+    min-width: 260px;
+    background: #080e1d;
+    color: #ffffff;
+    min-height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+    overflow-y: auto;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-brand {
+    height: 95px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 20px 28px;
+}
+
+.brand-icon {
+    width: 45px;
+    height: 45px;
+    background: #1747a6;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+}
+
+.sidebar-brand h2 {
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.sidebar-brand h2 span {
+    color: #00bce4;
+}
+
+.sidebar-profile {
+    text-align: center;
+    padding: 30px 15px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    margin: 0 20px 25px;
+}
+
+.sidebar-profile img {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    border: 3px solid #1689dc;
+    object-fit: cover;
+    margin-bottom: 12px;
+}
+
+.sidebar-profile h3 {
+    font-size: 16px;
+    margin-bottom: 6px;
+}
+
+.sidebar-profile p {
+    font-size: 13px;
+    color: #8290a8;
+}
+
+/* =========================================
+   NAVIGATION
+========================================= */
+
+.sidebar-nav {
+    padding: 0 20px 25px;
+}
+
+.nav-heading {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    color: #68758c;
+    font-weight: 700;
+    margin: 25px 12px 15px;
+}
+
+.nav-link {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    margin-bottom: 7px;
+    text-decoration: none;
+    color: #aab5c8;
+    border-radius: 9px;
+    font-size: 14px;
+    transition: 0.25s;
+}
+
+.nav-link i {
+    width: 19px;
+    text-align: center;
+    font-size: 16px;
+}
+
+.nav-link:hover {
+    background: #111e38;
+    color: #ffffff;
+}
+
+.nav-link.active {
+    background: #123c89;
+    color: #ffffff;
+}
+
+/* =========================================
+   MAIN CONTENT
+========================================= */
+
+.main-content {
+    width: calc(100% - 260px);
+    margin-left: 260px;
+    min-height: 100vh;
+}
+
+.topbar {
+    height: 80px;
+    padding: 0 35px;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.topbar-right img {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #e2e8f0;
+}
+
+.menu-toggle {
+    display: none;
+    border: none;
+    background: transparent;
+    font-size: 22px;
+    color: #17243a;
+    cursor: pointer;
+}
+
+/* =========================================
+   DASHBOARD CONTENT
+========================================= */
+
+.dashboard-content {
+    padding: 35px;
+}
+
+.dashboard-view {
+    display: none;
+    animation: fadeIn 0.35s ease;
+}
+
+.dashboard-view.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* =========================================
+   WELCOME SECTION
+========================================= */
+
+.welcome-section {
+    background: linear-gradient(120deg, #102d65, #1263a5);
+    border-radius: 15px;
+    padding: 35px;
+    color: #ffffff;
+    margin-bottom: 30px;
+}
+
+.welcome-section h1 {
+    font-size: 27px;
+    margin-bottom: 10px;
+}
+
+.welcome-section h1 span {
+    color: #5ce1f5;
+}
+
+.welcome-section p {
+    color: #d1e4fa;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* =========================================
+   STATISTICS
+========================================= */
+
+.student-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 13px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.035);
+    border: 1px solid #edf0f5;
+}
+
+.stat-card i {
+    width: 43px;
+    height: 43px;
+    background: #e9f2ff;
+    color: #2366c5;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 17px;
+    font-size: 18px;
+}
+
+.stat-card h3 {
+    font-size: 25px;
+    margin-bottom: 6px;
+}
+
+.stat-card p {
+    font-size: 13px;
+    color: #8490a3;
+}
+
+/* =========================================
+   PAGE HEADINGS & CARDS
+========================================= */
+
+.page-heading {
+    margin-bottom: 25px;
+}
+
+.page-heading h1 {
+    font-size: 25px;
+    margin-bottom: 8px;
+}
+
+.page-heading p {
+    font-size: 14px;
+    color: #8490a3;
+}
+
+.content-card {
+    background: #ffffff;
+    padding: 28px;
+    border-radius: 13px;
+    border: 1px solid #edf0f5;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.035);
+}
+
+.content-card h2 {
+    font-size: 19px;
+    margin-bottom: 12px;
+}
+
+.content-card p {
+    color: #8490a3;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 18px;
+}
+
+.primary-btn {
+    padding: 12px 22px;
+    background: #1760c5;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+.primary-btn:hover {
+    background: #104b9d;
+    transform: translateY(-2px);
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 1000px) {
+    .student-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+
+    .sidebar {
+        transform: translateX(-100%);
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+    }
+
+    .main-content {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .menu-toggle {
+        display: block;
+    }
+
+    .topbar {
+        padding: 0 20px;
+    }
+
+    .dashboard-content {
+        padding: 22px 18px;
+    }
+
+    .welcome-section {
+        padding: 25px 20px;
+    }
+
+    .welcome-section h1 {
+        font-size: 22px;
+    }
+}
+
+@media (max-width: 500px) {
+
+    .student-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .topbar-right {
+        gap: 12px;
+    }
+
+    .topbar-right span {
+        font-size: 11px;
+    }
+
+    .content-card {
+        padding: 20px;
+    }
+}

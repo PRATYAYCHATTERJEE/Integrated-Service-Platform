@@ -1,0 +1,234 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Dashboard | ServiceHub</title>
+
+    <link rel="stylesheet" href="css/student-dashboard.css">
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+
+            <div class="sidebar-brand">
+                <div class="brand-icon">
+                    <i class="fas fa-layer-group"></i>
+                </div>
+                <h2>Service<span>Hub</span></h2>
+            </div>
+
+            <!-- STUDENT PROFILE -->
+            <div class="sidebar-profile">
+                <img src="assets/default-avatar.png"
+                     id="studentSidebarImage"
+                     alt="Student Profile">
+
+                <h3 id="sidebarStudentName">Student Name</h3>
+                <p>Student Account</p>
+            </div>
+
+            <!-- NAVIGATION -->
+            <nav class="sidebar-nav">
+
+                <p class="nav-heading">MAIN MENU</p>
+
+                <a href="#overview"
+                   class="nav-link active"
+                   data-section="overview">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="#profile"
+                   class="nav-link"
+                   data-section="profile">
+                    <i class="fas fa-user"></i>
+                    <span>My Profile</span>
+                </a>
+
+                <a href="#find-teacher"
+                   class="nav-link"
+                   data-section="find-teacher">
+                    <i class="fas fa-search"></i>
+                    <span>Find a Teacher</span>
+                </a>
+
+                <a href="#admissions"
+                   class="nav-link"
+                   data-section="admissions">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span>My Admissions</span>
+                </a>
+
+                <a href="#settings"
+                   class="nav-link"
+                   data-section="settings">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </a>
+
+                <p class="nav-heading">ACCOUNT</p>
+
+                <a href="#" class="nav-link" id="studentLogout">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </a>
+
+            </nav>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <!-- TOPBAR -->
+            <header class="topbar">
+
+                <button id="menuToggle" class="menu-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+
+                <div class="topbar-right">
+                    <span id="currentDate"></span>
+
+                    <img src="assets/default-avatar.png"
+                         id="topbarStudentImage"
+                         alt="Student">
+                </div>
+
+            </header>
+
+
+            <!-- DASHBOARD SECTIONS -->
+            <div class="dashboard-content">
+
+                <!-- OVERVIEW -->
+                <section class="dashboard-view active"
+                         id="overview">
+
+                    <div class="welcome-section">
+                        <div>
+                            <h1>Welcome back, 
+                                <span id="welcomeStudentName">Student</span>!
+                            </h1>
+                            <p>Find the right teacher and continue your learning journey.</p>
+                        </div>
+                    </div>
+
+                    <div class="student-stats">
+
+                        <div class="stat-card">
+                            <i class="fas fa-search"></i>
+                            <h3 id="teachersFound">0</h3>
+                            <p>Teachers Found</p>
+                        </div>
+
+                        <div class="stat-card">
+                            <i class="fas fa-paper-plane"></i>
+                            <h3 id="totalAdmissions">0</h3>
+                            <p>Admission Requests</p>
+                        </div>
+
+                        <div class="stat-card">
+                            <i class="fas fa-check-circle"></i>
+                            <h3 id="approvedAdmissions">0</h3>
+                            <p>Approved Admissions</p>
+                        </div>
+
+                    </div>
+
+                    <div class="content-card">
+                        <h2>Get Started</h2>
+                        <p>Complete your student profile before searching for teachers.</p>
+
+                        <button class="primary-btn"
+                                data-section-link="profile">
+                            Complete My Profile
+                        </button>
+                    </div>
+
+                </section>
+
+
+                <!-- STUDENT PROFILE -->
+                <section class="dashboard-view" id="profile">
+
+                    <div class="page-heading">
+                        <h1>My Profile</h1>
+                        <p>Manage your personal and educational information.</p>
+                    </div>
+
+                    <div id="studentProfileContent">
+                        <p>Your student profile will appear here.</p>
+                    </div>
+
+                </section>
+
+
+                <!-- FIND A TEACHER -->
+                <section class="dashboard-view" id="find-teacher">
+
+                    <div class="page-heading">
+                        <h1>Find a Teacher</h1>
+                        <p>Discover teachers according to your learning needs.</p>
+                    </div>
+
+                    <div id="teacherSearchContent">
+                        <p>Complete your student profile to start finding teachers.</p>
+                    </div>
+
+                </section>
+
+
+                <!-- MY ADMISSIONS -->
+                <section class="dashboard-view" id="admissions">
+
+                    <div class="page-heading">
+                        <h1>My Admissions</h1>
+                        <p>Track your teacher admission requests.</p>
+                    </div>
+
+                    <div id="admissionsContent">
+                        <p>Your admission requests will appear here.</p>
+                    </div>
+
+                </section>
+
+
+                <!-- SETTINGS -->
+                <section class="dashboard-view" id="settings">
+
+                    <div class="page-heading">
+                        <h1>Settings</h1>
+                        <p>Manage your account settings.</p>
+                    </div>
+
+                    <div class="content-card">
+                        <h2>Account Information</h2>
+                        <p id="settingsStudentEmail"></p>
+                    </div>
+
+                </section>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <script src="js/student-dashboard.js"></script>
+
+</body>
+</html>
