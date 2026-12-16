@@ -674,6 +674,41 @@
 
 
 
+<!-- Teacher Application Review Modal -->
+<div class="review-modal" id="reviewModal" hidden>
+    <div class="review-modal-overlay" id="reviewModalOverlay"></div>
+
+    <div class="review-modal-content">
+        <div class="review-modal-header">
+            <h2 id="reviewModalTitle">Review Application</h2>
+            <button type="button" id="closeReviewModal" aria-label="Close">
+                &times;
+            </button>
+        </div>
+
+        <p id="reviewModalDescription">
+            Confirm your decision for this teacher application.
+        </p>
+
+        <div class="review-reason-group" id="reviewReasonGroup" hidden>
+            <label for="reviewAdminRemarks">Reason for rejection</label>
+            <textarea
+                id="reviewAdminRemarks"
+                rows="4"
+                maxlength="1000"
+                placeholder="Explain why this application is being rejected..."></textarea>
+            <small>Maximum 1000 characters.</small>
+        </div>
+
+        <div class="review-modal-actions">
+            <button type="button" id="cancelReviewBtn">Cancel</button>
+            <button type="button" id="confirmReviewBtn">
+                Confirm
+            </button>
+        </div>
+    </div>
+</div>
+
 
 <!-- JAVASCRIPT -->
 

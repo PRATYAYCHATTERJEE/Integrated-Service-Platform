@@ -1103,3 +1103,164 @@ body.modal-open {
         flex-direction: column;
     }
 }
+
+
+
+
+
+
+
+
+
+
+/* =========================================
+   TEACHER APPLICATION REVIEW MODAL
+========================================= */
+
+.review-modal[hidden] {
+    display: none !important;
+}
+
+.review-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.review-modal-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(5px);
+}
+
+.review-modal-content {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    padding: 28px;
+    background: var(--card-bg, #ffffff);
+    color: var(--text-color, #172033);
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+    animation: reviewModalEnter 0.25s ease;
+}
+
+.review-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 12px;
+}
+
+.review-modal-header h2 {
+    margin: 0;
+    font-size: 22px;
+}
+
+#closeReviewModal {
+    border: none;
+    background: transparent;
+    font-size: 28px;
+    cursor: pointer;
+    color: inherit;
+}
+
+#reviewModalDescription {
+    margin-bottom: 22px;
+    color: var(--text-muted, #64748b);
+    line-height: 1.6;
+}
+
+.review-reason-group {
+    margin-bottom: 22px;
+}
+
+.review-reason-group label {
+    display: block;
+    margin-bottom: 9px;
+    font-weight: 600;
+}
+
+.review-reason-group textarea {
+    width: 100%;
+    min-height: 110px;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    resize: vertical;
+    font: inherit;
+    outline: none;
+}
+
+.review-reason-group textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.review-reason-group small {
+    display: block;
+    margin-top: 6px;
+    color: #64748b;
+}
+
+.review-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.review-modal-actions button {
+    padding: 11px 20px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#cancelReviewBtn {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+#confirmReviewBtn {
+    background: #16a34a;
+    color: white;
+}
+
+#confirmReviewBtn.reject-mode {
+    background: #dc2626;
+}
+
+.review-modal-actions button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@keyframes reviewModalEnter {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (max-width: 480px) {
+    .review-modal-content {
+        padding: 22px;
+    }
+
+    .review-modal-actions button {
+        flex: 1;
+    }
+}
+

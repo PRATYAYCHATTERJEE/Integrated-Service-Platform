@@ -1,0 +1,345 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Teacher Dashboard | ServiceHub</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <link rel="stylesheet" href="css/teacher-dashboard.css">
+</head>
+
+<body>
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <a href="index.html" class="logo">
+            <span class="logo-icon">
+                <i class="fa-solid fa-layer-group"></i>
+            </span>
+            <span>Service<span class="logo-highlight">Hub</span></span>
+        </a>
+
+        <!-- TEACHER PROFILE -->
+        <div class="sidebar-profile">
+
+            <div class="profile-image-wrapper">
+                <img
+                    src="assets/default-avatar.png"
+                    alt="Teacher Profile"
+                    id="sidebarProfileImage">
+            </div>
+
+            <h3 id="sidebarTeacherName">Loading...</h3>
+            <span class="teacher-role">Verified Teacher</span>
+
+        </div>
+
+        <!-- NAVIGATION -->
+        <nav class="sidebar-nav">
+
+            <p class="nav-heading">MAIN MENU</p>
+
+            <a href="#overview" class="nav-link active" data-section="overview">
+                <i class="fa-solid fa-house"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="#profile" class="nav-link" data-section="profile">
+                <i class="fa-solid fa-user"></i>
+                <span>My Profile</span>
+            </a>
+
+            <a href="#students" class="nav-link" data-section="students">
+                <i class="fa-solid fa-user-graduate"></i>
+                <span>My Students</span>
+            </a>
+
+            <a href="#appointments" class="nav-link" data-section="appointments">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span>Appointments</span>
+            </a>
+
+            <a href="#earnings" class="nav-link" data-section="earnings">
+                <i class="fa-solid fa-wallet"></i>
+                <span>Earnings</span>
+            </a>
+
+            <p class="nav-heading">ACCOUNT</p>
+
+            <a href="#settings" class="nav-link" data-section="settings">
+                <i class="fa-solid fa-gear"></i>
+                <span>Settings</span>
+            </a>
+
+        </nav>
+
+        <button class="logout-btn" id="teacherLogout">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Logout</span>
+        </button>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <button id="menuToggle" class="menu-toggle" aria-label="Toggle menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <div>
+                <h2>Teacher Dashboard</h2>
+                <p id="currentDate"></p>
+            </div>
+
+            <div class="topbar-profile">
+                <span id="topbarTeacherName">Teacher</span>
+
+                <img
+                    src="assets/default-avatar.png"
+                    alt="Profile"
+                    id="topbarProfileImage">
+            </div>
+
+        </header>
+
+
+        <!-- DASHBOARD OVERVIEW -->
+        <section class="dashboard-view active" id="overview">
+
+            <div class="welcome-banner">
+                <div>
+                    <span>TEACHER PANEL</span>
+                    <h1>Welcome back, <strong id="welcomeTeacherName">Teacher</strong>!</h1>
+                    <p>Manage your teaching profile and connect with students.</p>
+                </div>
+
+                <i class="fa-solid fa-chalkboard-user"></i>
+            </div>
+
+
+            <!-- STATISTICS -->
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-icon blue">
+                        <i class="fa-solid fa-user-graduate"></i>
+                    </div>
+                    <div>
+                        <p>Total Students</p>
+                        <h2 id="totalStudents">0</h2>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon purple">
+                        <i class="fa-solid fa-calendar-check"></i>
+                    </div>
+                    <div>
+                        <p>Appointments</p>
+                        <h2 id="totalAppointments">0</h2>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon green">
+                        <i class="fa-solid fa-wallet"></i>
+                    </div>
+                    <div>
+                        <p>Total Earnings</p>
+                        <h2 id="totalEarnings">₹0</h2>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon orange">
+                        <i class="fa-solid fa-star"></i>
+                    </div>
+                    <div>
+                        <p>Teacher Rating</p>
+                        <h2 id="teacherRating">New</h2>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- PROFILE SUMMARY -->
+            <div class="content-card profile-summary">
+
+                <div class="section-heading">
+                    <h2>My Teaching Profile</h2>
+                    <button class="outline-btn" data-section-link="profile">
+                        View Profile
+                    </button>
+                </div>
+
+                <div class="profile-summary-content">
+
+                    <img
+                        src="assets/default-avatar.png"
+                        alt="Teacher"
+                        id="overviewProfileImage">
+
+                    <div>
+                        <h3 id="overviewTeacherName">Teacher Name</h3>
+                        <p id="overviewTeacherEmail">teacher@example.com</p>
+                        <span class="approval-badge">
+                            <i class="fa-solid fa-circle-check"></i>
+                            Approved Teacher
+                        </span>
+                    </div>
+
+                </div>
+
+                <div class="profile-details">
+                    <div>
+                        <span>Qualification</span>
+                        <strong id="overviewQualification">Not available</strong>
+                    </div>
+
+                    <div>
+                        <span>Specialization</span>
+                        <strong id="overviewSpecialization">Not available</strong>
+                    </div>
+
+                    <div>
+                        <span>Experience</span>
+                        <strong id="overviewExperience">Not available</strong>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- PROFILE SECTION -->
+        <section class="dashboard-view" id="profile">
+
+            <div class="page-heading">
+                <h1>My Profile</h1>
+                <p>Manage your personal and professional information.</p>
+            </div>
+
+            <div class="content-card">
+
+                <div class="profile-edit-header">
+
+                    <img
+                        src="assets/default-avatar.png"
+                        alt="Teacher Profile"
+                        id="profilePageImage">
+
+                    <div>
+                        <h2 id="profilePageName">Teacher Name</h2>
+                        <p id="profilePageEmail">teacher@example.com</p>
+                        <span class="approval-badge">Approved Teacher</span>
+                    </div>
+
+                    <button class="primary-btn" id="changePhotoBtn">
+                        <i class="fa-solid fa-camera"></i>
+                        Change Photo
+                    </button>
+
+                    <input
+                        type="file"
+                        id="profilePhotoInput"
+                        accept="image/png,image/jpeg"
+                        hidden>
+
+                </div>
+
+                <div id="profileInformation">
+                    <p>Teacher profile information will appear here.</p>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- STUDENTS SECTION -->
+        <section class="dashboard-view" id="students">
+            <div class="page-heading">
+                <h1>My Students</h1>
+                <p>View and manage your connected students.</p>
+            </div>
+
+            <div class="content-card" id="studentsContent">
+                <p>No student information available yet.</p>
+            </div>
+        </section>
+
+
+        <!-- APPOINTMENTS SECTION -->
+        <section class="dashboard-view" id="appointments">
+            <div class="page-heading">
+                <h1>Appointments</h1>
+                <p>Manage your teaching sessions and requests.</p>
+            </div>
+
+            <div class="content-card" id="appointmentsContent">
+                <p>No appointments available yet.</p>
+            </div>
+        </section>
+
+
+        <!-- EARNINGS SECTION -->
+        <section class="dashboard-view" id="earnings">
+            <div class="page-heading">
+                <h1>Earnings</h1>
+                <p>Track your payments and income.</p>
+            </div>
+
+            <div class="content-card" id="earningsContent">
+                <p>No earnings information available yet.</p>
+            </div>
+        </section>
+
+
+        <!-- SETTINGS SECTION -->
+        <section class="dashboard-view" id="settings">
+            <div class="page-heading">
+                <h1>Account Settings</h1>
+                <p>Manage your ServiceHub account.</p>
+            </div>
+
+            <div class="content-card">
+                <h3>Account Information</h3>
+                <p id="settingsEmail">Loading account information...</p>
+
+                <button class="logout-btn settings-logout" id="settingsLogout">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    Logout
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+</div>
+
+
+<script src="js/teacher-dashboard.js"></script>
+
+</body>
+</html>

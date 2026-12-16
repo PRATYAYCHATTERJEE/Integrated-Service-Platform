@@ -835,63 +835,143 @@ $("applicationModalBody")?.addEventListener("click", async event => {
     // 14. APPROVE / REJECT APPLICATION
     // =====================================================
 
-    async function reviewApplication(id, status) {
+    
+// =========================================
+// REVIEW MODAL LOGIC
+// =========================================
 
-        const action = status === "APPROVED"
-            ? "approve"
-            : "reject";
+let reviewTarget = null;
+let reviewSubmitting = false;
 
-        const confirmed = confirm(
-            `Are you sure you want to ${action} this teacher application?`
+const reviewModal = $("reviewModal");
+const reviewModalTitle = $("reviewModalTitle");
+const reviewModalDescription = $("reviewModalDescription");
+const reviewReasonGroup = $("reviewReasonGroup");
+const reviewAdminRemarks = $("reviewAdminRemarks");
+const confirmReviewBtn = $("confirmReviewBtn");
+
+function openReviewModal(id, status) {
+
+    if (!reviewModal) {
+        alert("Review modal not found. Check the HTML.");
+        return;
+    }
+
+    reviewTarget = { id, status };
+
+    const isApproval = status === "APPROVED";
+
+    reviewModalTitle.textContent = isApproval
+        ? "Approve Teacher Application"
+        : "Reject Teacher Application";
+
+    reviewModalDescription.textContent = isApproval
+        ? "Are you sure you want to approve this teacher? Their account will be activated."
+        : "Please provide a reason for rejecting this teacher application.";
+
+    reviewReasonGroup.hidden = isApproval;
+    reviewAdminRemarks.value = "";
+
+    confirmReviewBtn.textContent = isApproval
+        ? "Approve Application"
+        : "Reject Application";
+
+    confirmReviewBtn.classList.toggle("reject-mode", !isApproval);
+
+    reviewModal.hidden = false;
+    document.body.classList.add("modal-open");
+
+    if (!isApproval) {
+        reviewAdminRemarks.focus();
+    }
+}
+
+function closeReviewModal() {
+
+    if (reviewSubmitting) return;
+
+    reviewModal.hidden = true;
+    document.body.classList.remove("modal-open");
+    reviewTarget = null;
+}
+
+// Open modal when admin clicks Approve or Reject
+function reviewApplication(id, status) {
+    openReviewModal(id, status);
+}
+
+// Confirm review and send request to backend
+confirmReviewBtn?.addEventListener("click", async () => {
+
+    if (!reviewTarget || reviewSubmitting) return;
+
+    const { id, status } = reviewTarget;
+
+    const adminRemarks = reviewAdminRemarks.value.trim();
+
+    if (status === "REJECTED" && !adminRemarks) {
+        alert("Please provide a reason for rejection.");
+        reviewAdminRemarks.focus();
+        return;
+    }
+
+    reviewSubmitting = true;
+    confirmReviewBtn.disabled = true;
+    confirmReviewBtn.textContent = "Processing...";
+
+    try {
+
+        await apiRequest(`${API_URL}/${id}/review`, {
+            method: "PATCH",
+            body: JSON.stringify({
+                status,
+                adminRemarks
+            })
+        });
+
+        alert(
+            status === "APPROVED"
+                ? "Teacher application approved successfully!"
+                : "Teacher application rejected successfully!"
         );
 
-        if (!confirmed) return;
+        reviewModal.hidden = true;
+        document.body.classList.remove("modal-open");
+        reviewTarget = null;
 
-        let adminRemarks = "";
+        await loadApplications();
 
-        if (status === "REJECTED") {
+    } catch (error) {
 
-            adminRemarks = prompt(
-                "Enter the reason for rejecting this application:"
-            );
+        console.error("Review error:", error);
+        alert(error.message || "Unable to process the application.");
 
-            if (adminRemarks === null) return;
+    } finally {
 
-            if (!adminRemarks.trim()) {
-                alert("Please provide a rejection reason.");
-                return;
-            }
+        reviewSubmitting = false;
+        confirmReviewBtn.disabled = false;
+
+        if (reviewTarget) {
+            confirmReviewBtn.textContent =
+                reviewTarget.status === "APPROVED"
+                    ? "Approve Application"
+                    : "Reject Application";
         }
 
-
-        try {
-
-            await apiRequest(`${API_URL}/${id}/review`, {
-
-                method: "PATCH",
-
-                body: JSON.stringify({
-                    status: status,
-                    adminRemarks: adminRemarks
-                })
-
-            });
-
-
-            alert(
-                status === "APPROVED"
-                    ? "Teacher approved successfully!"
-                    : "Teacher application rejected successfully!"
-            );
-
-            await loadApplications();
-
-        } catch (error) {
-
-            alert(error.message);
-
-        }
     }
+});
+
+// Close modal controls
+$("closeReviewModal")?.addEventListener("click", closeReviewModal);
+$("cancelReviewBtn")?.addEventListener("click", closeReviewModal);
+$("reviewModalOverlay")?.addEventListener("click", closeReviewModal);
+
+// Escape key closes the review modal
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && reviewModal && !reviewModal.hidden) {
+        closeReviewModal();
+    }
+});
 
 
     // =====================================================

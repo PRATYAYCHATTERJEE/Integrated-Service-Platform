@@ -146,16 +146,53 @@ loginForm.addEventListener("submit", async (event) => {
         }
 
         // Store authentication information
-        const storage = document.getElementById("rememberMe").checked
-            ? localStorage
-            : sessionStorage;
+        
+// Store authentication information
+const storage = document.getElementById("rememberMe").checked
+    ? localStorage
+    : sessionStorage;
 
-        storage.setItem("authToken", data.token);
-        storage.setItem("userRole", data.role);
-        storage.setItem("userEmail", data.email);
-        storage.setItem("userName", data.fullName);
+// Save common authentication details
+storage.setItem("authToken", data.token);
+storage.setItem("userRole", data.role);
+storage.setItem("userEmail", data.email);
+storage.setItem("userName", data.fullName);
 
-        showMessage("Login successful! Welcome, " + data.fullName + ".", "success");
+// Save teacher session separately
+if (data.role === "TEACHER") {
+
+    const teacherSession = {
+        id: data.id,
+        fullName: data.fullName,
+        email: data.email,
+        role: data.role,
+        token: data.token,
+        loggedIn: true
+    };
+
+    storage.setItem(
+        "teacherSession",
+        JSON.stringify(teacherSession)
+    );
+
+    showMessage(
+        "Login successful! Redirecting to your dashboard...",
+        "success"
+    );
+
+    setTimeout(() => {
+        window.location.href = "teacher-dashboard.html";
+    }, 700);
+
+} else {
+
+    showMessage(
+        "Login successful! Welcome, " + data.fullName + ".",
+        "success"
+    );
+
+}
+
 
     } catch (error) {
 
