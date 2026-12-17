@@ -105,7 +105,7 @@ public class SecurityConfig {
                 .requestMatchers(
                     "/api/teacher-applications/apply"
                 ).permitAll()
-
+                .requestMatchers("/api/public/**").permitAll()
                 .anyRequest().authenticated()
             )
 

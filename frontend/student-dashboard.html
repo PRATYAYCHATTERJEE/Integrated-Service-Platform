@@ -178,18 +178,129 @@
 
 
                 <!-- FIND A TEACHER -->
-                <section class="dashboard-view" id="find-teacher">
+                
+<!-- FIND A TEACHER -->
+<section class="dashboard-view" id="find-teacher">
 
-                    <div class="page-heading">
-                        <h1>Find a Teacher</h1>
-                        <p>Discover teachers according to your learning needs.</p>
-                    </div>
+    <div class="page-heading">
+        <h1>Find a Teacher</h1>
+        <p>Discover experienced teachers near you.</p>
+    </div>
 
-                    <div id="teacherSearchContent">
-                        <p>Complete your student profile to start finding teachers.</p>
-                    </div>
+    <!-- SEARCH PANEL -->
+    <div class="teacher-search-panel">
 
-                </section>
+        <div class="teacher-search-heading">
+            <div>
+                <h2>Find Your Perfect Teacher</h2>
+                <p>Search by name, city or subject.</p>
+            </div>
+            <i class="fas fa-user-graduate"></i>
+        </div>
+
+        <div class="teacher-search-grid">
+
+            <div class="search-field">
+                <label for="searchTeacherName">Teacher Name</label>
+                <div class="search-input">
+                    <i class="fas fa-user"></i>
+                    <input type="text"
+                           id="searchTeacherName"
+                           placeholder="Enter teacher name">
+                </div>
+            </div>
+
+            <div class="search-field">
+                <label for="searchTeacherCity">City</label>
+                <div class="search-input">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <input type="text"
+                           id="searchTeacherCity"
+                           placeholder="e.g. Asansol, Durgapur">
+                </div>
+            </div>
+
+            <div class="search-field">
+                <label for="searchTeacherSubject">Subject</label>
+                <div class="search-input">
+                    <i class="fas fa-book"></i>
+                    <input type="text"
+                           id="searchTeacherSubject"
+                           placeholder="e.g. Mathematics">
+                </div>
+            </div>
+
+        </div>
+
+        <div class="teacher-search-actions">
+            <button type="button" id="searchTeacherButton">
+                <i class="fas fa-search"></i>
+                Search Teachers
+            </button>
+
+            <button type="button" id="clearTeacherSearch">
+                Clear Filters
+            </button>
+        </div>
+
+    </div>
+
+    <!-- RESULTS HEADER -->
+    <div class="teacher-results-header">
+        <div>
+            <h2>Available Teachers</h2>
+            <p id="teacherResultsCount">Browse verified teachers.</p>
+        </div>
+
+        <select id="teacherSort">
+            <option value="default">Default Order</option>
+            <option value="name">Name: A to Z</option>
+        </select>
+    </div>
+
+    <!-- TEACHER CARDS -->
+    <div class="teacher-results-grid" id="teacherResults">
+
+        <div class="teacher-loading">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Loading available teachers...</p>
+        </div>
+
+    </div>
+
+    <!-- NO RESULTS -->
+    <div class="teacher-empty-state" id="teacherEmptyState"
+         style="display:none;">
+
+        <i class="fas fa-user-slash"></i>
+        <h3>No Teachers Found</h3>
+        <p>Try changing your search name, city or subject.</p>
+
+    </div>
+
+    <!-- FEE DETAILS MODAL -->
+    <div class="teacher-fee-modal" id="teacherFeeModal">
+
+        <div class="teacher-fee-modal-content">
+
+            <button type="button"
+                    class="teacher-modal-close"
+                    id="closeTeacherFeeModal">
+                &times;
+            </button>
+
+            <h2>Teacher Fee Details</h2>
+
+            <div id="teacherFeeModalBody">
+                <p>Select a teacher to view their fees.</p>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
 
 
                 <!-- MY ADMISSIONS -->

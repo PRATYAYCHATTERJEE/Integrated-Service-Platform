@@ -52,6 +52,9 @@ public class TeacherApplication {
     private String experienceCertificatePath;
 
     // Address and Map Location
+    @Column(length = 100)
+    private String city;
+
     @Column(length = 2000)
     private String fullAddress;
 
@@ -69,7 +72,6 @@ public class TeacherApplication {
             TeacherApplicationStatus.PENDING;
 
     private LocalDateTime appliedAt;
-
     private LocalDateTime reviewedAt;
 
     @Column(length = 1000)
@@ -236,6 +238,14 @@ public class TeacherApplication {
 
     public void setExperienceCertificatePath(String experienceCertificatePath) {
         this.experienceCertificatePath = experienceCertificatePath;
+    }
+
+    public String getCity() {
+        return city;
+    }
+
+    public void setCity(String city) {
+        this.city = city;
     }
 
     public String getFullAddress() {

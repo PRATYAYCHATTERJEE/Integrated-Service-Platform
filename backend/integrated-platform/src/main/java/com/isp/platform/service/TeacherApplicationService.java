@@ -76,6 +76,12 @@ public class TeacherApplicationService {
 
         // Create teacher application
         application.setEmail(email);
+
+        // Save city separately from full residential address
+        if (application.getCity() != null) {
+            application.setCity(application.getCity().trim());
+        }
+
         application.setStatus(TeacherApplicationStatus.PENDING);
 
         return applicationRepository.save(application);

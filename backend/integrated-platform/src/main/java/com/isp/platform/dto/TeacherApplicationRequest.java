@@ -61,6 +61,10 @@ public class TeacherApplicationRequest {
     private String subjects;
 
     // Address and Location
+    @NotBlank(message = "City is required")
+    @Size(max = 100, message = "City must not exceed 100 characters")
+    private String city;
+
     @NotBlank
     @Size(max = 2000)
     private String fullAddress;
@@ -203,6 +207,14 @@ public class TeacherApplicationRequest {
 
     public void setSubjects(String subjects) {
         this.subjects = subjects;
+    }
+
+    public String getCity() {
+        return city;
+    }
+
+    public void setCity(String city) {
+        this.city = city;
     }
 
     public String getFullAddress() {

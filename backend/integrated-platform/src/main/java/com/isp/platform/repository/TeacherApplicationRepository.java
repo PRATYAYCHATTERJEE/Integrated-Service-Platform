@@ -28,4 +28,9 @@ public interface TeacherApplicationRepository
     // Get all applications ordered by latest submission
     List<TeacherApplication> findAllByOrderByAppliedAtDesc();
 
+    // Get approved teachers ordered by latest submission
+    List<TeacherApplication> findByStatusOrderByAppliedAtDesc(
+            TeacherApplicationStatus status
+    );
+
 }

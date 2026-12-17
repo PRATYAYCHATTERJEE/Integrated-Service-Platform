@@ -49,6 +49,7 @@ public class TeacherFeeController {
         response.put("onlineFee", savedFee.getOnlineFee());
         response.put("offlineFee", savedFee.getOfflineFee());
         response.put("updatedAt", savedFee.getUpdatedAt());
+        response.put("feeDetailsCompleted", true);
 
         return ResponseEntity.ok(response);
     }
@@ -63,4 +64,24 @@ public class TeacherFeeController {
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
+    // Check fee completion status
+    @GetMapping("/status")
+    public ResponseEntity<?> getFeeStatus(Authentication authentication) {
+
+        boolean completed = teacherFeeService.hasSavedFees(
+                authentication.getName()
+        );
+
+        Map<String, Object> response = new LinkedHashMap<>();
+
+        response.put("feeDetailsCompleted", completed);
+        response.put(
+                "message",
+                completed
+                        ? "Fee details are saved."
+                        : "Please complete your fee details."
+        );
+
+        return ResponseEntity.ok(response);
+    }
 }

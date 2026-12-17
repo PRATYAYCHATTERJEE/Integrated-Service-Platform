@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -69,11 +70,19 @@ public class TeacherFeeService {
         return teacherFeeRepository.save(teacherFee);
     }
 
-@Transactional(readOnly = true)
-public java.util.Optional<TeacherFee> getTeacherFees(String teacherEmail) {
+    // Get saved fee structure
+    @Transactional(readOnly = true)
+    public Optional<TeacherFee> getTeacherFees(String teacherEmail) {
 
-    return teacherFeeRepository.findByTeacherEmail(teacherEmail);
+        return teacherFeeRepository.findByTeacherEmail(teacherEmail);
+    }
 
-}
+    // Check whether the teacher has saved fee details
+    @Transactional(readOnly = true)
+    public boolean hasSavedFees(String teacherEmail) {
 
+        return teacherFeeRepository
+                .findByTeacherEmail(teacherEmail)
+                .isPresent();
+    }
 }

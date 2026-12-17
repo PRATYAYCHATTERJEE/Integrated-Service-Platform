@@ -396,6 +396,197 @@ loadTeacherDetails();
         $("sidebar")?.classList.remove("open");
     }
 
+    
+// ==========================================
+// MANDATORY TEACHER FEE REMINDER
+// ==========================================
+
+function createFeeReminder() {
+
+    if (document.getElementById("mandatoryFeeReminder")) {
+        return;
+    }
+
+    // Add reminder styling
+    const style = document.createElement("style");
+
+    style.id = "mandatoryFeeReminderStyles";
+
+    style.textContent = `
+        #mandatoryFeeReminder {
+            position: fixed;
+            top: 20px;
+            right: 25px;
+            width: min(390px, calc(100vw - 35px));
+            padding: 22px;
+            background: #fff8e7;
+            border: 1px solid #f4c66a;
+            border-left: 5px solid #e99a16;
+            border-radius: 14px;
+            box-shadow: 0 10px 35px rgba(0,0,0,0.16);
+            z-index: 99999;
+            animation: feeReminderAppear 0.35s ease;
+        }
+
+        #mandatoryFeeReminder h3 {
+            color: #92400e;
+            font-size: 18px;
+            margin: 0 0 10px;
+        }
+
+        #mandatoryFeeReminder p {
+            color: #78350f;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        #mandatoryFeeReminder button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: #e99a16;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        #mandatoryFeeReminder button:hover {
+            background: #c77d08;
+        }
+
+        #mandatoryFeeReminder .fee-reminder-arrow {
+            display: block;
+            margin-top: 12px;
+            color: #b45309;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        @keyframes feeReminderAppear {
+            from {
+                opacity: 0;
+                transform: translateY(-15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media(max-width: 600px) {
+            #mandatoryFeeReminder {
+                top: 10px;
+                right: 10px;
+            }
+        }
+    `;
+
+    document.head.appendChild(style);
+
+    // Create reminder
+    const reminder = document.createElement("div");
+
+    reminder.id = "mandatoryFeeReminder";
+
+    reminder.innerHTML = `
+        <h3>
+            <i class="fas fa-exclamation-triangle"></i>
+            Complete Your Fee Details
+        </h3>
+
+        <p>
+            Your fee structure has not been saved yet.
+            Students cannot send you admission requests
+            until you complete your fee details.
+        </p>
+
+        <button type="button" id="goToFeeManagement">
+            Fill Fee Details
+            <i class="fas fa-arrow-right"></i>
+        </button>
+
+        <span class="fee-reminder-arrow">
+            <i class="fas fa-arrow-left"></i>
+            Go to Fee Management in the sidebar
+        </span>
+    `;
+
+    document.body.appendChild(reminder);
+
+    // Navigate to Fee Management
+    document.getElementById("goToFeeManagement")
+        .addEventListener("click", function () {
+
+            showSection("appointments");
+
+            reminder.scrollIntoView({
+                behavior: "smooth",
+                block: "nearest"
+            });
+        });
+}
+
+
+// Remove reminder after successful fee completion
+function hideFeeReminder() {
+
+    const reminder = document.getElementById(
+        "mandatoryFeeReminder"
+    );
+
+    if (reminder) {
+        reminder.remove();
+    }
+}
+
+
+// Check fee completion from backend
+async function checkTeacherFeeStatus() {
+
+    try {
+
+        const response = await fetch(
+            "http://localhost:8080/api/teacher/fees/status",
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": `Bearer ${teacherSession.token}`,
+                    "Accept": "application/json"
+                }
+            }
+        );
+
+        if (response.status === 401 || response.status === 403) {
+            throw new Error("SESSION_EXPIRED");
+        }
+
+        if (!response.ok) {
+            throw new Error("Unable to check fee completion.");
+        }
+
+        const result = await response.json();
+
+        if (result.feeDetailsCompleted === true) {
+            hideFeeReminder();
+        } else {
+            createFeeReminder();
+        }
+
+    } catch (error) {
+
+        console.error("Fee completion check failed:", error);
+
+        if (error.message === "SESSION_EXPIRED") {
+            logout();
+        }
+
+    }
+}
+
+
+
     navLinks.forEach(link => {
 
         link.addEventListener("click", event => {
@@ -756,6 +947,9 @@ if (teacherFeeForm) {
                 );
             }
 
+            // Verify fee completion with backend
+await checkTeacherFeeStatus();
+
             if (feeSaveStatus) {
                 feeSaveStatus.textContent =
                     "Fee structure saved successfully!";
@@ -946,5 +1140,5 @@ document.getElementById("feePopup").addEventListener("click", (event) => {
     // ========================================
     loadTeacherFees();
     loadTeacherProfile();
-
+    checkTeacherFeeStatus();
 });
