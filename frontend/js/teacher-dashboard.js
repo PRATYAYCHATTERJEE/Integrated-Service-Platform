@@ -394,6 +394,10 @@ loadTeacherDetails();
         }
 
         $("sidebar")?.classList.remove("open");
+
+        if (sectionId === "students") {
+    loadTeacherStudents();
+}
     }
 
     
@@ -1133,6 +1137,420 @@ document.getElementById("feePopup").addEventListener("click", (event) => {
     }
 
 });
+
+
+
+    // ==========================================
+    // TEACHER STUDENT MANAGEMENT
+    // ==========================================
+
+    let pendingStudents = [];
+    let activeStudents = [];
+
+    const studentsContent = $("studentsContent");
+
+    // Safely display student information
+    function escapeStudentHTML(value) {
+        return String(value ?? "Not provided").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+    }
+
+    // Authenticated request for teacher admission APIs
+    async function teacherAdmissionRequest(url, method = "GET") {
+
+        const response = await fetch(url, {
+            method: method,
+            headers: {
+                "Authorization": `Bearer ${teacherSession.token}`,
+                "Accept": "application/json"
+            }
+        });
+
+        if (response.status === 401 || response.status === 403) {
+            throw new Error("Your session has expired. Please log in again.");
+        }
+
+        let result = null;
+
+        try {
+            result = await response.json();
+        } catch {
+            result = null;
+        }
+
+        if (!response.ok) {
+            throw new Error(
+                result?.message || "Unable to complete the request."
+            );
+        }
+
+        return result;
+    }
+
+    // Load teacher's pending and active students
+    async function loadTeacherStudents() {
+
+        if (!studentsContent) return;
+
+        studentsContent.innerHTML = "<p>Loading student information...</p>";
+
+        try {
+
+            const [pending, active] = await Promise.all([
+                teacherAdmissionRequest(
+                    "http://localhost:8080/api/teacher/admissions/pending"
+                ),
+                teacherAdmissionRequest(
+                    "http://localhost:8080/api/teacher/admissions/active"
+                )
+            ]);
+
+            pendingStudents = Array.isArray(pending) ? pending : [];
+            activeStudents = Array.isArray(active) ? active : [];
+
+            displayTeacherStudents();
+
+            // Update dashboard total students
+            if ($("totalStudents")) {
+                $("totalStudents").textContent = activeStudents.length;
+            }
+
+        } catch (error) {
+
+            console.error("Student loading error:", error);
+
+            studentsContent.innerHTML = `
+                <p class="student-error">
+                    ${escapeStudentHTML(error.message)}
+                </p>
+            `;
+
+            if (error.message.includes("session has expired")) {
+                alert(error.message);
+                logout();
+            }
+        }
+    }
+
+    // Display pending and active student sections
+    function displayTeacherStudents() {
+
+        if (!studentsContent) return;
+
+        studentsContent.innerHTML = `
+            <div class="teacher-student-tabs">
+                <button type="button" class="student-tab active"
+                    data-student-tab="pending">
+                    Pending Approval (${pendingStudents.length})
+                </button>
+
+                <button type="button" class="student-tab"
+                    data-student-tab="active">
+                    Active Students (${activeStudents.length})
+                </button>
+            </div>
+
+            <div id="teacherStudentList"></div>
+        `;
+
+        studentsContent.querySelectorAll("[data-student-tab]")
+            .forEach(button => {
+
+                button.addEventListener("click", () => {
+
+                    studentsContent.querySelectorAll("[data-student-tab]")
+                        .forEach(tab => tab.classList.remove("active"));
+
+                    button.classList.add("active");
+
+                    displayStudentList(button.dataset.studentTab);
+                });
+            });
+
+        displayStudentList("pending");
+    }
+
+    // Display a particular student list
+    function displayStudentList(type) {
+
+        const container = $("teacherStudentList");
+
+        if (!container) return;
+
+        const students = type === "pending"
+            ? pendingStudents
+            : activeStudents;
+
+        if (students.length === 0) {
+
+            container.innerHTML = `
+                <div class="student-empty-state">
+                    <i class="fa-solid fa-user-graduate"></i>
+                    <h3>
+                        ${type === "pending"
+                            ? "No pending admission requests"
+                            : "No active students yet"}
+                    </h3>
+                    <p>
+                        ${type === "pending"
+                            ? "New admin-approved admissions will appear here."
+                            : "Students you approve will appear here."}
+                    </p>
+                </div>
+            `;
+
+            return;
+        }
+
+        container.innerHTML = students.map(student => `
+
+            <div class="teacher-student-card">
+
+                <div class="teacher-student-card-header">
+
+                    <div class="student-avatar">
+                        <i class="fa-solid fa-user-graduate"></i>
+                    </div>
+
+                    <div class="student-heading-info">
+                        <h3>${escapeStudentHTML(student.studentName)}</h3>
+
+                        <span>
+                            Class: ${escapeStudentHTML(student.studentClass)}
+                        </span>
+                    </div>
+
+                    <span class="student-status ${
+                        type === "pending" ? "pending" : "approved"
+                    }">
+                        ${type === "pending"
+                            ? "Waiting for your approval"
+                            : "Active Student"}
+                    </span>
+
+                </div>
+
+                <div class="teacher-student-details">
+
+                    <div>
+                        <strong>Student Phone</strong>
+                        <span>${escapeStudentHTML(student.studentPhone)}</span>
+                    </div>
+
+                    <div>
+                        <strong>Guardian Name</strong>
+                        <span>${escapeStudentHTML(student.guardianName)}</span>
+                    </div>
+
+                    <div>
+                        <strong>Guardian Phone</strong>
+                        <span>${escapeStudentHTML(student.guardianPhone)}</span>
+                    </div>
+
+                    <div>
+                        <strong>School</strong>
+                        <span>${escapeStudentHTML(student.schoolName)}</span>
+                    </div>
+
+                    <div>
+                        <strong>Subjects</strong>
+                        <span>${escapeStudentHTML(student.subjects)}</span>
+                    </div>
+
+                    <div>
+                        <strong>Teaching Mode</strong>
+                        <span>${escapeStudentHTML(student.teachingMode)}</span>
+                    </div>
+
+                    <div class="student-full-width">
+                        <strong>Address</strong>
+                        <span>${escapeStudentHTML(student.studentAddress)}</span>
+                    </div>
+
+                    <div class="student-full-width">
+                        <strong>Additional Message</strong>
+                        <span>${escapeStudentHTML(student.additionalMessage)}</span>
+                    </div>
+
+                </div>
+
+                ${type === "pending" ? `
+                    <div class="student-card-actions">
+
+                        <button
+                            type="button"
+                            class="approve-student-btn"
+                            data-admission-id="${student.id}">
+
+                            <i class="fa-solid fa-check-circle"></i>
+                            Approve Student
+
+                        </button>
+
+                    </div>
+                ` : ""}
+
+            </div>
+
+        `).join("");
+
+        // Attach approval button events
+        container.querySelectorAll(".approve-student-btn")
+            .forEach(button => {
+
+                button.addEventListener("click", () => {
+
+                    const admissionId = button.dataset.admissionId;
+
+                    showStudentApprovalWarning(admissionId);
+                });
+            });
+    }
+
+    // Warning popup before teacher approval
+    function showStudentApprovalWarning(admissionId) {
+
+        let popup = $("studentApprovalWarning");
+
+        if (!popup) {
+
+            popup = document.createElement("div");
+
+            popup.id = "studentApprovalWarning";
+
+            popup.style.cssText = `
+                position: fixed;
+                inset: 0;
+                background: rgba(0,0,0,0.65);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 20px;
+                z-index: 100000;
+            `;
+
+            popup.innerHTML = `
+                <div style="
+                    background: white;
+                    width: 100%;
+                    max-width: 440px;
+                    padding: 30px;
+                    border-radius: 16px;
+                    text-align: center;
+                    color: #222;
+                ">
+
+                    <div style="
+                        font-size: 38px;
+                        color: #e99a16;
+                        margin-bottom: 15px;
+                    ">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+
+                    <h2 style="margin-bottom:12px;">
+                        Confirm Student Approval
+                    </h2>
+
+                    <p style="
+                        color:#555;
+                        line-height:1.7;
+                        margin-bottom:22px;
+                    ">
+                        Before approving this student, please contact them
+                        or their guardian and verify the submitted details.
+
+                        Once approved, the student will become your active
+                        student and receive a confirmation notification.
+                    </p>
+
+                    <div style="
+                        display:flex;
+                        gap:12px;
+                        justify-content:center;
+                        flex-wrap:wrap;
+                    ">
+
+                        <button type="button" id="cancelStudentApproval"
+                            style="
+                                padding:12px 20px;
+                                border:1px solid #ccc;
+                                background:white;
+                                border-radius:8px;
+                                cursor:pointer;
+                            ">
+                            Cancel
+                        </button>
+
+                        <button type="button" id="confirmStudentApproval"
+                            style="
+                                padding:12px 20px;
+                                border:none;
+                                background:#16a34a;
+                                color:white;
+                                border-radius:8px;
+                                cursor:pointer;
+                                font-weight:600;
+                            ">
+                            Yes, Approve Student
+                        </button>
+
+                    </div>
+
+                </div>
+            `;
+
+            document.body.appendChild(popup);
+        }
+
+        popup.style.display = "flex";
+
+        $("cancelStudentApproval").onclick = () => {
+            popup.style.display = "none";
+        };
+
+        $("confirmStudentApproval").onclick = async () => {
+
+            const confirmButton = $("confirmStudentApproval");
+
+            confirmButton.disabled = true;
+            confirmButton.textContent = "Approving...";
+
+            try {
+
+                await teacherAdmissionRequest(
+                    `http://localhost:8080/api/teacher/admissions/${admissionId}/approve`,
+                    "PATCH"
+                );
+
+                popup.style.display = "none";
+
+                alert(
+                    "Student approved successfully! They have been notified."
+                );
+
+                await loadTeacherStudents();
+
+            } catch (error) {
+
+                alert(error.message);
+
+                if (error.message.includes("session has expired")) {
+                    logout();
+                }
+
+            } finally {
+
+                confirmButton.disabled = false;
+                confirmButton.textContent = "Yes, Approve Student";
+            }
+        };
+    }
 
 
     // ========================================

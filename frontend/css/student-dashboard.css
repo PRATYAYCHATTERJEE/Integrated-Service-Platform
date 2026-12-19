@@ -749,3 +749,995 @@ body {
         flex-direction: column;
     }
 }
+
+
+
+
+
+/* ==========================================
+   SERVICEHUB - STUDENT ADMISSION FORM
+========================================== */
+
+/* Admission Modal Overlay */
+#admissionModal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(2, 10, 25, 0.82);
+    backdrop-filter: blur(7px);
+    overflow-y: auto;
+}
+
+#admissionModal.active {
+    display: flex;
+}
+
+/* Modal Container */
+.admission-modal-content {
+    position: relative;
+    width: 100%;
+    max-width: 760px;
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: 35px;
+    border-radius: 18px;
+    background: #ffffff;
+    color: #172033;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    animation: admissionModalOpen 0.3s ease;
+}
+
+@keyframes admissionModalOpen {
+    from {
+        opacity: 0;
+        transform: translateY(25px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Close Button */
+#admissionModal .teacher-modal-close {
+    position: absolute;
+    top: 18px;
+    right: 20px;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 50%;
+    background: #f0f3f8;
+    color: #26344a;
+    font-size: 25px;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+#admissionModal .teacher-modal-close:hover {
+    background: #ffe5e5;
+    color: #e63946;
+    transform: rotate(90deg);
+}
+
+/* Modal Heading */
+.admission-modal-heading {
+    margin-bottom: 25px;
+}
+
+.admission-modal-heading h2 {
+    margin: 0 0 9px;
+    color: #10213d;
+    font-size: 27px;
+    font-weight: 750;
+}
+
+.admission-modal-heading p {
+    margin: 0;
+    color: #748096;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* Selected Teacher */
+.admission-selected-teacher {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 17px;
+    margin-bottom: 28px;
+    border: 1px solid #d8eaff;
+    border-radius: 12px;
+    background: #f0f7ff;
+}
+
+.admission-selected-teacher > i {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: #dcecff;
+    color: #0878dc;
+    font-size: 22px;
+}
+
+.admission-selected-teacher span {
+    display: block;
+    margin-bottom: 5px;
+    color: #748096;
+    font-size: 12px;
+}
+
+.admission-selected-teacher h3 {
+    margin: 0;
+    color: #10213d;
+    font-size: 17px;
+}
+
+/* Form Sections */
+.admission-form-section {
+    margin-bottom: 28px;
+}
+
+.admission-form-section h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e8edf4;
+    color: #172b4d;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.admission-form-section h3 i {
+    color: #0788e9;
+}
+
+/* Two Column Form */
+.admission-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+/* Form Groups */
+.admission-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.admission-form-group label {
+    color: #34435a;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+/* Input Fields */
+.admission-form-group input,
+.admission-form-group textarea,
+.admission-form-group select {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid #dce3ed;
+    border-radius: 9px;
+    outline: none;
+    background: #f9fbfd;
+    color: #243247;
+    font-family: inherit;
+    font-size: 13px;
+    box-sizing: border-box;
+    transition: 0.25s ease;
+}
+
+.admission-form-group input::placeholder,
+.admission-form-group textarea::placeholder {
+    color: #a1acbc;
+}
+
+.admission-form-group input:focus,
+.admission-form-group textarea:focus,
+.admission-form-group select:focus {
+    border-color: #0788e9;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(7, 136, 233, 0.1);
+}
+
+/* Readonly Student Name */
+.admission-form-group input[readonly] {
+    background: #eef3f8;
+    color: #53647d;
+    cursor: not-allowed;
+}
+
+/* Textarea */
+.admission-form-group textarea {
+    resize: vertical;
+    min-height: 90px;
+}
+
+/* Dropdown */
+.admission-form-group select {
+    cursor: pointer;
+}
+
+/* Admin Approval Notice */
+.admission-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    margin: 20px 0;
+    border: 1px solid #cfe5ff;
+    border-radius: 10px;
+    background: #eff7ff;
+}
+
+.admission-notice i {
+    margin-top: 3px;
+    color: #0878dc;
+    font-size: 17px;
+}
+
+.admission-notice p {
+    margin: 0;
+    color: #405a79;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+/* Form Buttons */
+.admission-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid #e8edf4;
+}
+
+.admission-form-actions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 13px 21px;
+    border: none;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+/* Submit */
+.admission-submit-btn {
+    background: linear-gradient(135deg, #0788e9, #075bc7);
+    color: #ffffff;
+    box-shadow: 0 5px 15px rgba(7, 113, 210, 0.2);
+}
+
+.admission-submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(7, 113, 210, 0.3);
+}
+
+.admission-submit-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Cancel */
+.admission-cancel-btn {
+    background: #edf1f6;
+    color: #44536a;
+}
+
+.admission-cancel-btn:hover {
+    background: #dfe5ed;
+}
+
+
+/* ==========================================
+   MOBILE RESPONSIVENESS
+========================================== */
+
+@media (max-width: 768px) {
+
+    #admissionModal {
+        padding: 12px;
+        align-items: flex-start;
+    }
+
+    .admission-modal-content {
+        max-height: 95vh;
+        padding: 25px 20px;
+        margin: auto 0;
+    }
+
+    .admission-modal-heading h2 {
+        font-size: 23px;
+    }
+
+    .admission-form-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .admission-form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .admission-form-actions button {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .admission-modal-content {
+        padding: 22px 16px;
+        border-radius: 13px;
+    }
+
+    .admission-modal-heading h2 {
+        font-size: 21px;
+    }
+
+    .admission-selected-teacher {
+        padding: 13px;
+    }
+
+    .admission-selected-teacher h3 {
+        font-size: 15px;
+    }
+
+    .admission-form-section h3 {
+        font-size: 15px;
+    }
+}
+
+
+
+
+/* ==========================================
+   SERVICEHUB - STUDENT NOTIFICATIONS
+========================================== */
+
+.notification-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.notification-bell {
+    position: relative;
+    width: 42px;
+    height: 42px;
+    border: 1px solid #e5eaf2;
+    border-radius: 50%;
+    background: #f7f9fc;
+    color: #1760c5;
+    font-size: 17px;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.notification-bell:hover {
+    background: #eaf2ff;
+    transform: translateY(-2px);
+}
+
+.notification-count {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e63946;
+    color: white;
+    border: 2px solid white;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+/* Notification Dropdown */
+
+.notification-panel {
+    position: absolute;
+    top: 55px;
+    right: -65px;
+    width: 360px;
+    max-height: 440px;
+    background: white;
+    border: 1px solid #e8edf4;
+    border-radius: 13px;
+    box-shadow: 0 12px 35px rgba(0,0,0,0.14);
+    z-index: 1500;
+    display: none;
+    overflow: hidden;
+}
+
+.notification-panel.active {
+    display: block;
+    animation: notificationOpen 0.2s ease;
+}
+
+@keyframes notificationOpen {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.notification-header {
+    padding: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.notification-header h3 {
+    font-size: 16px;
+    color: #17243a;
+}
+
+.notification-header button {
+    border: none;
+    background: none;
+    color: #1760c5;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.notification-list {
+    max-height: 365px;
+    overflow-y: auto;
+}
+
+.notification-empty {
+    padding: 30px 15px;
+    text-align: center;
+    color: #8490a3;
+    font-size: 13px;
+}
+
+.notification-item {
+    display: flex;
+    gap: 12px;
+    padding: 16px;
+    border-bottom: 1px solid #f0f2f6;
+    transition: background 0.2s;
+}
+
+.notification-item.unread {
+    background: #f0f6ff;
+}
+
+.notification-item.read {
+    background: white;
+}
+
+.notification-item:hover {
+    background: #f5f8fc;
+}
+
+.notification-item-icon {
+    width: 35px;
+    height: 35px;
+    min-width: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e5efff;
+    color: #1760c5;
+    border-radius: 50%;
+}
+
+.notification-item-content {
+    min-width: 0;
+}
+
+.notification-item-content h4 {
+    font-size: 13px;
+    color: #17243a;
+    margin-bottom: 5px;
+}
+
+.notification-item-content p {
+    font-size: 12px;
+    line-height: 1.5;
+    color: #64748b;
+    margin-bottom: 7px;
+}
+
+.notification-item-content small {
+    display: block;
+    font-size: 10px;
+    color: #94a0b1;
+}
+
+.mark-notification-read {
+    margin-top: 9px;
+    border: none;
+    background: transparent;
+    color: #1760c5;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.notification-read-label {
+    display: inline-block;
+    margin-top: 8px;
+    color: #16a05a;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+
+/* ==========================================
+   APPROVED ADMISSION CARDS
+========================================== */
+
+.approved-admission-card {
+    margin-bottom: 22px;
+    overflow: hidden;
+}
+
+.approved-admission-header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding-bottom: 22px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.approved-admission-header img {
+    width: 95px;
+    height: 95px;
+    min-width: 95px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid #e6f0ff;
+}
+
+.approved-admission-header h2 {
+    color: #17243a;
+    font-size: 21px;
+    margin: 8px 0;
+}
+
+.approved-admission-header p {
+    color: #8490a3;
+    font-size: 13px;
+}
+
+.admission-approved-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 20px;
+    background: #e8f8ef;
+    color: #16834b;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.approved-admission-details h3 {
+    margin: 24px 0 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #edf0f5;
+    color: #1760c5;
+    font-size: 16px;
+}
+
+.approved-admission-details p {
+    margin-bottom: 10px;
+    color: #64748b;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.approved-admission-details strong {
+    color: #26344a;
+}
+
+
+/* ==========================================
+   RESPONSIVE NOTIFICATIONS & ADMISSIONS
+========================================== */
+
+@media (max-width: 500px) {
+
+    .notification-panel {
+        position: fixed;
+        top: 75px;
+        right: 10px;
+        width: calc(100vw - 20px);
+        max-width: 360px;
+    }
+
+    .approved-admission-header {
+        align-items: flex-start;
+        gap: 13px;
+    }
+
+    .approved-admission-header img {
+        width: 70px;
+        height: 70px;
+        min-width: 70px;
+    }
+
+    .approved-admission-header h2 {
+        font-size: 17px;
+    }
+}
+
+/* Fix topbar alignment */
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.topbar-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 22px;
+    flex-shrink: 0;
+}
+
+/* Notification bell positioning */
+.notification-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+/* Profile image positioning */
+#topbarStudentImage {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+
+
+/* ==========================================
+   TEACHER FEE DETAILS MODAL
+========================================== */
+
+.teacher-fee-loading,
+.teacher-fee-empty {
+    text-align: center;
+    padding: 35px 20px;
+    color: #718096;
+}
+
+.teacher-fee-loading i,
+.teacher-fee-empty i {
+    font-size: 32px;
+    color: #1760c5;
+    margin-bottom: 15px;
+}
+
+.teacher-fee-empty h3 {
+    color: #172b4d;
+    margin: 10px 0;
+    font-size: 20px;
+}
+
+.teacher-fee-empty p {
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* Main content */
+
+.teacher-fee-details {
+    width: 100%;
+    color: #25344a;
+}
+
+/* Teacher heading */
+
+.teacher-fee-profile {
+    text-align: center;
+    padding: 5px 10px 20px;
+    border-bottom: 1px solid #e8edf5;
+    margin-bottom: 20px;
+}
+
+.teacher-fee-profile h3 {
+    font-size: 23px;
+    font-weight: 700;
+    color: #102c52;
+    margin: 0 0 7px;
+}
+
+.teacher-fee-profile p {
+    font-size: 13px;
+    color: #718096;
+    margin: 0;
+}
+
+/* Monthly fee highlight */
+
+.teacher-fee-highlight {
+    background: linear-gradient(135deg, #153c7a, #176dc5);
+    border-radius: 13px;
+    padding: 22px;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.teacher-fee-highlight span {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.teacher-fee-highlight strong {
+    font-size: 25px;
+    font-weight: 700;
+}
+
+/* Fee sections */
+
+.teacher-fee-section {
+    background: #f8faff;
+    border: 1px solid #e8eef7;
+    border-radius: 12px;
+    padding: 17px;
+    margin-bottom: 16px;
+}
+
+.teacher-fee-section h4 {
+    color: #174d91;
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.teacher-fee-section h4 i {
+    color: #1760c5;
+}
+
+/* Individual fee rows */
+
+.teacher-fee-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 2px;
+    border-bottom: 1px solid #e7edf5;
+    font-size: 14px;
+}
+
+.teacher-fee-row:last-child {
+    border-bottom: none;
+}
+
+.teacher-fee-row span {
+    color: #65758b;
+}
+
+.teacher-fee-row strong {
+    color: #172f52;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.teacher-fee-muted {
+    font-size: 13px;
+    color: #8a96a8;
+    margin: 0;
+}
+
+/* Updated date */
+
+.teacher-fee-updated {
+    text-align: right;
+    font-size: 12px;
+    color: #8a96a8;
+    margin: 18px 0 0;
+}
+
+/* Loading and empty states */
+
+.teacher-fee-loading p {
+    font-size: 14px;
+    margin-top: 8px;
+}
+
+/* Responsive */
+
+@media (max-width: 576px) {
+
+    .teacher-fee-highlight {
+        padding: 17px;
+    }
+
+    .teacher-fee-highlight span {
+        font-size: 12px;
+    }
+
+    .teacher-fee-highlight strong {
+        font-size: 21px;
+    }
+
+    .teacher-fee-section {
+        padding: 13px;
+    }
+
+    .teacher-fee-row {
+        font-size: 13px;
+    }
+
+    .teacher-fee-profile h3 {
+        font-size: 20px;
+    }
+}
+
+
+
+/* ==========================================
+   APPROVED ADMISSION - TEACHER FEE DETAILS
+========================================== */
+
+.admission-fee-section {
+    margin-top: 25px;
+    padding: 20px;
+    background: #f7f9ff;
+    border: 1px solid #e1e8f5;
+    border-radius: 14px;
+}
+
+.admission-fee-section > h3 {
+    color: #102b50;
+    font-size: 18px;
+    margin-bottom: 18px;
+}
+
+.admission-fee-section > h3 i {
+    color: #1760c5;
+    margin-right: 8px;
+}
+
+.admission-fee-monthly {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    margin-bottom: 18px;
+    background: #e8f1ff;
+    border-radius: 10px;
+}
+
+.admission-fee-monthly span {
+    color: #334967;
+    font-weight: 600;
+}
+
+.admission-fee-monthly strong {
+    color: #1458b0;
+    font-size: 20px;
+}
+
+.admission-fee-subsection {
+    margin-top: 18px;
+    padding-top: 15px;
+    border-top: 1px solid #dce4f0;
+}
+
+.admission-fee-subsection h4 {
+    color: #263d5c;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.admission-fee-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #e8edf5;
+    font-size: 14px;
+}
+
+.admission-fee-row span {
+    color: #52627a;
+}
+
+.admission-fee-row strong {
+    color: #172e4d;
+    text-align: right;
+}
+
+.admission-fee-muted {
+    color: #7b8798;
+    font-size: 13px;
+}
+
+.admission-fee-updated {
+    margin-top: 18px;
+    color: #8490a2;
+    font-size: 12px;
+    text-align: right;
+}
+
+.admission-fee-unavailable {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 22px;
+    padding: 15px;
+    background: #fff8e8;
+    border: 1px solid #f2dfad;
+    border-radius: 10px;
+    color: #765719;
+}
+
+.admission-fee-unavailable i {
+    margin-top: 3px;
+}
+
+.admission-fee-unavailable p {
+    margin-top: 5px;
+    font-size: 13px;
+}
+
+@media (max-width: 600px) {
+    .admission-fee-section {
+        padding: 14px;
+    }
+
+    .admission-fee-monthly {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .admission-fee-row {
+        font-size: 13px;
+    }
+}

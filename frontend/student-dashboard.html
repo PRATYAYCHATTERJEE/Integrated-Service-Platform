@@ -101,12 +101,46 @@
                 </button>
 
                 <div class="topbar-right">
-                    <span id="currentDate"></span>
+    <span id="currentDate"></span>
 
-                    <img src="assets/default-avatar.png"
-                         id="topbarStudentImage"
-                         alt="Student">
-                </div>
+    <!-- NOTIFICATION BELL -->
+    <div class="notification-wrapper">
+
+        <button type="button"
+                class="notification-bell"
+                id="notificationBell"
+                aria-label="Notifications">
+            <i class="fas fa-bell"></i>
+            <span id="notificationCount" class="notification-count"
+                  style="display:none;">0</span>
+        </button>
+
+        <!-- NOTIFICATION PANEL -->
+        <div class="notification-panel" id="notificationPanel">
+
+            <div class="notification-header">
+                <h3>Notifications</h3>
+
+                <button type="button"
+                        id="markAllNotificationsRead">
+                    Mark all as read
+                </button>
+            </div>
+
+            <div id="notificationList" class="notification-list">
+                <p class="notification-empty">
+                    No notifications yet.
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+    <img src="assets/default-avatar.png"
+         id="topbarStudentImage"
+         alt="Student">
+</div>
 
             </header>
 
@@ -115,15 +149,18 @@
             <div class="dashboard-content">
 
                 <!-- OVERVIEW -->
-                <section class="dashboard-view active"
-                         id="overview">
+                <section class="dashboard-view active" id="overview">
 
                     <div class="welcome-section">
                         <div>
-                            <h1>Welcome back, 
+                            <h1>
+                                Welcome back,
                                 <span id="welcomeStudentName">Student</span>!
                             </h1>
-                            <p>Find the right teacher and continue your learning journey.</p>
+
+                            <p>
+                                Find the right teacher and continue your learning journey.
+                            </p>
                         </div>
                     </div>
 
@@ -151,7 +188,9 @@
 
                     <div class="content-card">
                         <h2>Get Started</h2>
-                        <p>Complete your student profile before searching for teachers.</p>
+                        <p>
+                            Complete your student profile before searching for teachers.
+                        </p>
 
                         <button class="primary-btn"
                                 data-section-link="profile">
@@ -178,129 +217,146 @@
 
 
                 <!-- FIND A TEACHER -->
-                
-<!-- FIND A TEACHER -->
-<section class="dashboard-view" id="find-teacher">
+                <section class="dashboard-view" id="find-teacher">
 
-    <div class="page-heading">
-        <h1>Find a Teacher</h1>
-        <p>Discover experienced teachers near you.</p>
-    </div>
+                    <div class="page-heading">
+                        <h1>Find a Teacher</h1>
+                        <p>Discover experienced teachers near you.</p>
+                    </div>
 
-    <!-- SEARCH PANEL -->
-    <div class="teacher-search-panel">
+                    <!-- SEARCH PANEL -->
+                    <div class="teacher-search-panel">
 
-        <div class="teacher-search-heading">
-            <div>
-                <h2>Find Your Perfect Teacher</h2>
-                <p>Search by name, city or subject.</p>
-            </div>
-            <i class="fas fa-user-graduate"></i>
-        </div>
+                        <div class="teacher-search-heading">
+                            <div>
+                                <h2>Find Your Perfect Teacher</h2>
+                                <p>Search by name, city or subject.</p>
+                            </div>
 
-        <div class="teacher-search-grid">
+                            <i class="fas fa-user-graduate"></i>
+                        </div>
 
-            <div class="search-field">
-                <label for="searchTeacherName">Teacher Name</label>
-                <div class="search-input">
-                    <i class="fas fa-user"></i>
-                    <input type="text"
-                           id="searchTeacherName"
-                           placeholder="Enter teacher name">
-                </div>
-            </div>
+                        <div class="teacher-search-grid">
 
-            <div class="search-field">
-                <label for="searchTeacherCity">City</label>
-                <div class="search-input">
-                    <i class="fas fa-map-marker-alt"></i>
-                    <input type="text"
-                           id="searchTeacherCity"
-                           placeholder="e.g. Asansol, Durgapur">
-                </div>
-            </div>
+                            <div class="search-field">
+                                <label for="searchTeacherName">Teacher Name</label>
 
-            <div class="search-field">
-                <label for="searchTeacherSubject">Subject</label>
-                <div class="search-input">
-                    <i class="fas fa-book"></i>
-                    <input type="text"
-                           id="searchTeacherSubject"
-                           placeholder="e.g. Mathematics">
-                </div>
-            </div>
+                                <div class="search-input">
+                                    <i class="fas fa-user"></i>
 
-        </div>
+                                    <input type="text"
+                                           id="searchTeacherName"
+                                           placeholder="Enter teacher name">
+                                </div>
+                            </div>
 
-        <div class="teacher-search-actions">
-            <button type="button" id="searchTeacherButton">
-                <i class="fas fa-search"></i>
-                Search Teachers
-            </button>
+                            <div class="search-field">
+                                <label for="searchTeacherCity">City</label>
 
-            <button type="button" id="clearTeacherSearch">
-                Clear Filters
-            </button>
-        </div>
+                                <div class="search-input">
+                                    <i class="fas fa-map-marker-alt"></i>
 
-    </div>
+                                    <input type="text"
+                                           id="searchTeacherCity"
+                                           placeholder="e.g. Asansol, Durgapur">
+                                </div>
+                            </div>
 
-    <!-- RESULTS HEADER -->
-    <div class="teacher-results-header">
-        <div>
-            <h2>Available Teachers</h2>
-            <p id="teacherResultsCount">Browse verified teachers.</p>
-        </div>
+                            <div class="search-field">
+                                <label for="searchTeacherSubject">Subject</label>
 
-        <select id="teacherSort">
-            <option value="default">Default Order</option>
-            <option value="name">Name: A to Z</option>
-        </select>
-    </div>
+                                <div class="search-input">
+                                    <i class="fas fa-book"></i>
 
-    <!-- TEACHER CARDS -->
-    <div class="teacher-results-grid" id="teacherResults">
+                                    <input type="text"
+                                           id="searchTeacherSubject"
+                                           placeholder="e.g. Mathematics">
+                                </div>
+                            </div>
 
-        <div class="teacher-loading">
-            <i class="fas fa-spinner fa-spin"></i>
-            <p>Loading available teachers...</p>
-        </div>
+                        </div>
 
-    </div>
+                        <div class="teacher-search-actions">
 
-    <!-- NO RESULTS -->
-    <div class="teacher-empty-state" id="teacherEmptyState"
-         style="display:none;">
+                            <button type="button" id="searchTeacherButton">
+                                <i class="fas fa-search"></i>
+                                Search Teachers
+                            </button>
 
-        <i class="fas fa-user-slash"></i>
-        <h3>No Teachers Found</h3>
-        <p>Try changing your search name, city or subject.</p>
+                            <button type="button" id="clearTeacherSearch">
+                                Clear Filters
+                            </button>
 
-    </div>
+                        </div>
 
-    <!-- FEE DETAILS MODAL -->
-    <div class="teacher-fee-modal" id="teacherFeeModal">
+                    </div>
 
-        <div class="teacher-fee-modal-content">
 
-            <button type="button"
-                    class="teacher-modal-close"
-                    id="closeTeacherFeeModal">
-                &times;
-            </button>
+                    <!-- RESULTS HEADER -->
+                    <div class="teacher-results-header">
+                        <div>
+                            <h2>Available Teachers</h2>
+                            <p id="teacherResultsCount">
+                                Browse verified teachers.
+                            </p>
+                        </div>
 
-            <h2>Teacher Fee Details</h2>
+                        <select id="teacherSort">
+                            <option value="default">Default Order</option>
+                            <option value="name">Name: A to Z</option>
+                        </select>
+                    </div>
 
-            <div id="teacherFeeModalBody">
-                <p>Select a teacher to view their fees.</p>
-            </div>
 
-        </div>
+                    <!-- TEACHER CARDS -->
+                    <div class="teacher-results-grid" id="teacherResults">
 
-    </div>
+                        <div class="teacher-loading">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <p>Loading available teachers...</p>
+                        </div>
 
-</section>
+                    </div>
 
+
+                    <!-- NO RESULTS -->
+                    <div class="teacher-empty-state"
+                         id="teacherEmptyState"
+                         style="display:none;">
+
+                        <i class="fas fa-user-slash"></i>
+
+                        <h3>No Teachers Found</h3>
+
+                        <p>
+                            Try changing your search name, city or subject.
+                        </p>
+
+                    </div>
+
+
+                    <!-- TEACHER FEE DETAILS MODAL -->
+                    <div class="teacher-fee-modal" id="teacherFeeModal">
+
+                        <div class="teacher-fee-modal-content">
+
+                            <button type="button"
+                                    class="teacher-modal-close"
+                                    id="closeTeacherFeeModal">
+                                &times;
+                            </button>
+
+                            <h2>Teacher Fee Details</h2>
+
+                            <div id="teacherFeeModalBody">
+                                <p>Select a teacher to view their fees.</p>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </section>
 
 
                 <!-- MY ADMISSIONS -->
@@ -339,6 +395,331 @@
 
     </div>
 
+
+    <!-- ====================================== -->
+    <!-- STUDENT ADMISSION FORM MODAL           -->
+    <!-- ====================================== -->
+
+    <div class="teacher-fee-modal"
+         id="admissionModal"
+         style="display:none;">
+
+        <div class="teacher-fee-modal-content admission-modal-content">
+
+            <!-- CLOSE BUTTON -->
+            <button type="button"
+                    class="teacher-modal-close"
+                    id="closeAdmissionModal">
+                &times;
+            </button>
+
+            <div class="admission-modal-heading">
+
+                <h2>Apply for Admission</h2>
+
+                <p>
+                    Complete the form below to request admission with your selected teacher.
+                </p>
+
+            </div>
+
+
+            <!-- SELECTED TEACHER -->
+            <div class="admission-selected-teacher">
+
+                <i class="fas fa-chalkboard-teacher"></i>
+
+                <div>
+                    <span>Selected Teacher</span>
+
+                    <h3 id="admissionTeacherName">
+                        Teacher Name
+                    </h3>
+
+                </div>
+
+            </div>
+
+
+            <!-- ADMISSION FORM -->
+            <form id="admissionForm">
+
+                <!-- Hidden selected teacher ID -->
+                <input type="hidden"
+                       id="admissionTeacherId"
+                       name="teacherApplicationId">
+
+
+                <!-- STUDENT INFORMATION -->
+                <div class="admission-form-section">
+
+                    <h3>
+                        <i class="fas fa-user"></i>
+                        Student Information
+                    </h3>
+
+                    <div class="admission-form-grid">
+
+                        <div class="admission-form-group">
+
+                            <label for="admissionStudentName">
+                                Student Name
+                            </label>
+
+                            <input type="text"
+                                   id="admissionStudentName"
+                                   readonly>
+
+                        </div>
+
+
+                        <div class="admission-form-group">
+
+                            <label for="admissionStudentClass">
+                                Class / Grade *
+                            </label>
+
+                            <input type="text"
+                                   id="admissionStudentClass"
+                                   name="studentClass"
+                                   placeholder="e.g. Class 10"
+                                   maxlength="50"
+                                   required>
+
+                        </div>
+
+
+                        <div class="admission-form-group">
+
+                            <label for="admissionSchoolName">
+                                School / Institution
+                            </label>
+
+                            <input type="text"
+                                   id="admissionSchoolName"
+                                   name="schoolName"
+                                   placeholder="Enter school name"
+                                   maxlength="150">
+
+                        </div>
+
+
+                        <div class="admission-form-group">
+
+                            <label for="admissionStudentPhone">
+                                Student Phone Number *
+                            </label>
+
+                            <input type="tel"
+                                   id="admissionStudentPhone"
+                                   name="studentPhone"
+                                   placeholder="Enter phone number"
+                                   maxlength="20"
+                                   required>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ADDRESS -->
+                <div class="admission-form-section">
+
+                    <h3>
+                        <i class="fas fa-map-marker-alt"></i>
+                        Address Information
+                    </h3>
+
+                    <div class="admission-form-group">
+
+                        <label for="admissionStudentAddress">
+                            Full Address *
+                        </label>
+
+                        <textarea id="admissionStudentAddress"
+                                  name="studentAddress"
+                                  rows="3"
+                                  maxlength="500"
+                                  placeholder="Enter your full residential address"
+                                  required></textarea>
+
+                    </div>
+
+                </div>
+
+
+                <!-- GUARDIAN INFORMATION -->
+                <div class="admission-form-section">
+
+                    <h3>
+                        <i class="fas fa-users"></i>
+                        Parent / Guardian Information
+                    </h3>
+
+                    <div class="admission-form-grid">
+
+                        <div class="admission-form-group">
+
+                            <label for="admissionGuardianName">
+                                Parent / Guardian Name *
+                            </label>
+
+                            <input type="text"
+                                   id="admissionGuardianName"
+                                   name="guardianName"
+                                   placeholder="Enter guardian name"
+                                   maxlength="100"
+                                   required>
+
+                        </div>
+
+
+                        <div class="admission-form-group">
+
+                            <label for="admissionGuardianPhone">
+                                Guardian Phone Number *
+                            </label>
+
+                            <input type="tel"
+                                   id="admissionGuardianPhone"
+                                   name="guardianPhone"
+                                   placeholder="Enter guardian phone"
+                                   maxlength="20"
+                                   required>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- LEARNING REQUIREMENTS -->
+                <div class="admission-form-section">
+
+                    <h3>
+                        <i class="fas fa-book-open"></i>
+                        Learning Requirements
+                    </h3>
+
+                    <div class="admission-form-grid">
+
+                        <div class="admission-form-group">
+
+                            <label for="admissionSubjects">
+                                Subjects Required *
+                            </label>
+
+                            <input type="text"
+                                   id="admissionSubjects"
+                                   name="subjects"
+                                   placeholder="e.g. Mathematics, Physics"
+                                   maxlength="300"
+                                   required>
+
+                        </div>
+
+
+                        <div class="admission-form-group">
+
+                            <label for="admissionTeachingMode">
+                                Preferred Teaching Mode *
+                            </label>
+
+                            <select id="admissionTeachingMode"
+                                    name="teachingMode"
+                                    required>
+
+                                <option value="">
+                                    Select teaching mode
+                                </option>
+
+                                <option value="ONLINE">
+                                    Online
+                                </option>
+
+                                <option value="OFFLINE">
+                                    Offline
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ADDITIONAL MESSAGE -->
+                <div class="admission-form-section">
+
+                    <h3>
+                        <i class="fas fa-comment-alt"></i>
+                        Additional Information
+                    </h3>
+
+                    <div class="admission-form-group">
+
+                        <label for="admissionAdditionalMessage">
+                            Additional Message (Optional)
+                        </label>
+
+                        <textarea id="admissionAdditionalMessage"
+                                  name="additionalMessage"
+                                  rows="3"
+                                  maxlength="1000"
+                                  placeholder="Tell the teacher or admin about your learning requirements..."></textarea>
+
+                    </div>
+
+                </div>
+
+
+                <!-- APPLICATION NOTICE -->
+                <div class="admission-notice">
+
+                    <i class="fas fa-info-circle"></i>
+
+                    <p>
+                        Your admission request will first be sent to the ServiceHub
+                        administration team for review. Your admission will only become
+                        active after approval.
+                    </p>
+
+                </div>
+
+
+                <!-- FORM ACTIONS -->
+                <div class="admission-form-actions">
+
+                    <button type="button"
+                            id="cancelAdmissionButton"
+                            class="admission-cancel-btn">
+                        Cancel
+                    </button>
+
+                    <button type="submit"
+                            id="submitAdmissionButton"
+                            class="admission-submit-btn">
+
+                        <i class="fas fa-paper-plane"></i>
+                        Submit Admission Request
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- JAVASCRIPT -->
     <script src="js/student-dashboard.js"></script>
 
 </body>

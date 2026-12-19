@@ -6,13 +6,15 @@ document.addEventListener("DOMContentLoaded", () => {
     // =====================================================
 
     const API_URL = "http://localhost:8080/api/admin/teacher-applications";
+    const ADMISSIONS_API_URL = "http://localhost:8080/api/admin/admissions";
 
     const $ = (id) => document.getElementById(id);
 
     let applications = [];
+    let admissions = [];
     let adminSession = null;
     let isLoading = false;
-
+    let isLoadingAdmissions = false;
 
     // =====================================================
     // 2. ADMIN SESSION VALIDATION
@@ -51,7 +53,6 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
     }
 
-
     // =====================================================
     // 3. SAFE HTML OUTPUT
     // =====================================================
@@ -66,29 +67,23 @@ document.addEventListener("DOMContentLoaded", () => {
         })[char]);
     }
 
-
     // =====================================================
     // 4. AUTHENTICATED API REQUEST
     // =====================================================
 
     async function apiRequest(url, options = {}) {
-
         const response = await fetch(url, {
             ...options,
-
             headers: {
                 ...(options.body ? {
                     "Content-Type": "application/json"
                 } : {}),
-
                 "Authorization": `Bearer ${adminSession.token}`,
-
                 ...(options.headers || {})
             }
         });
 
         const responseText = await response.text();
-
         let data = null;
 
         if (responseText) {
@@ -114,7 +109,6 @@ document.addEventListener("DOMContentLoaded", () => {
         return data;
     }
 
-
     // =====================================================
     // 5. SIDEBAR NAVIGATION
     // =====================================================
@@ -123,25 +117,21 @@ document.addEventListener("DOMContentLoaded", () => {
         ".sidebar-nav .nav-link[data-section]"
     );
 
-    const dashboardViews = document.querySelectorAll(
-        ".dashboard-view"
-    );
+    const dashboardViews = document.querySelectorAll(".dashboard-view");
 
     function showSection(sectionId) {
-
         const targetSection = $(sectionId);
 
-        if (!targetSection || !targetSection.classList.contains("dashboard-view")) {
+        if (!targetSection ||
+            !targetSection.classList.contains("dashboard-view")) {
             sectionId = "overview";
         }
 
-        // Hide all views
         dashboardViews.forEach(view => {
             view.classList.remove("active");
             view.hidden = true;
         });
 
-        // Show selected view
         const selectedView = $(sectionId);
 
         if (selectedView) {
@@ -149,7 +139,6 @@ document.addEventListener("DOMContentLoaded", () => {
             selectedView.classList.add("active");
         }
 
-        // Update active sidebar link
         navLinks.forEach(link => {
             link.classList.toggle(
                 "active",
@@ -157,30 +146,20 @@ document.addEventListener("DOMContentLoaded", () => {
             );
         });
 
-        // Update URL hash
         if (window.location.hash !== `#${sectionId}`) {
             history.replaceState(null, "", `#${sectionId}`);
         }
 
-        // Close mobile sidebar
         $("sidebar")?.classList.remove("open");
     }
 
     navLinks.forEach(link => {
-
         link.addEventListener("click", event => {
-
             event.preventDefault();
-
-            const sectionId = link.dataset.section;
-
-            showSection(sectionId);
-
+            showSection(link.dataset.section);
         });
-
     });
 
-    // Handle direct URL navigation and browser history
     window.addEventListener("hashchange", () => {
         const sectionId = window.location.hash.substring(1) || "overview";
         showSection(sectionId);
@@ -191,30 +170,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
     showSection(initialSection);
 
-
     // =====================================================
     // 6. LOGOUT
     // =====================================================
 
     $("adminLogout")?.addEventListener("click", () => {
-
         clearSession();
-
         window.location.replace("admin-login.html");
-
     });
-
 
     // =====================================================
     // 7. MOBILE SIDEBAR
     // =====================================================
 
     $("menuToggle")?.addEventListener("click", () => {
-
         $("sidebar")?.classList.toggle("open");
-
     });
-
 
     // =====================================================
     // 8. CURRENT DATE
@@ -236,13 +207,11 @@ document.addEventListener("DOMContentLoaded", () => {
         $("applicationsDate").textContent = formattedDate;
     }
 
-
     // =====================================================
     // 9. EXPERIENCE FORMATTER
     // =====================================================
 
     function formatExperience(value) {
-
         const years = Number(value);
 
         if (!Number.isFinite(years)) {
@@ -257,13 +226,11 @@ document.addEventListener("DOMContentLoaded", () => {
         return "More than 10 years";
     }
 
-
     // =====================================================
     // 10. UPDATE DASHBOARD STATISTICS
     // =====================================================
 
     function updateStatistics() {
-
         const total = applications.length;
 
         const pending = applications.filter(
@@ -278,8 +245,6 @@ document.addEventListener("DOMContentLoaded", () => {
             app => app.status === "REJECTED"
         ).length;
 
-
-        // Overview statistics
         if ($("totalApplications")) {
             $("totalApplications").textContent = total;
         }
@@ -296,8 +261,6 @@ document.addEventListener("DOMContentLoaded", () => {
             $("rejectedApplications").textContent = rejected;
         }
 
-
-        // Application section statistics
         if ($("applicationsTotal")) {
             $("applicationsTotal").textContent = total;
         }
@@ -314,8 +277,6 @@ document.addEventListener("DOMContentLoaded", () => {
             $("applicationsRejected").textContent = rejected;
         }
 
-
-        // Sidebar count
         if ($("pendingNavCount")) {
             $("pendingNavCount").textContent = pending;
         }
@@ -325,27 +286,21 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-
     // =====================================================
-    // 11. RENDER APPLICATION TABLE
+    // 11. RENDER TEACHER APPLICATION TABLE
     // =====================================================
 
     function renderApplications() {
-
         const tableBody = $("applicationsTableBody");
-
         if (!tableBody) return;
 
         const searchValue = $("applicationSearch")?.value
-            .toLowerCase()
-            .trim() || "";
+            .toLowerCase().trim() || "";
 
         const selectedStatus =
             $("applicationStatusFilter")?.value || "ALL";
 
-
         const filteredApplications = applications.filter(app => {
-
             const fullName = (app.fullName || "").toLowerCase();
             const email = (app.email || "").toLowerCase();
 
@@ -358,12 +313,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 app.status === selectedStatus;
 
             return matchesSearch && matchesStatus;
-
         });
 
-
         if (filteredApplications.length === 0) {
-
             tableBody.innerHTML = `
                 <tr>
                     <td colspan="7" class="empty-state">
@@ -372,14 +324,11 @@ document.addEventListener("DOMContentLoaded", () => {
                     </td>
                 </tr>
             `;
-
             updateStatistics();
             return;
         }
 
-
         tableBody.innerHTML = filteredApplications.map(app => {
-
             const appliedDate = app.appliedAt
                 ? new Date(app.appliedAt).toLocaleDateString("en-IN")
                 : "N/A";
@@ -393,82 +342,55 @@ document.addEventListener("DOMContentLoaded", () => {
 
             return `
                 <tr>
-
-                    <td>
-                        <strong>${escapeHTML(app.fullName)}</strong>
-                    </td>
-
+                    <td><strong>${escapeHTML(app.fullName)}</strong></td>
                     <td>${escapeHTML(app.email)}</td>
-
                     <td>${escapeHTML(app.qualification)}</td>
-
                     <td>${escapeHTML(formatExperience(app.experience))}</td>
-
                     <td>${escapeHTML(appliedDate)}</td>
-
                     <td>
                         <span class="status-badge ${statusClass}">
                             ${escapeHTML(app.status)}
                         </span>
                     </td>
-
                     <td class="action-cell">
-
-                        <button
-                            class="action-btn view-btn"
-                            data-action="view"
-                            data-id="${escapeHTML(app.id)}"
-                            title="View application">
-
+                        <button class="action-btn view-btn"
+                                data-action="view"
+                                data-id="${escapeHTML(app.id)}"
+                                title="View application">
                             <i class="fa-solid fa-eye"></i>
-
                         </button>
 
                         ${app.status === "PENDING" ? `
-
-                            <button
-                                class="action-btn approve-btn"
-                                data-action="approve"
-                                data-id="${escapeHTML(app.id)}"
-                                title="Approve application">
-
+                            <button class="action-btn approve-btn"
+                                    data-action="approve"
+                                    data-id="${escapeHTML(app.id)}"
+                                    title="Approve application">
                                 <i class="fa-solid fa-check"></i>
-
                             </button>
 
-                            <button
-                                class="action-btn reject-btn"
-                                data-action="reject"
-                                data-id="${escapeHTML(app.id)}"
-                                title="Reject application">
-
+                            <button class="action-btn reject-btn"
+                                    data-action="reject"
+                                    data-id="${escapeHTML(app.id)}"
+                                    title="Reject application">
                                 <i class="fa-solid fa-xmark"></i>
-
                             </button>
-
                         ` : ""}
-
                     </td>
-
                 </tr>
             `;
-
         }).join("");
 
         updateStatistics();
     }
 
-
     // =====================================================
-    // 12. LOAD APPLICATIONS FROM BACKEND
+    // 12. LOAD TEACHER APPLICATIONS
     // =====================================================
 
     async function loadApplications() {
-
         if (isLoading) return;
 
         isLoading = true;
-
         const tableBody = $("applicationsTableBody");
 
         if (tableBody) {
@@ -483,7 +405,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         try {
-
             const data = await apiRequest(API_URL);
 
             if (!Array.isArray(data)) {
@@ -491,13 +412,11 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             applications = data;
-
             renderApplications();
 
             console.log("Teacher applications loaded:", applications);
 
         } catch (error) {
-
             console.error("Application loading error:", error);
 
             if (tableBody) {
@@ -520,570 +439,704 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
         } finally {
-
             isLoading = false;
-
         }
     }
 
-
     // =====================================================
-    // 13. VIEW APPLICATION DETAILS
+    // 13. VIEW TEACHER APPLICATION DETAILS
     // =====================================================
 
-  
-async function viewApplication(id) {
+    async function viewApplication(id) {
+        const modal = $("applicationModal");
+        const modalBody = $("applicationModalBody");
 
-    const modal = $("applicationModal");
-    const modalBody = $("applicationModalBody");
+        if (!modal || !modalBody) return;
 
-    if (!modal || !modalBody) return;
-
-    // Open modal
-    modal.hidden = false;
-    document.body.classList.add("modal-open");
-
-    modalBody.innerHTML = `
-        <div class="modal-loading">
-            <i class="fa-solid fa-spinner fa-spin"></i>
-            <p>Loading teacher information...</p>
-        </div>
-    `;
-
-    try {
-
-        // Fetch complete application details
-        const app = await apiRequest(`${API_URL}/${id}`);
-
-        // Reusable information row
-        const infoRow = (label, value) => `
-            <div class="teacher-info-item">
-                <span>${label}</span>
-                <strong>${escapeHTML(value || "Not provided")}</strong>
-            </div>
-        `;
-
-        // Document button
-       
-// Secure document viewing button
-const documentItem = (label, path, documentType) => `
-    <div class="teacher-document-item">
-
-        <div class="document-info">
-            <i class="fa-solid fa-file-pdf"></i>
-            <span>${escapeHTML(label)}</span>
-        </div>
-
-        ${
-            path
-            ? `<button
-                    type="button"
-                    class="document-view-btn"
-                    data-document-type="${documentType}"
-                    data-application-id="${app.id}">
-
-                    <i class="fa-solid fa-eye"></i>
-                    View Document
-
-               </button>`
-            : `<span class="document-unavailable">
-                    Not uploaded
-               </span>`
-        }
-
-    </div>
-`;
-
-
-        modalBody.innerHTML = `
-
-            <!-- Teacher Profile -->
-            <div class="teacher-modal-profile">
-
-                <div class="teacher-modal-avatar">
-                    <i class="fa-solid fa-user-tie"></i>
-                </div>
-
-                <div>
-                    <h3>${escapeHTML(app.fullName)}</h3>
-                    <p>${escapeHTML(app.email)}</p>
-
-                    <span class="status-badge ${
-                        app.status === "APPROVED" ? "approved" :
-                        app.status === "REJECTED" ? "rejected" :
-                        "pending"
-                    }">
-                        ${escapeHTML(app.status)}
-                    </span>
-                </div>
-
-            </div>
-
-            <!-- Personal Information -->
-            <div class="teacher-detail-section">
-
-                <h3><i class="fa-solid fa-user"></i> Personal Information</h3>
-
-                <div class="teacher-info-grid">
-
-                    ${infoRow("Application ID", app.id)}
-                    ${infoRow("Full Name", app.fullName)}
-                    ${infoRow("Email Address", app.email)}
-                    ${infoRow("Phone Number", app.phone)}
-                    ${infoRow("Date of Birth", app.dateOfBirth)}
-                    ${infoRow("Gender", app.gender)}
-                    ${infoRow("Address", app.fullAddress)}
-                    ${infoRow("Latitude", app.latitude)}
-                    ${infoRow("Longitude", app.longitude)}
-
-                </div>
-
-                <div class="teacher-bio">
-                    <span>About Teacher</span>
-                    <p>${escapeHTML(app.bio || "No biography provided.")}</p>
-                </div>
-
-            </div>
-
-            <!-- Education -->
-            <div class="teacher-detail-section">
-
-                <h3><i class="fa-solid fa-graduation-cap"></i> Educational Qualifications</h3>
-
-                <div class="teacher-info-grid">
-
-                    ${infoRow("Highest Qualification", app.qualification)}
-                    ${infoRow("Institution", app.institution)}
-                    ${infoRow("Specialization", app.specialization)}
-                    ${infoRow("Graduation Year", app.graduationYear)}
-
-                </div>
-
-            </div>
-
-            <!-- Teaching Details -->
-            <div class="teacher-detail-section">
-
-                <h3><i class="fa-solid fa-chalkboard-user"></i> Teaching Information</h3>
-
-                <div class="teacher-info-grid">
-
-                    ${infoRow("Experience", formatExperience(app.experience))}
-                    ${infoRow("Teaching Mode", app.teachingMode)}
-                    ${infoRow("Classes", app.classes)}
-                    ${infoRow("Subjects", app.subjects)}
-                    ${infoRow("Languages", app.languages)}
-
-                </div>
-
-            </div>
-
-            <!-- Identity -->
-            <div class="teacher-detail-section">
-
-                <h3><i class="fa-solid fa-id-card"></i> Identity Information</h3>
-
-                <div class="teacher-info-grid">
-
-                    ${infoRow("ID Document Type", app.idType)}
-
-                </div>
-
-            </div>
-
-            <!-- Documents -->
-            <div class="teacher-detail-section">
-
-                <h3><i class="fa-solid fa-folder-open"></i> Submitted Documents</h3>
-
-                <div class="teacher-document-list">
-
-                   
-${documentItem("Profile Photo", app.profilePhotoPath, "profilePhoto")}
-
-${documentItem("Education Certificate", app.educationCertificatePath, "educationCertificate")}
-
-${documentItem("Experience Certificate", app.experienceCertificatePath, "experienceCertificate")}
-
-${documentItem("Identity Document", app.identityDocumentPath, "identityDocument")}
-
-
-                </div>
-
-            </div>
-
-            <!-- Application Review -->
-            <div class="teacher-detail-section">
-
-                <h3><i class="fa-solid fa-clipboard-check"></i> Application Review</h3>
-
-                <div class="teacher-info-grid">
-
-                    ${infoRow("Applied At", app.appliedAt)}
-                    ${infoRow("Reviewed At", app.reviewedAt)}
-                    ${infoRow("Admin Remarks", app.adminRemarks)}
-
-                </div>
-
-            </div>
-
-        `;
-
-    } catch (error) {
-
-        console.error("Unable to load application:", error);
+        modal.hidden = false;
+        document.body.classList.add("modal-open");
 
         modalBody.innerHTML = `
             <div class="modal-loading">
-                <i class="fa-solid fa-triangle-exclamation"
-                   style="color:#dc2626"></i>
-
-                <p>${escapeHTML(error.message)}</p>
+                <i class="fa-solid fa-spinner fa-spin"></i>
+                <p>Loading teacher information...</p>
             </div>
         `;
+
+        try {
+            const app = await apiRequest(`${API_URL}/${id}`);
+
+            const infoRow = (label, value) => `
+                <div class="teacher-info-item">
+                    <span>${label}</span>
+                    <strong>${escapeHTML(value || "Not provided")}</strong>
+                </div>
+            `;
+
+            const documentItem = (label, path, documentType) => `
+                <div class="teacher-document-item">
+                    <div class="document-info">
+                        <i class="fa-solid fa-file-pdf"></i>
+                        <span>${escapeHTML(label)}</span>
+                    </div>
+
+                    ${
+                        path
+                            ? `<button type="button"
+                                    class="document-view-btn"
+                                    data-document-type="${documentType}"
+                                    data-application-id="${app.id}">
+                                    <i class="fa-solid fa-eye"></i>
+                                    View Document
+                               </button>`
+                            : `<span class="document-unavailable">
+                                    Not uploaded
+                               </span>`
+                    }
+                </div>
+            `;
+
+            modalBody.innerHTML = `
+                <div class="teacher-modal-profile">
+                    <div class="teacher-modal-avatar">
+                        <i class="fa-solid fa-user-tie"></i>
+                    </div>
+                    <div>
+                        <h3>${escapeHTML(app.fullName)}</h3>
+                        <p>${escapeHTML(app.email)}</p>
+                        <span class="status-badge ${
+                            app.status === "APPROVED" ? "approved" :
+                            app.status === "REJECTED" ? "rejected" :
+                            "pending"
+                        }">
+                            ${escapeHTML(app.status)}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="teacher-detail-section">
+                    <h3><i class="fa-solid fa-user"></i> Personal Information</h3>
+                    <div class="teacher-info-grid">
+                        ${infoRow("Application ID", app.id)}
+                        ${infoRow("Full Name", app.fullName)}
+                        ${infoRow("Email Address", app.email)}
+                        ${infoRow("Phone Number", app.phone)}
+                        ${infoRow("Date of Birth", app.dateOfBirth)}
+                        ${infoRow("Gender", app.gender)}
+                        ${infoRow("Address", app.fullAddress)}
+                        ${infoRow("Latitude", app.latitude)}
+                        ${infoRow("Longitude", app.longitude)}
+                    </div>
+                    <div class="teacher-bio">
+                        <span>About Teacher</span>
+                        <p>${escapeHTML(app.bio || "No biography provided.")}</p>
+                    </div>
+                </div>
+
+                <div class="teacher-detail-section">
+                    <h3><i class="fa-solid fa-graduation-cap"></i> Educational Qualifications</h3>
+                    <div class="teacher-info-grid">
+                        ${infoRow("Highest Qualification", app.qualification)}
+                        ${infoRow("Institution", app.institution)}
+                        ${infoRow("Specialization", app.specialization)}
+                        ${infoRow("Graduation Year", app.graduationYear)}
+                    </div>
+                </div>
+
+                <div class="teacher-detail-section">
+                    <h3><i class="fa-solid fa-chalkboard-user"></i> Teaching Information</h3>
+                    <div class="teacher-info-grid">
+                        ${infoRow("Experience", formatExperience(app.experience))}
+                        ${infoRow("Teaching Mode", app.teachingMode)}
+                        ${infoRow("Classes", app.classes)}
+                        ${infoRow("Subjects", app.subjects)}
+                        ${infoRow("Languages", app.languages)}
+                    </div>
+                </div>
+
+                <div class="teacher-detail-section">
+                    <h3><i class="fa-solid fa-id-card"></i> Identity Information</h3>
+                    <div class="teacher-info-grid">
+                        ${infoRow("ID Document Type", app.idType)}
+                    </div>
+                </div>
+
+                <div class="teacher-detail-section">
+                    <h3><i class="fa-solid fa-folder-open"></i> Submitted Documents</h3>
+                    <div class="teacher-document-list">
+                        ${documentItem("Profile Photo", app.profilePhotoPath, "profilePhoto")}
+                        ${documentItem("Education Certificate", app.educationCertificatePath, "educationCertificate")}
+                        ${documentItem("Experience Certificate", app.experienceCertificatePath, "experienceCertificate")}
+                        ${documentItem("Identity Document", app.identityDocumentPath, "identityDocument")}
+                    </div>
+                </div>
+
+                <div class="teacher-detail-section">
+                    <h3><i class="fa-solid fa-clipboard-check"></i> Application Review</h3>
+                    <div class="teacher-info-grid">
+                        ${infoRow("Applied At", app.appliedAt)}
+                        ${infoRow("Reviewed At", app.reviewedAt)}
+                        ${infoRow("Admin Remarks", app.adminRemarks)}
+                    </div>
+                </div>
+            `;
+
+        } catch (error) {
+            console.error("Unable to load application:", error);
+
+            modalBody.innerHTML = `
+                <div class="modal-loading">
+                    <i class="fa-solid fa-triangle-exclamation"
+                       style="color:#dc2626"></i>
+                    <p>${escapeHTML(error.message)}</p>
+                </div>
+            `;
+        }
     }
-}
 
+    // =====================================================
+    // 14. SECURE TEACHER DOCUMENT VIEWER
+    // =====================================================
 
-/* ==========================================
-   SECURE DOCUMENT VIEWER
-========================================== */
+    $("applicationModalBody")?.addEventListener("click", async event => {
+        const button = event.target.closest(
+            ".document-view-btn[data-document-type]"
+        );
 
-$("applicationModalBody")?.addEventListener("click", async event => {
+        if (!button) return;
 
-    const button = event.target.closest(
-        ".document-view-btn[data-document-type]"
-    );
+        const applicationId = button.dataset.applicationId;
+        const documentType = button.dataset.documentType;
+        const originalContent = button.innerHTML;
 
-    if (!button) return;
+        button.disabled = true;
+        button.innerHTML =
+            '<i class="fa-solid fa-spinner fa-spin"></i> Loading...';
 
-    const applicationId = button.dataset.applicationId;
-    const documentType = button.dataset.documentType;
-
-    const originalContent = button.innerHTML;
-
-    button.disabled = true;
-    button.innerHTML =
-        '<i class="fa-solid fa-spinner fa-spin"></i> Loading...';
-
-    try {
-
-        const response = await fetch(
-            `${API_URL}/${applicationId}/documents/${documentType}`,
-            {
-                method: "GET",
-                headers: {
-                    "Authorization": `Bearer ${adminSession.token}`
+        try {
+            const response = await fetch(
+                `${API_URL}/${applicationId}/documents/${documentType}`,
+                {
+                    method: "GET",
+                    headers: {
+                        "Authorization": `Bearer ${adminSession.token}`
+                    }
                 }
+            );
+
+            if (response.status === 401 || response.status === 403) {
+                throw new Error("You are not authorized to view this document.");
             }
-        );
 
-        if (response.status === 401 || response.status === 403) {
-            throw new Error("You are not authorized to view this document.");
+            if (!response.ok) {
+                throw new Error("Document could not be loaded.");
+            }
+
+            const blob = await response.blob();
+            const contentType = response.headers.get("Content-Type") || "";
+
+            if (
+                !contentType.startsWith("image/") &&
+                contentType !== "application/pdf"
+            ) {
+                throw new Error("This document format cannot be previewed.");
+            }
+
+            const documentUrl = URL.createObjectURL(blob);
+            const previewWindow = window.open("about:blank", "_blank");
+
+            if (!previewWindow) {
+                URL.revokeObjectURL(documentUrl);
+                throw new Error("Please allow pop-ups to view documents.");
+            }
+
+            previewWindow.location.href = documentUrl;
+
+            setTimeout(() => URL.revokeObjectURL(documentUrl), 60000);
+
+        } catch (error) {
+            console.error("Document viewing error:", error);
+            alert(error.message);
+
+        } finally {
+            button.disabled = false;
+            button.innerHTML = originalContent;
         }
-
-        if (!response.ok) {
-            throw new Error("Document could not be loaded.");
-        }
-
-        const blob = await response.blob();
-
-        const contentType = response.headers.get("Content-Type") || "";
-
-        if (
-            !contentType.startsWith("image/") &&
-            contentType !== "application/pdf"
-        ) {
-            throw new Error("This document format cannot be previewed.");
-        }
-
-        const documentUrl = URL.createObjectURL(blob);
-
-        const previewWindow = window.open("about:blank", "_blank");
-
-        if (!previewWindow) {
-            URL.revokeObjectURL(documentUrl);
-            throw new Error("Please allow pop-ups to view documents.");
-        }
-
-        previewWindow.location.href = documentUrl;
-
-        // Release the temporary browser URL after a reasonable period.
-        setTimeout(() => URL.revokeObjectURL(documentUrl), 60000);
-
-    } catch (error) {
-
-        console.error("Document viewing error:", error);
-
-        alert(error.message);
-
-    } finally {
-
-        button.disabled = false;
-        button.innerHTML = originalContent;
-
-    }
-
-});
-
-
-
-
-
+    });
 
     // =====================================================
-    // 14. APPROVE / REJECT APPLICATION
+    // 15. TEACHER APPLICATION REVIEW MODAL
     // =====================================================
 
-    
-// =========================================
-// REVIEW MODAL LOGIC
-// =========================================
+    let reviewTarget = null;
+    let reviewSubmitting = false;
 
-let reviewTarget = null;
-let reviewSubmitting = false;
+    const reviewModal = $("reviewModal");
+    const reviewModalTitle = $("reviewModalTitle");
+    const reviewModalDescription = $("reviewModalDescription");
+    const reviewReasonGroup = $("reviewReasonGroup");
+    const reviewAdminRemarks = $("reviewAdminRemarks");
+    const confirmReviewBtn = $("confirmReviewBtn");
 
-const reviewModal = $("reviewModal");
-const reviewModalTitle = $("reviewModalTitle");
-const reviewModalDescription = $("reviewModalDescription");
-const reviewReasonGroup = $("reviewReasonGroup");
-const reviewAdminRemarks = $("reviewAdminRemarks");
-const confirmReviewBtn = $("confirmReviewBtn");
+    function openReviewModal(id, status, type = "TEACHER") {
+        if (!reviewModal) {
+            alert("Review modal not found. Check the HTML.");
+            return;
+        }
 
-function openReviewModal(id, status) {
+        reviewTarget = { id, status, type };
 
-    if (!reviewModal) {
-        alert("Review modal not found. Check the HTML.");
-        return;
+        const isApproval = status === "APPROVED";
+        const isAdmission = type === "ADMISSION";
+
+        reviewModalTitle.textContent = isApproval
+            ? (isAdmission ? "Approve Admission Request" : "Approve Teacher Application")
+            : (isAdmission ? "Reject Admission Request" : "Reject Teacher Application");
+
+        reviewModalDescription.textContent = isApproval
+            ? (isAdmission
+                ? "Are you sure you want to approve this student admission request?"
+                : "Are you sure you want to approve this teacher? Their account will be activated.")
+            : (isAdmission
+                ? "Please provide a reason for rejecting this admission request."
+                : "Please provide a reason for rejecting this teacher application.");
+
+        reviewReasonGroup.hidden = isApproval;
+        reviewAdminRemarks.value = "";
+
+        confirmReviewBtn.textContent = isApproval
+            ? (isAdmission ? "Approve Admission" : "Approve Application")
+            : (isAdmission ? "Reject Admission" : "Reject Application");
+
+        confirmReviewBtn.classList.toggle("reject-mode", !isApproval);
+
+        reviewModal.hidden = false;
+        document.body.classList.add("modal-open");
+
+        if (!isApproval) {
+            reviewAdminRemarks.focus();
+        }
     }
 
-    reviewTarget = { id, status };
-
-    const isApproval = status === "APPROVED";
-
-    reviewModalTitle.textContent = isApproval
-        ? "Approve Teacher Application"
-        : "Reject Teacher Application";
-
-    reviewModalDescription.textContent = isApproval
-        ? "Are you sure you want to approve this teacher? Their account will be activated."
-        : "Please provide a reason for rejecting this teacher application.";
-
-    reviewReasonGroup.hidden = isApproval;
-    reviewAdminRemarks.value = "";
-
-    confirmReviewBtn.textContent = isApproval
-        ? "Approve Application"
-        : "Reject Application";
-
-    confirmReviewBtn.classList.toggle("reject-mode", !isApproval);
-
-    reviewModal.hidden = false;
-    document.body.classList.add("modal-open");
-
-    if (!isApproval) {
-        reviewAdminRemarks.focus();
-    }
-}
-
-function closeReviewModal() {
-
-    if (reviewSubmitting) return;
-
-    reviewModal.hidden = true;
-    document.body.classList.remove("modal-open");
-    reviewTarget = null;
-}
-
-// Open modal when admin clicks Approve or Reject
-function reviewApplication(id, status) {
-    openReviewModal(id, status);
-}
-
-// Confirm review and send request to backend
-confirmReviewBtn?.addEventListener("click", async () => {
-
-    if (!reviewTarget || reviewSubmitting) return;
-
-    const { id, status } = reviewTarget;
-
-    const adminRemarks = reviewAdminRemarks.value.trim();
-
-    if (status === "REJECTED" && !adminRemarks) {
-        alert("Please provide a reason for rejection.");
-        reviewAdminRemarks.focus();
-        return;
-    }
-
-    reviewSubmitting = true;
-    confirmReviewBtn.disabled = true;
-    confirmReviewBtn.textContent = "Processing...";
-
-    try {
-
-        await apiRequest(`${API_URL}/${id}/review`, {
-            method: "PATCH",
-            body: JSON.stringify({
-                status,
-                adminRemarks
-            })
-        });
-
-        alert(
-            status === "APPROVED"
-                ? "Teacher application approved successfully!"
-                : "Teacher application rejected successfully!"
-        );
+    function closeReviewModal() {
+        if (reviewSubmitting) return;
 
         reviewModal.hidden = true;
         document.body.classList.remove("modal-open");
         reviewTarget = null;
+    }
 
-        await loadApplications();
+    function reviewApplication(id, status, type = "TEACHER") {
+        openReviewModal(id, status, type);
+    }
 
-    } catch (error) {
+    confirmReviewBtn?.addEventListener("click", async () => {
+        if (!reviewTarget || reviewSubmitting) return;
 
-        console.error("Review error:", error);
-        alert(error.message || "Unable to process the application.");
+        const { id, status, type } = reviewTarget;
+        const adminRemarks = reviewAdminRemarks.value.trim();
 
-    } finally {
-
-        reviewSubmitting = false;
-        confirmReviewBtn.disabled = false;
-
-        if (reviewTarget) {
-            confirmReviewBtn.textContent =
-                reviewTarget.status === "APPROVED"
-                    ? "Approve Application"
-                    : "Reject Application";
+        if (status === "REJECTED" && !adminRemarks) {
+            alert("Please provide a reason for rejection.");
+            reviewAdminRemarks.focus();
+            return;
         }
 
-    }
-});
+        reviewSubmitting = true;
+        confirmReviewBtn.disabled = true;
+        confirmReviewBtn.textContent = "Processing...";
 
-// Close modal controls
-$("closeReviewModal")?.addEventListener("click", closeReviewModal);
-$("cancelReviewBtn")?.addEventListener("click", closeReviewModal);
-$("reviewModalOverlay")?.addEventListener("click", closeReviewModal);
+        const endpoint = type === "ADMISSION"
+            ? `${ADMISSIONS_API_URL}/${id}/review`
+            : `${API_URL}/${id}/review`;
 
-// Escape key closes the review modal
-document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && reviewModal && !reviewModal.hidden) {
-        closeReviewModal();
-    }
-});
+        try {
+            await apiRequest(endpoint, {
+                method: "PATCH",
+                body: JSON.stringify({
+                    status,
+                    adminRemarks
+                })
+            });
 
-
-    // =====================================================
-    // 15. APPLICATION TABLE ACTIONS
-    // =====================================================
-
-    $("applicationsTableBody")?.addEventListener(
-        "click",
-        event => {
-
-            const button = event.target.closest(
-                "button[data-action]"
+            alert(
+                type === "ADMISSION"
+                    ? (status === "APPROVED"
+                        ? "Admission request approved successfully!"
+                        : "Admission request rejected successfully!")
+                    : (status === "APPROVED"
+                        ? "Teacher application approved successfully!"
+                        : "Teacher application rejected successfully!")
             );
 
-            if (!button) return;
+            reviewModal.hidden = true;
+            document.body.classList.remove("modal-open");
+            reviewTarget = null;
 
-            const id = button.dataset.id;
-            const action = button.dataset.action;
-
-            if (action === "view") {
-                viewApplication(id);
+            if (type === "ADMISSION") {
+                await loadAdmissions();
+            } else {
+                await loadApplications();
             }
 
-            if (action === "approve") {
-                reviewApplication(id, "APPROVED");
-            }
+        } catch (error) {
+            console.error("Review error:", error);
+            alert(error.message || "Unable to process the request.");
 
-            if (action === "reject") {
-                reviewApplication(id, "REJECTED");
-            }
+        } finally {
+            reviewSubmitting = false;
+            confirmReviewBtn.disabled = false;
 
+            if (reviewTarget) {
+                const isAdmission = reviewTarget.type === "ADMISSION";
+                const isApproval = reviewTarget.status === "APPROVED";
+
+                confirmReviewBtn.textContent = isApproval
+                    ? (isAdmission ? "Approve Admission" : "Approve Application")
+                    : (isAdmission ? "Reject Admission" : "Reject Application");
+            }
         }
-    );
+    });
 
+    $("closeReviewModal")?.addEventListener("click", closeReviewModal);
+    $("cancelReviewBtn")?.addEventListener("click", closeReviewModal);
+    $("reviewModalOverlay")?.addEventListener("click", closeReviewModal);
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && reviewModal && !reviewModal.hidden) {
+            closeReviewModal();
+        }
+    });
 
     // =====================================================
-    // 16. SEARCH APPLICATIONS
+    // 16. TEACHER APPLICATION TABLE ACTIONS
     // =====================================================
 
-    $("applicationSearch")?.addEventListener(
-        "input",
-        renderApplications
-    );
+    $("applicationsTableBody")?.addEventListener("click", event => {
+        const button = event.target.closest("button[data-action]");
+        if (!button) return;
 
+        const id = button.dataset.id;
+        const action = button.dataset.action;
+
+        if (action === "view") {
+            viewApplication(id);
+        }
+
+        if (action === "approve") {
+            reviewApplication(id, "APPROVED", "TEACHER");
+        }
+
+        if (action === "reject") {
+            reviewApplication(id, "REJECTED", "TEACHER");
+        }
+    });
 
     // =====================================================
-    // 17. FILTER APPLICATIONS
+    // 17. TEACHER APPLICATION SEARCH AND FILTER
     // =====================================================
+
+    $("applicationSearch")?.addEventListener("input", renderApplications);
 
     $("applicationStatusFilter")?.addEventListener(
         "change",
         renderApplications
     );
 
+    $("refreshApplications")?.addEventListener("click", loadApplications);
 
     // =====================================================
-    // 18. REFRESH APPLICATIONS
+    // 18. TEACHER APPLICATION MODAL CLOSE CONTROLS
     // =====================================================
 
-    $("refreshApplications")?.addEventListener(
-        "click",
-        loadApplications
-    );
+    function closeApplicationModal() {
+        const modal = $("applicationModal");
+        if (!modal) return;
 
-    
-/* ==========================================
-   APPLICATION MODAL CLOSE CONTROLS
-========================================== */
-
-function closeApplicationModal() {
-
-    const modal = $("applicationModal");
-
-    if (!modal) return;
-
-    modal.hidden = true;
-    document.body.classList.remove("modal-open");
-}
-
-$("closeApplicationModal")?.addEventListener(
-    "click",
-    closeApplicationModal
-);
-
-$("closeApplicationModalFooter")?.addEventListener(
-    "click",
-    closeApplicationModal
-);
-
-$("modalOverlay")?.addEventListener(
-    "click",
-    closeApplicationModal
-);
-
-document.addEventListener("keydown", event => {
-
-    if (event.key === "Escape" && $("applicationModal") &&
-        !$("applicationModal").hidden) {
-
-        closeApplicationModal();
+        modal.hidden = true;
+        document.body.classList.remove("modal-open");
     }
 
-});
+    $("closeApplicationModal")?.addEventListener(
+        "click",
+        closeApplicationModal
+    );
 
+    $("closeApplicationModalFooter")?.addEventListener(
+        "click",
+        closeApplicationModal
+    );
 
+    $("modalOverlay")?.addEventListener(
+        "click",
+        closeApplicationModal
+    );
+
+    document.addEventListener("keydown", event => {
+        if (
+            event.key === "Escape" &&
+            $("applicationModal") &&
+            !$("applicationModal").hidden
+        ) {
+            closeApplicationModal();
+        }
+    });
 
     // =====================================================
-    // 19. INITIAL DASHBOARD LOAD
+    // 19. ADMISSION APPROVAL
+    // =====================================================
+
+    function formatAdmissionDate(value) {
+        if (!value) return "N/A";
+
+        const date = new Date(value);
+
+        return Number.isNaN(date.getTime())
+            ? "N/A"
+            : date.toLocaleDateString("en-IN");
+    }
+
+    function showAdmissionDetails(admission) {
+        const details = [
+            `Admission ID: ${admission.id ?? "N/A"}`,
+            `Student: ${admission.studentName ?? "N/A"}`,
+            `Student Email: ${admission.studentEmail ?? "N/A"}`,
+            `Student Phone: ${admission.studentPhone ?? "N/A"}`,
+            `Class: ${admission.studentClass ?? "N/A"}`,
+            `School: ${admission.schoolName ?? "Not provided"}`,
+            `Address: ${admission.studentAddress ?? "N/A"}`,
+            `Guardian: ${admission.guardianName ?? "N/A"}`,
+            `Guardian Phone: ${admission.guardianPhone ?? "N/A"}`,
+            `Teacher: ${admission.teacherName ?? "N/A"}`,
+            `Subjects: ${admission.subjects ?? "N/A"}`,
+            `Teaching Mode: ${admission.teachingMode ?? "N/A"}`,
+            `Additional Message: ${admission.additionalMessage ?? "None"}`,
+            `Requested: ${formatAdmissionDate(admission.requestedAt)}`,
+            `Status: ${admission.status ?? "N/A"}`,
+            `Admin Remarks: ${admission.adminRemarks ?? "None"}`
+        ];
+
+        alert(details.join("\n"));
+    }
+
+    // =====================================================
+    // 20. RENDER ADMISSION REQUEST TABLE
+    // =====================================================
+
+    function renderAdmissions() {
+        const tableBody = $("admissionsTableBody");
+        if (!tableBody) return;
+
+        const searchValue = $("admissionSearch")?.value
+            .toLowerCase().trim() || "";
+
+        const selectedStatus =
+            $("admissionStatusFilter")?.value || "ALL";
+
+        const filteredAdmissions = admissions.filter(admission => {
+            const studentName = (admission.studentName || "").toLowerCase();
+            const studentEmail = (admission.studentEmail || "").toLowerCase();
+            const teacherName = (admission.teacherName || "").toLowerCase();
+
+            const matchesSearch =
+                studentName.includes(searchValue) ||
+                studentEmail.includes(searchValue) ||
+                teacherName.includes(searchValue);
+
+            const matchesStatus =
+                selectedStatus === "ALL" ||
+                admission.status === selectedStatus;
+
+            return matchesSearch && matchesStatus;
+        });
+
+        if (filteredAdmissions.length === 0) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="8" class="empty-state">
+                        <i class="fa-solid fa-inbox"></i>
+                        <p>No admission requests found.</p>
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        tableBody.innerHTML = filteredAdmissions.map(admission => {
+            const statusClass = {
+                PENDING: "pending",
+                APPROVED: "approved",
+                REJECTED: "rejected"
+            }[admission.status] || "";
+
+            return `
+                <tr>
+                    <td>
+                        <strong>${escapeHTML(admission.studentName || "N/A")}</strong>
+                        <br>
+                        <small>${escapeHTML(admission.studentEmail || "")}</small>
+                    </td>
+
+                    <td>${escapeHTML(admission.teacherName || "N/A")}</td>
+
+                    <td>${escapeHTML(admission.studentClass || "N/A")}</td>
+
+                    <td>${escapeHTML(admission.subjects || "N/A")}</td>
+
+                    <td>${escapeHTML(admission.teachingMode || "N/A")}</td>
+
+                    <td>${escapeHTML(formatAdmissionDate(admission.requestedAt))}</td>
+
+                    <td>
+                        <span class="status-badge ${statusClass}">
+                            ${escapeHTML(admission.status || "UNKNOWN")}
+                        </span>
+                    </td>
+
+                    <td class="action-cell">
+                        <button class="action-btn view-btn"
+                                data-admission-action="view"
+                                data-id="${escapeHTML(admission.id)}"
+                                title="View admission details">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+
+                        ${admission.status === "PENDING" ? `
+                            <button class="action-btn approve-btn"
+                                    data-admission-action="approve"
+                                    data-id="${escapeHTML(admission.id)}"
+                                    title="Approve admission">
+                                <i class="fa-solid fa-check"></i>
+                            </button>
+
+                            <button class="action-btn reject-btn"
+                                    data-admission-action="reject"
+                                    data-id="${escapeHTML(admission.id)}"
+                                    title="Reject admission">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        ` : ""}
+                    </td>
+                </tr>
+            `;
+        }).join("");
+    }
+
+    // =====================================================
+    // 21. LOAD ADMISSION REQUESTS FROM BACKEND
+    // =====================================================
+
+    async function loadAdmissions() {
+        if (isLoadingAdmissions) return;
+
+        isLoadingAdmissions = true;
+
+        const tableBody = $("admissionsTableBody");
+
+        if (tableBody) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="8" class="empty-state">
+                        <i class="fa-solid fa-spinner fa-spin"></i>
+                        <p>Loading admission requests...</p>
+                    </td>
+                </tr>
+            `;
+        }
+
+        try {
+            const data = await apiRequest(ADMISSIONS_API_URL);
+
+            if (!Array.isArray(data)) {
+                throw new Error("Unexpected admission data received.");
+            }
+
+            admissions = data;
+            renderAdmissions();
+
+            console.log("Admission requests loaded:", admissions);
+
+        } catch (error) {
+            console.error("Admission loading error:", error);
+
+            if (tableBody) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="empty-state">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            <p>${escapeHTML(error.message)}</p>
+                        </td>
+                    </tr>
+                `;
+            }
+
+            if (
+                error.message.includes("session") ||
+                error.message.includes("authorized")
+            ) {
+                clearSession();
+                window.location.replace("admin-login.html");
+            }
+
+        } finally {
+            isLoadingAdmissions = false;
+        }
+    }
+
+    // =====================================================
+    // 22. ADMISSION TABLE ACTIONS
+    // =====================================================
+
+    $("admissionsTableBody")?.addEventListener("click", event => {
+        const button = event.target.closest(
+            "button[data-admission-action]"
+        );
+
+        if (!button) return;
+
+        const id = button.dataset.id;
+        const action = button.dataset.admissionAction;
+
+        const admission = admissions.find(
+            item => String(item.id) === String(id)
+        );
+
+        if (!admission) {
+            alert("Admission request could not be found. Please refresh.");
+            return;
+        }
+
+        if (action === "view") {
+            showAdmissionDetails(admission);
+
+        } else if (action === "approve") {
+            reviewApplication(id, "APPROVED", "ADMISSION");
+
+        } else if (action === "reject") {
+            reviewApplication(id, "REJECTED", "ADMISSION");
+        }
+    });
+
+    // =====================================================
+    // 23. ADMISSION SEARCH, FILTER AND REFRESH
+    // =====================================================
+
+    $("admissionSearch")?.addEventListener("input", renderAdmissions);
+
+    $("admissionStatusFilter")?.addEventListener(
+        "change",
+        renderAdmissions
+    );
+
+    $("refreshAdmissions")?.addEventListener("click", loadAdmissions);
+
+    // =====================================================
+    // 24. INITIAL DASHBOARD LOAD
     // =====================================================
 
     updateStatistics();
 
     loadApplications();
+    loadAdmissions();
 
 });

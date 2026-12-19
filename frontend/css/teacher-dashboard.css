@@ -1028,3 +1028,214 @@ a {
         opacity: 1;
     }
 }
+
+
+
+/* =========================================
+   TEACHER DASHBOARD - MY STUDENTS
+========================================= */
+
+.teacher-student-tabs {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+}
+
+.student-tab {
+    padding: 10px 18px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.student-tab:hover {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+.student-tab.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+}
+
+.teacher-student-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 22px;
+    margin-bottom: 17px;
+    box-shadow: var(--shadow);
+    transition: 0.2s ease;
+}
+
+.teacher-student-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(15, 23, 42, 0.08);
+}
+
+.teacher-student-card-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.student-avatar {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: 19px;
+}
+
+.student-heading-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.student-heading-info h3 {
+    font-size: 16px;
+    margin-bottom: 5px;
+    overflow-wrap: anywhere;
+}
+
+.student-heading-info p {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.student-status {
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.student-status.pending {
+    background: #fff7e6;
+    color: #b7791f;
+}
+
+.student-status.approved {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.teacher-student-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+}
+
+.teacher-student-details > div {
+    min-width: 0;
+    padding: 13px;
+    background: #f7f9fc;
+    border-radius: 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.teacher-student-details span {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.teacher-student-details strong {
+    color: var(--text);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.student-full-width {
+    grid-column: 1 / -1;
+}
+
+.student-card-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+}
+
+.approve-student-btn {
+    padding: 11px 18px;
+    border: none;
+    border-radius: 8px;
+    background: var(--success);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.approve-student-btn:hover {
+    background: #15803d;
+    transform: translateY(-1px);
+}
+
+.student-empty-state,
+.student-error {
+    padding: 30px 18px;
+    text-align: center;
+    border-radius: 10px;
+    font-size: 14px;
+}
+
+.student-empty-state {
+    background: #f7f9fc;
+    color: var(--muted);
+}
+
+.student-error {
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+@media (max-width: 600px) {
+    .teacher-student-card {
+        padding: 16px;
+    }
+
+    .teacher-student-details {
+        grid-template-columns: 1fr;
+    }
+
+    .student-full-width {
+        grid-column: auto;
+    }
+
+    .teacher-student-card-header {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .student-status {
+        margin-left: auto;
+    }
+
+    .student-card-actions {
+        justify-content: stretch;
+    }
+
+    .approve-student-btn {
+        width: 100%;
+    }
+}
