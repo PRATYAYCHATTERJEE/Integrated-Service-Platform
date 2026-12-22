@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rental Login | ServiceHub</title>
+
+    <link rel="stylesheet" href="css/rental-login.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+    <main class="login-container">
+
+        <section class="login-visual">
+            <div class="visual-overlay"></div>
+
+            <div class="visual-content">
+                <a href="index.html" class="brand">
+                    <i class="fa-solid fa-house-chimney"></i>
+                    ServiceHub
+                </a>
+
+                <div class="visual-text">
+                    <span class="eyebrow">SERVICEHUB HOME RENTAL</span>
+                    <h1>Find a place.<br>Build a home.</h1>
+                    <p>
+                        Connect with rental providers and tenants.
+                        Make your next move easier with ServiceHub.
+                    </p>
+                </div>
+
+                <div class="visual-footer">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    A smarter way to connect.
+                </div>
+            </div>
+        </section>
+
+        <section class="login-form-section">
+
+            <div class="form-wrapper">
+
+                <a href="index.html" class="mobile-brand">
+                    <i class="fa-solid fa-house-chimney"></i>
+                    ServiceHub
+                </a>
+
+                <div class="form-heading">
+                    <span class="eyebrow">WELCOME BACK</span>
+                    <h2>Sign in to your account</h2>
+                    <p>Choose your account type to continue.</p>
+                </div>
+
+                <div class="role-selector">
+                    <button type="button" class="role-option active"
+                            data-role="RENTAL_PROVIDER">
+                        <i class="fa-solid fa-building"></i>
+                        <span>Rental Provider</span>
+                    </button>
+
+                    <button type="button" class="role-option"
+                            data-role="TENANT">
+                        <i class="fa-solid fa-key"></i>
+                        <span>Tenant</span>
+                    </button>
+                </div>
+
+                <form id="rentalLoginForm">
+
+                    <div class="input-group">
+                        <label for="email">Email Address</label>
+                        <div class="input-wrapper">
+                            <i class="fa-regular fa-envelope"></i>
+                            <input type="email" id="email"
+                                   placeholder="Enter your email"
+                                   required autocomplete="email">
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="password">Password</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-lock"></i>
+                            <input type="password" id="password"
+                                   placeholder="Enter your password"
+                                   required autocomplete="current-password">
+                            <button type="button" class="password-toggle"
+                                    id="togglePassword" aria-label="Show password">
+                                <i class="fa-regular fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-options">
+                        <label class="remember-option">
+                            <input type="checkbox" id="rememberMe">
+                            <span>Remember me</span>
+                        </label>
+
+                        <a href="#" id="forgotPasswordLink">Forgot password?</a>
+                    </div>
+
+                    <p id="loginMessage" class="login-message"></p>
+
+                    <button type="submit" class="login-button" id="loginButton">
+                        <span>Sign In</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+
+                </form>
+
+                <div class="signup-link">
+                    Don't have an account?
+                    <a href="rental-register.html">Create an account</a>
+                </div>
+
+                <div class="back-link">
+                    <a href="index.html">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        Back to ServiceHub
+                    </a>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <script src="js/rental-login.js"></script>
+</body>
+</html>
