@@ -5,225 +5,158 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rental Provider Registration | ServiceHub</title>
-
     <link rel="stylesheet" href="css/rental-provider-register.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
 
-<header class="topbar">
-    <a href="index.html" class="brand">
-        <i class="fa-solid fa-house-chimney"></i>
-        ServiceHub
-    </a>
-
-    <a href="rental-login.html" class="login-link">
-        Already registered? <strong>Sign in</strong>
-    </a>
+<header class="navbar">
+    <a href="index.html" class="brand">Service<span>Hub</span></a>
+    <a href="rental-login.html" class="login-link">Already registered? Login</a>
 </header>
 
 <main class="page-container">
 
-    <div class="page-heading">
-        <span class="eyebrow">SERVICEHUB HOME RENTAL</span>
+    <section class="form-heading">
+        <span class="eyebrow">JOIN SERVICEHUB</span>
         <h1>Become a <span>Rental Provider</span></h1>
-        <p>List your property and connect with people looking for a place to call home.</p>
-    </div>
+        <p>List your property and connect with people looking for a place to stay.</p>
+    </section>
 
-    <div class="progress-wrapper">
-        <div class="progress-track">
-            <div class="progress-fill" id="progressFill"></div>
+    <form id="rentalProviderForm" novalidate>
+
+        <div class="progress-container">
+            <div class="progress-info">
+                <span>Registration progress</span>
+                <span id="progressText">0% completed</span>
+            </div>
+            <div class="progress-track">
+                <div id="progressBar"></div>
+            </div>
         </div>
-        <div class="progress-labels">
-            <span>Personal Details</span>
-            <span>Property Details</span>
-            <span>Photos & Location</span>
-        </div>
-    </div>
 
-    <form id="providerRegistrationForm">
-
-        <!-- SECTION 1: PERSONAL DETAILS -->
+        <!-- 01 PROVIDER INFORMATION -->
         <section class="form-section">
             <div class="section-heading">
-                <div class="section-icon"><i class="fa-solid fa-user"></i></div>
+                <span class="section-number">01</span>
                 <div>
-                    <h2>Rental Provider Information</h2>
+                    <h2>Provider Information</h2>
                     <p>Tell us about yourself.</p>
                 </div>
             </div>
 
             <div class="form-grid">
 
-                <div class="form-group full-width">
-                    <label for="ownerName">Full Name <span>*</span></label>
+                <div class="form-group">
+                    <label for="ownerName">Full Name *</label>
                     <input type="text" id="ownerName" name="ownerName"
                            placeholder="Enter your full name" required>
                 </div>
 
                 <div class="form-group">
-                    <label for="ownerEmail">Email Address <span>*</span></label>
+                    <label for="ownerEmail">Email Address *</label>
                     <input type="email" id="ownerEmail" name="ownerEmail"
                            placeholder="example@email.com" required>
                 </div>
 
                 <div class="form-group">
-                    <label for="ownerPhone">Phone Number <span>*</span></label>
+                    <label for="ownerPhone">Phone Number *</label>
                     <input type="tel" id="ownerPhone" name="ownerPhone"
-                           placeholder="Enter 10-digit phone number"
-                           pattern="[0-9]{10}" maxlength="10" required>
+                           placeholder="10-digit mobile number"
+                           maxlength="10" required>
                 </div>
 
                 <div class="form-group">
-                    <label for="ownerAlternatePhone">Alternate Phone Number</label>
+                    <label for="ownerAlternatePhone">Alternate Phone</label>
                     <input type="tel" id="ownerAlternatePhone"
-                           placeholder="Optional alternate number"
-                           pattern="[0-9]{10}" maxlength="10">
+                           name="ownerAlternatePhone"
+                           placeholder="Alternate contact number"
+                           maxlength="10">
                 </div>
 
                 <div class="form-group">
-                    <label for="ownerIdentity">Identity Document Type</label>
-                    <select id="ownerIdentity" name="ownerIdentity">
-                        <option value="">Select document type</option>
+                    <label for="ownerIdentity">Identity Type *</label>
+                    <select id="ownerIdentity" name="ownerIdentity" required>
+                        <option value="">Select identity type</option>
                         <option value="AADHAAR">Aadhaar Card</option>
                         <option value="PAN">PAN Card</option>
                         <option value="VOTER_ID">Voter ID</option>
                         <option value="PASSPORT">Passport</option>
-                        <option value="OTHER">Other</option>
+                        <option value="DRIVING_LICENSE">Driving Licence</option>
                     </select>
                 </div>
 
                 <div class="form-group full-width">
-                    <label for="ownerAddress">Your Residential Address <span>*</span></label>
+                    <label for="ownerAddress">Residential Address *</label>
                     <textarea id="ownerAddress" name="ownerAddress"
-                              placeholder="Enter your current residential address"
-                              rows="3" required></textarea>
-                </div>
-
-                <div class="form-group full-width">
-                    <label>Owner's Photograph <span>*</span></label>
-                    <div class="upload-box owner-upload" id="ownerPhotoBox">
-                        <input type="file" id="ownerPhoto" accept="image/jpeg,image/png,image/webp" required>
-                        <div class="upload-placeholder">
-                            <i class="fa-solid fa-user-circle"></i>
-                            <strong>Upload your photograph</strong>
-                            <small>Clear face photograph · JPG, PNG or WEBP · Max 5 MB</small>
-                        </div>
-                        <img id="ownerPhotoPreview" class="image-preview" alt="Owner photograph preview">
-                        <button type="button" class="remove-image" data-input="ownerPhoto">
-                            <i class="fa-solid fa-xmark"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label for="password">Create Password <span>*</span></label>
-                    <div class="password-wrapper">
-                        <input type="password" id="password" name="password"
-                               placeholder="Minimum 8 characters" minlength="8" required>
-                        <button type="button" class="toggle-password" data-target="password">
-                            <i class="fa-regular fa-eye"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label for="confirmPassword">Confirm Password <span>*</span></label>
-                    <div class="password-wrapper">
-                        <input type="password" id="confirmPassword"
-                               placeholder="Re-enter your password" minlength="8" required>
-                        <button type="button" class="toggle-password" data-target="confirmPassword">
-                            <i class="fa-regular fa-eye"></i>
-                        </button>
-                    </div>
+                              rows="3" placeholder="Enter your residential address"
+                              required></textarea>
                 </div>
 
             </div>
+
+            <div class="upload-group">
+                <label>Owner's Photograph *</label>
+                <p class="field-description">Upload a clear photograph of yourself.</p>
+
+                <label class="upload-box" for="ownerPhoto">
+                    <span class="upload-icon">📷</span>
+                    <strong>Upload Owner Photo</strong>
+                    <span>JPG, PNG or WEBP · Maximum 5MB</span>
+                    <input type="file" id="ownerPhoto" name="ownerPhoto"
+                           accept="image/jpeg,image/png,image/webp" required>
+                </label>
+
+                <div class="image-preview" id="ownerPhotoPreview"></div>
+            </div>
         </section>
 
-        <!-- SECTION 2: PROPERTY DETAILS -->
+        <!-- 02 PROPERTY INFORMATION -->
         <section class="form-section">
             <div class="section-heading">
-                <div class="section-icon"><i class="fa-solid fa-house"></i></div>
+                <span class="section-number">02</span>
                 <div>
                     <h2>Property Information</h2>
-                    <p>Provide accurate information about the property you want to rent.</p>
+                    <p>Provide the details of the property you want to rent.</p>
                 </div>
             </div>
 
             <div class="form-grid">
 
                 <div class="form-group">
-                    <label for="propertyName">Property / House Name <span>*</span></label>
+                    <label for="propertyName">Property Name *</label>
                     <input type="text" id="propertyName" name="propertyName"
-                           placeholder="e.g. Green Valley Residence" required>
+                           placeholder="e.g. Green Valley Residency" required>
                 </div>
 
                 <div class="form-group">
-                    <label for="propertyType">Property Type <span>*</span></label>
+                    <label for="propertyType">Property Type *</label>
                     <select id="propertyType" name="propertyType" required>
                         <option value="">Select property type</option>
                         <option value="ROOM">Single Room</option>
                         <option value="SHARED_ROOM">Shared Room</option>
-                        <option value="FLAT">Flat</option>
-                        <option value="APARTMENT">Apartment</option>
+                        <option value="FLAT">Flat / Apartment</option>
                         <option value="HOUSE">Independent House</option>
                         <option value="PG">PG Accommodation</option>
+                        <option value="HOSTEL">Hostel</option>
                         <option value="OTHER">Other</option>
                     </select>
                 </div>
 
-                <div class="form-group full-width">
-                    <label for="propertyDescription">Property Description <span>*</span></label>
-                    <textarea id="propertyDescription" name="propertyDescription"
-                              rows="4" maxlength="1500"
-                              placeholder="Describe your property, its surroundings and special features..."
-                              required></textarea>
+                <div class="form-group">
+                    <label for="bedrooms">Number of Bedrooms *</label>
+                    <input type="number" id="bedrooms" name="bedrooms"
+                           min="0" max="50" placeholder="e.g. 2" required>
                 </div>
 
                 <div class="form-group">
-                    <label for="bedrooms">Number of Bedrooms</label>
-                    <input type="number" id="bedrooms" min="0" max="50" value="1">
+                    <label for="bathrooms">Number of Bathrooms *</label>
+                    <input type="number" id="bathrooms" name="bathrooms"
+                           min="0" max="50" placeholder="e.g. 1" required>
                 </div>
 
                 <div class="form-group">
-                    <label for="bathrooms">Number of Bathrooms</label>
-                    <input type="number" id="bathrooms" min="0" max="50" value="1">
-                </div>
-
-                <div class="form-group">
-                    <label for="area">Property Area (sq. ft.)</label>
-                    <input type="number" id="area" min="0" placeholder="e.g. 850">
-                </div>
-
-                <div class="form-group">
-                    <label for="furnishing">Furnishing Status</label>
-                    <select id="furnishing">
-                        <option value="">Select furnishing</option>
-                        <option value="FURNISHED">Fully Furnished</option>
-                        <option value="SEMI_FURNISHED">Semi Furnished</option>
-                        <option value="UNFURNISHED">Unfurnished</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="monthlyRent">Monthly Rent (₹) <span>*</span></label>
-                    <input type="number" id="monthlyRent" min="1"
-                           placeholder="e.g. 8000" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="securityDeposit">Security Deposit (₹)</label>
-                    <input type="number" id="securityDeposit" min="0"
-                           placeholder="e.g. 16000">
-                </div>
-
-                <div class="form-group">
-                    <label for="availability">Availability <span>*</span></label>
-                    <select id="availability" required>
+                    <label for="availability">Availability *</label>
+                    <select id="availability" name="availability" required>
                         <option value="">Select availability</option>
                         <option value="AVAILABLE_NOW">Available Now</option>
                         <option value="AVAILABLE_SOON">Available Soon</option>
@@ -232,220 +165,208 @@
 
                 <div class="form-group">
                     <label for="preferredTenant">Preferred Tenant</label>
-                    <select id="preferredTenant">
+                    <select id="preferredTenant" name="preferredTenant">
                         <option value="ANY">Anyone</option>
                         <option value="STUDENT">Students</option>
-                        <option value="FAMILY">Families</option>
                         <option value="WORKING_PROFESSIONAL">Working Professionals</option>
+                        <option value="FAMILY">Families</option>
+                        <option value="BACHELOR">Bachelors</option>
                     </select>
                 </div>
 
                 <div class="form-group full-width">
-                    <label>Facilities & Amenities</label>
-                    <div class="amenities-grid">
-                        <label><input type="checkbox" name="amenities" value="WIFI"> Wi-Fi</label>
-                        <label><input type="checkbox" name="amenities" value="PARKING"> Parking</label>
-                        <label><input type="checkbox" name="amenities" value="AC"> Air Conditioning</label>
-                        <label><input type="checkbox" name="amenities" value="FURNITURE"> Furniture</label>
-                        <label><input type="checkbox" name="amenities" value="KITCHEN"> Kitchen</label>
-                        <label><input type="checkbox" name="amenities" value="WATER"> Water Supply</label>
-                        <label><input type="checkbox" name="amenities" value="POWER_BACKUP"> Power Backup</label>
-                        <label><input type="checkbox" name="amenities" value="SECURITY"> Security</label>
-                        <label><input type="checkbox" name="amenities" value="LIFT"> Lift</label>
-                        <label><input type="checkbox" name="amenities" value="BALCONY"> Balcony</label>
-                    </div>
+                    <label for="propertyDescription">Property Description *</label>
+                    <textarea id="propertyDescription" name="propertyDescription"
+                              rows="5"
+                              placeholder="Describe your property, nearby facilities, rules and other important details..."
+                              required></textarea>
                 </div>
 
             </div>
+
+            <div class="amenities-group">
+                <label>Available Amenities</label>
+                <p class="field-description">Select all amenities available at your property.</p>
+
+                <div class="checkbox-grid">
+                    <label><input type="checkbox" name="amenities" value="WIFI"> Wi-Fi</label>
+                    <label><input type="checkbox" name="amenities" value="PARKING"> Parking</label>
+                    <label><input type="checkbox" name="amenities" value="AC"> Air Conditioning</label>
+                    <label><input type="checkbox" name="amenities" value="WATER"> Water Supply</label>
+                    <label><input type="checkbox" name="amenities" value="POWER_BACKUP"> Power Backup</label>
+                    <label><input type="checkbox" name="amenities" value="SECURITY"> Security</label>
+                    <label><input type="checkbox" name="amenities" value="KITCHEN"> Kitchen</label>
+                    <label><input type="checkbox" name="amenities" value="LIFT"> Lift</label>
+                    <label><input type="checkbox" name="amenities" value="BALCONY"> Balcony</label>
+                    <label><input type="checkbox" name="amenities" value="LAUNDRY"> Laundry</label>
+                </div>
+            </div>
         </section>
 
-        <!-- SECTION 3: PROPERTY PHOTOS -->
+        <!-- 03 PROPERTY PHOTOGRAPHS -->
         <section class="form-section">
             <div class="section-heading">
-                <div class="section-icon"><i class="fa-solid fa-images"></i></div>
+                <span class="section-number">03</span>
                 <div>
                     <h2>Property Photographs</h2>
-                    <p>Upload clear photographs so tenants can understand your property.</p>
+                    <p>Upload photographs so tenants can understand your property.</p>
                 </div>
             </div>
 
             <div class="photo-grid">
 
-                <div class="photo-upload-card">
-                    <div class="photo-label">
-                        <strong>Front View</strong>
-                        <span>Required</span>
-                    </div>
-                    <div class="upload-box" data-upload-box="frontPhoto">
-                        <input type="file" id="frontPhoto" accept="image/jpeg,image/png,image/webp" required>
-                        <div class="upload-placeholder">
-                            <i class="fa-solid fa-house"></i>
-                            <strong>Upload front view</strong>
-                            <small>JPG, PNG or WEBP · Max 5 MB</small>
-                        </div>
-                        <img class="image-preview" alt="Property front view preview">
-                        <button type="button" class="remove-image" data-input="frontPhoto">
-                            <i class="fa-solid fa-xmark"></i>
-                        </button>
-                    </div>
+                <div class="upload-group">
+                    <label>Front View of Property *</label>
+                    <p class="field-description">Upload a photograph of the exterior.</p>
+                    <label class="upload-box" for="frontPhoto">
+                        <span class="upload-icon">🏠</span>
+                        <strong>Upload Front View</strong>
+                        <span>JPG, PNG or WEBP · Maximum 5MB</span>
+                        <input type="file" id="frontPhoto" name="frontPhoto"
+                               accept="image/jpeg,image/png,image/webp" required>
+                    </label>
+                    <div class="image-preview" id="frontPhotoPreview"></div>
                 </div>
 
-                <div class="photo-upload-card">
-                    <div class="photo-label">
-                        <strong>Interior Photo 1</strong>
-                        <span>Required</span>
-                    </div>
-                    <div class="upload-box" data-upload-box="interiorPhoto1">
-                        <input type="file" id="interiorPhoto1" accept="image/jpeg,image/png,image/webp" required>
-                        <div class="upload-placeholder">
-                            <i class="fa-solid fa-couch"></i>
-                            <strong>Upload interior</strong>
-                            <small>Living room / bedroom · Max 5 MB</small>
-                        </div>
-                        <img class="image-preview" alt="Interior photograph one preview">
-                        <button type="button" class="remove-image" data-input="interiorPhoto1">
-                            <i class="fa-solid fa-xmark"></i>
-                        </button>
-                    </div>
+                <div class="upload-group">
+                    <label>Interior Photograph 1 *</label>
+                    <p class="field-description">Upload the first interior photograph.</p>
+                    <label class="upload-box" for="interiorPhoto1">
+                        <span class="upload-icon">🛋️</span>
+                        <strong>Upload Interior Photo 1</strong>
+                        <span>JPG, PNG or WEBP · Maximum 5MB</span>
+                        <input type="file" id="interiorPhoto1"
+                               name="interiorPhoto1"
+                               accept="image/jpeg,image/png,image/webp" required>
+                    </label>
+                    <div class="image-preview" id="interiorPhoto1Preview"></div>
                 </div>
 
-                <div class="photo-upload-card">
-                    <div class="photo-label">
-                        <strong>Interior Photo 2</strong>
-                        <span>Required</span>
-                    </div>
-                    <div class="upload-box" data-upload-box="interiorPhoto2">
-                        <input type="file" id="interiorPhoto2" accept="image/jpeg,image/png,image/webp" required>
-                        <div class="upload-placeholder">
-                            <i class="fa-solid fa-bed"></i>
-                            <strong>Upload interior</strong>
-                            <small>Bedroom / kitchen / other · Max 5 MB</small>
-                        </div>
-                        <img class="image-preview" alt="Interior photograph two preview">
-                        <button type="button" class="remove-image" data-input="interiorPhoto2">
-                            <i class="fa-solid fa-xmark"></i>
-                        </button>
-                    </div>
+                <div class="upload-group">
+                    <label>Interior Photograph 2 *</label>
+                    <p class="field-description">Upload another interior photograph.</p>
+                    <label class="upload-box" for="interiorPhoto2">
+                        <span class="upload-icon">🛏️</span>
+                        <strong>Upload Interior Photo 2</strong>
+                        <span>JPG, PNG or WEBP · Maximum 5MB</span>
+                        <input type="file" id="interiorPhoto2"
+                               name="interiorPhoto2"
+                               accept="image/jpeg,image/png,image/webp" required>
+                    </label>
+                    <div class="image-preview" id="interiorPhoto2Preview"></div>
                 </div>
 
             </div>
-            <p class="upload-note">
-                <i class="fa-solid fa-circle-info"></i>
-                All four photographs (owner + three property photos) are required.
-                Use genuine photographs of the owner and property.
-            </p>
         </section>
 
-        <!-- SECTION 4: LOCATION -->
+        <!-- 04 PROPERTY ADDRESS -->
         <section class="form-section">
             <div class="section-heading">
-                <div class="section-icon"><i class="fa-solid fa-location-dot"></i></div>
+                <span class="section-number">04</span>
                 <div>
-                    <h2>Property Location</h2>
-                    <p>Search for the address or select the exact location on the map.</p>
+                    <h2>Property Address</h2>
+                    <p>Enter the complete address of your property.</p>
                 </div>
             </div>
 
             <div class="form-grid">
 
                 <div class="form-group full-width">
-                    <label for="mapSearch">Search Google Maps Location <span>*</span></label>
-                    <div class="map-search-wrapper">
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                        <input type="text" id="mapSearch"
-                               placeholder="Search area, street, landmark or address">
-                    </div>
-                    <small class="field-help">Select a suggested address, or click the map to place the property marker.</small>
-                </div>
-
-                <div class="form-group full-width">
-                    <div id="propertyMap">
-                        <div class="map-placeholder">
-                            <i class="fa-solid fa-map-location-dot"></i>
-                            <strong>Google Maps will appear here</strong>
-                            <small>Configure your Google Maps API key to enable the map.</small>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="form-group full-width">
-                    <label for="propertyAddress">Complete Property Address <span>*</span></label>
-                    <textarea id="propertyAddress" rows="3"
-                              placeholder="House number, street, area, landmark..."
+                    <label for="propertyAddress">Street Address / Locality *</label>
+                    <textarea id="propertyAddress" name="propertyAddress"
+                              rows="3"
+                              placeholder="House number, street, locality..."
                               required></textarea>
                 </div>
 
                 <div class="form-group">
-                    <label for="propertyCity">City <span>*</span></label>
-                    <input type="text" id="propertyCity" required placeholder="Enter city">
+                    <label for="propertyCity">City *</label>
+                    <input type="text" id="propertyCity" name="propertyCity"
+                           placeholder="Enter city" required>
                 </div>
 
                 <div class="form-group">
-                    <label for="propertyState">State <span>*</span></label>
-                    <input type="text" id="propertyState" required placeholder="Enter state">
+                    <label for="propertyState">State *</label>
+                    <input type="text" id="propertyState" name="propertyState"
+                           placeholder="Enter state" required>
                 </div>
 
                 <div class="form-group">
-                    <label for="propertyPincode">PIN Code <span>*</span></label>
-                    <input type="text" id="propertyPincode"
-                           maxlength="6" pattern="[0-9]{6}"
-                           placeholder="6-digit PIN code" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="latitude">Latitude</label>
-                    <input type="text" id="latitude" readonly placeholder="Selected from map">
-                </div>
-
-                <div class="form-group">
-                    <label for="longitude">Longitude</label>
-                    <input type="text" id="longitude" readonly placeholder="Selected from map">
-                </div>
-
-                <div class="form-group full-width">
-                    <p class="location-status" id="locationStatus">
-                        <i class="fa-solid fa-circle-info"></i>
-                        Please select the property's exact location on the map.
-                    </p>
+                    <label for="propertyPincode">PIN Code *</label>
+                    <input type="text" id="propertyPincode" name="propertyPincode"
+                           placeholder="6-digit PIN code" maxlength="6" required>
                 </div>
 
             </div>
         </section>
 
-        <!-- TERMS AND SUBMIT -->
-        <section class="form-section final-section">
-            <label class="terms-label">
-                <input type="checkbox" id="termsAccepted" required>
-                <span>I confirm that the information and photographs provided are genuine and that I am authorized to list this property.</span>
-            </label>
+        <!-- 05 ACCOUNT SECURITY -->
+        <section class="form-section">
+            <div class="section-heading">
+                <span class="section-number">05</span>
+                <div>
+                    <h2>Account Security</h2>
+                    <p>Create your Rental Provider account password.</p>
+                </div>
+            </div>
 
-            <p id="formMessage" class="form-message"></p>
+            <div class="form-grid">
 
-            <button type="submit" class="submit-button" id="submitButton">
-                Create Rental Provider Account
-                <i class="fa-solid fa-arrow-right"></i>
-            </button>
+                <div class="form-group">
+                    <label for="password">Password *</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="password" name="password"
+                               placeholder="Create a password" required>
+                        <button type="button" class="toggle-password"
+                                data-target="password">Show</button>
+                    </div>
+                    <small>At least 8 characters, including a letter and a number.</small>
+                </div>
 
-            <p class="secure-note">
-                <i class="fa-solid fa-lock"></i>
-                Your personal information will be handled securely.
-            </p>
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm Password *</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="confirmPassword"
+                               name="confirmPassword"
+                               placeholder="Re-enter your password" required>
+                        <button type="button" class="toggle-password"
+                                data-target="confirmPassword">Show</button>
+                    </div>
+                </div>
+
+            </div>
         </section>
+
+        <!-- DECLARATION -->
+        <div class="terms-container">
+            <label>
+                <input type="checkbox" id="agreeTerms" required>
+                I confirm that the information provided is accurate and that I am
+                authorised to list this property.
+            </label>
+        </div>
+
+        <div id="formMessage" class="form-message" role="alert"></div>
+
+        <div class="submit-container">
+            <button type="reset" class="reset-button">Clear Form</button>
+            <button type="submit" class="submit-button" id="submitButton">
+                Submit Registration <span>→</span>
+            </button>
+        </div>
+
+        <p class="bottom-note">
+            Already have an account?
+            <a href="rental-login.html">Login here</a>
+        </p>
 
     </form>
 </main>
 
-<footer class="page-footer">
-    © 2026 ServiceHub. All rights reserved.
+<footer>
+    <p>© 2026 ServiceHub. All rights reserved.</p>
 </footer>
 
 <script src="js/rental-provider-register.js"></script>
-
-<!-- Replace YOUR_GOOGLE_MAPS_API_KEY with your restricted API key.
-     Places and Maps JavaScript APIs must be enabled in Google Cloud. -->
-<script async defer
-    src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&libraries=places&callback=initPropertyMap">
-</script>
-
 </body>
 </html>
