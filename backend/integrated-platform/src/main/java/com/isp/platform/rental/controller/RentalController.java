@@ -8,8 +8,11 @@ import com.isp.platform.rental.service.RentalJwtService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.security.core.Authentication;
+
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -31,40 +34,95 @@ public class RentalController {
         this.rentalJwtService = rentalJwtService;
     }
 
-    // ==========================================
     // RENTAL PROVIDER REGISTRATION
-    // ==========================================
-
-    @PostMapping("/provider/register")
+    // Accepts multipart/form-data including four images
+    @PostMapping(
+            value = "/provider/register",
+            consumes = "multipart/form-data"
+    )
     public ResponseEntity<?> registerProvider(
-            @RequestBody Map<String, String> request) {
+
+            @RequestParam("ownerName") String ownerName,
+            @RequestParam("ownerEmail") String ownerEmail,
+            @RequestParam("ownerPhone") String ownerPhone,
+            @RequestParam(value = "ownerAlternatePhone", required = false)
+            String ownerAlternatePhone,
+
+            @RequestParam("password") String password,
+
+            @RequestParam("ownerIdentity") String ownerIdentity,
+            @RequestParam("ownerAddress") String ownerAddress,
+            @RequestParam("ownerPhoto") MultipartFile ownerPhoto,
+
+            @RequestParam("propertyName") String propertyName,
+            @RequestParam("propertyType") String propertyType,
+            @RequestParam("bedrooms") Integer bedrooms,
+            @RequestParam("bathrooms") Integer bathrooms,
+            @RequestParam("availability") String availability,
+
+            @RequestParam(value = "preferredTenant", required = false)
+            String preferredTenant,
+
+            @RequestParam("propertyDescription")
+            String propertyDescription,
+
+            @RequestParam(value = "amenities", required = false)
+            List<String> amenities,
+
+            @RequestParam("frontPhoto") MultipartFile frontPhoto,
+            @RequestParam("interiorPhoto1") MultipartFile interiorPhoto1,
+            @RequestParam("interiorPhoto2") MultipartFile interiorPhoto2,
+
+            @RequestParam("propertyAddress") String propertyAddress,
+            @RequestParam("propertyCity") String propertyCity,
+            @RequestParam("propertyState") String propertyState,
+            @RequestParam("propertyPincode") String propertyPincode) {
 
         try {
             RentalUser user = rentalService.registerProvider(
-                    request.get("fullName"),
-                    request.get("email"),
-                    request.get("phone"),
-                    request.get("password")
+                    ownerName,
+                    ownerEmail,
+                    ownerPhone,
+                    ownerAlternatePhone,
+                    password,
+                    ownerIdentity,
+                    ownerAddress,
+                    ownerPhoto,
+                    propertyName,
+                    propertyType,
+                    bedrooms,
+                    bathrooms,
+                    availability,
+                    preferredTenant,
+                    propertyDescription,
+                    amenities,
+                    frontPhoto,
+                    interiorPhoto1,
+                    interiorPhoto2,
+                    propertyAddress,
+                    propertyCity,
+                    propertyState,
+                    propertyPincode
             );
 
             return ResponseEntity.status(HttpStatus.CREATED)
                     .body(createUserResponse(
                             user,
-                            "Provider registration submitted. Waiting for admin approval."
+                            "Provider registration and property submission successful. Waiting for admin approval."
                     ));
 
         } catch (IllegalArgumentException e) {
+            return errorResponse(HttpStatus.BAD_REQUEST, e.getMessage());
+
+        } catch (IllegalStateException e) {
             return errorResponse(
-                    HttpStatus.BAD_REQUEST,
+                    HttpStatus.INTERNAL_SERVER_ERROR,
                     e.getMessage()
             );
         }
     }
 
-    // ==========================================
     // TENANT REGISTRATION
-    // ==========================================
-
     @PostMapping("/tenant/register")
     public ResponseEntity<?> registerTenant(
             @RequestBody Map<String, String> request) {
@@ -84,17 +142,11 @@ public class RentalController {
                     ));
 
         } catch (IllegalArgumentException e) {
-            return errorResponse(
-                    HttpStatus.BAD_REQUEST,
-                    e.getMessage()
-            );
+            return errorResponse(HttpStatus.BAD_REQUEST, e.getMessage());
         }
     }
 
-    // ==========================================
-    // RENTAL LOGIN WITH JWT
-    // ==========================================
-
+    // RENTAL LOGIN
     @PostMapping("/login")
     public ResponseEntity<?> login(
             @RequestBody Map<String, String> request) {
@@ -105,7 +157,6 @@ public class RentalController {
                     request.get("password")
             );
 
-            // Generate independent Rental JWT
             String token = rentalJwtService.generateToken(user);
 
             Map<String, Object> response =
@@ -117,23 +168,38 @@ public class RentalController {
             return ResponseEntity.ok(response);
 
         } catch (IllegalArgumentException e) {
-            return errorResponse(
-                    HttpStatus.UNAUTHORIZED,
-                    e.getMessage()
-            );
+            return errorResponse(HttpStatus.UNAUTHORIZED, e.getMessage());
 
         } catch (IllegalStateException e) {
-            return errorResponse(
-                    HttpStatus.FORBIDDEN,
-                    e.getMessage()
-            );
+            return errorResponse(HttpStatus.FORBIDDEN, e.getMessage());
         }
     }
 
-    // ==========================================
-    // SAFE USER RESPONSE
-    // ==========================================
+    // AUTHENTICATED RENTAL PROFILE
+    @GetMapping("/me")
+    public ResponseEntity<?> getRentalProfile(
+            Authentication authentication) {
 
+        Map<String, Object> response = new HashMap<>();
+
+        response.put("success", true);
+        response.put(
+                "message",
+                "Rental authentication successful."
+        );
+        response.put("email", authentication.getName());
+        response.put(
+                "role",
+                authentication.getAuthorities()
+                        .iterator()
+                        .next()
+                        .getAuthority()
+        );
+
+        return ResponseEntity.ok(response);
+    }
+
+    // COMMON SUCCESS RESPONSE
     private Map<String, Object> createUserResponse(
             RentalUser user,
             String message) {
@@ -152,10 +218,7 @@ public class RentalController {
         return response;
     }
 
-    // ==========================================
-    // ERROR RESPONSE
-    // ==========================================
-
+    // COMMON ERROR RESPONSE
     private ResponseEntity<Map<String, Object>> errorResponse(
             HttpStatus status,
             String message) {
@@ -167,27 +230,4 @@ public class RentalController {
 
         return ResponseEntity.status(status).body(response);
     }
-    
-    // ==========================================
-// PROTECTED RENTAL PROFILE
-// ==========================================
-
-@GetMapping("/me")
-public ResponseEntity<?> getRentalProfile(Authentication authentication) {
-
-    Map<String, Object> response = new HashMap<>();
-
-    response.put("success", true);
-    response.put("message", "Rental authentication successful.");
-    response.put("email", authentication.getName());
-    response.put("role", authentication.getAuthorities()
-            .iterator()
-            .next()
-            .getAuthority());
-
-    return ResponseEntity.ok(response);
-}
-
-
-
 }

@@ -21,6 +21,9 @@ public class RentalProperty {
     @Column(length = 30)
     private String ownerIdentity;
 
+    @Column(length = 500)
+private String identityDocumentPath;
+
     @Column(columnDefinition = "TEXT")
     private String ownerAddress;
 
