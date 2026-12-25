@@ -34,8 +34,11 @@ public class RentalController {
         this.rentalJwtService = rentalJwtService;
     }
 
+    // ==========================================
     // RENTAL PROVIDER REGISTRATION
-    // Accepts multipart/form-data including four images
+    // Accepts multipart/form-data including five images
+    // ==========================================
+
     @PostMapping(
             value = "/provider/register",
             consumes = "multipart/form-data"
@@ -45,14 +48,25 @@ public class RentalController {
             @RequestParam("ownerName") String ownerName,
             @RequestParam("ownerEmail") String ownerEmail,
             @RequestParam("ownerPhone") String ownerPhone,
-            @RequestParam(value = "ownerAlternatePhone", required = false)
+
+            @RequestParam(
+                    value = "ownerAlternatePhone",
+                    required = false
+            )
             String ownerAlternatePhone,
 
             @RequestParam("password") String password,
 
             @RequestParam("ownerIdentity") String ownerIdentity,
+
+            // NEW: Identity document image
+            @RequestParam("identityDocument")
+            MultipartFile identityDocument,
+
             @RequestParam("ownerAddress") String ownerAddress,
-            @RequestParam("ownerPhoto") MultipartFile ownerPhoto,
+
+            @RequestParam("ownerPhoto")
+            MultipartFile ownerPhoto,
 
             @RequestParam("propertyName") String propertyName,
             @RequestParam("propertyType") String propertyType,
@@ -60,25 +74,44 @@ public class RentalController {
             @RequestParam("bathrooms") Integer bathrooms,
             @RequestParam("availability") String availability,
 
-            @RequestParam(value = "preferredTenant", required = false)
+            @RequestParam(
+                    value = "preferredTenant",
+                    required = false
+            )
             String preferredTenant,
 
             @RequestParam("propertyDescription")
             String propertyDescription,
 
-            @RequestParam(value = "amenities", required = false)
+            @RequestParam(
+                    value = "amenities",
+                    required = false
+            )
             List<String> amenities,
 
-            @RequestParam("frontPhoto") MultipartFile frontPhoto,
-            @RequestParam("interiorPhoto1") MultipartFile interiorPhoto1,
-            @RequestParam("interiorPhoto2") MultipartFile interiorPhoto2,
+            @RequestParam("frontPhoto")
+            MultipartFile frontPhoto,
 
-            @RequestParam("propertyAddress") String propertyAddress,
-            @RequestParam("propertyCity") String propertyCity,
-            @RequestParam("propertyState") String propertyState,
-            @RequestParam("propertyPincode") String propertyPincode) {
+            @RequestParam("interiorPhoto1")
+            MultipartFile interiorPhoto1,
+
+            @RequestParam("interiorPhoto2")
+            MultipartFile interiorPhoto2,
+
+            @RequestParam("propertyAddress")
+            String propertyAddress,
+
+            @RequestParam("propertyCity")
+            String propertyCity,
+
+            @RequestParam("propertyState")
+            String propertyState,
+
+            @RequestParam("propertyPincode")
+            String propertyPincode) {
 
         try {
+
             RentalUser user = rentalService.registerProvider(
                     ownerName,
                     ownerEmail,
@@ -86,6 +119,7 @@ public class RentalController {
                     ownerAlternatePhone,
                     password,
                     ownerIdentity,
+                    identityDocument,
                     ownerAddress,
                     ownerPhoto,
                     propertyName,
@@ -112,9 +146,14 @@ public class RentalController {
                     ));
 
         } catch (IllegalArgumentException e) {
-            return errorResponse(HttpStatus.BAD_REQUEST, e.getMessage());
+
+            return errorResponse(
+                    HttpStatus.BAD_REQUEST,
+                    e.getMessage()
+            );
 
         } catch (IllegalStateException e) {
+
             return errorResponse(
                     HttpStatus.INTERNAL_SERVER_ERROR,
                     e.getMessage()
@@ -122,12 +161,16 @@ public class RentalController {
         }
     }
 
+    // ==========================================
     // TENANT REGISTRATION
+    // ==========================================
+
     @PostMapping("/tenant/register")
     public ResponseEntity<?> registerTenant(
             @RequestBody Map<String, String> request) {
 
         try {
+
             RentalUser user = rentalService.registerTenant(
                     request.get("fullName"),
                     request.get("email"),
@@ -142,16 +185,24 @@ public class RentalController {
                     ));
 
         } catch (IllegalArgumentException e) {
-            return errorResponse(HttpStatus.BAD_REQUEST, e.getMessage());
+
+            return errorResponse(
+                    HttpStatus.BAD_REQUEST,
+                    e.getMessage()
+            );
         }
     }
 
+    // ==========================================
     // RENTAL LOGIN
+    // ==========================================
+
     @PostMapping("/login")
     public ResponseEntity<?> login(
             @RequestBody Map<String, String> request) {
 
         try {
+
             RentalUser user = rentalService.authenticate(
                     request.get("email"),
                     request.get("password")
@@ -168,14 +219,25 @@ public class RentalController {
             return ResponseEntity.ok(response);
 
         } catch (IllegalArgumentException e) {
-            return errorResponse(HttpStatus.UNAUTHORIZED, e.getMessage());
+
+            return errorResponse(
+                    HttpStatus.UNAUTHORIZED,
+                    e.getMessage()
+            );
 
         } catch (IllegalStateException e) {
-            return errorResponse(HttpStatus.FORBIDDEN, e.getMessage());
+
+            return errorResponse(
+                    HttpStatus.FORBIDDEN,
+                    e.getMessage()
+            );
         }
     }
 
+    // ==========================================
     // AUTHENTICATED RENTAL PROFILE
+    // ==========================================
+
     @GetMapping("/me")
     public ResponseEntity<?> getRentalProfile(
             Authentication authentication) {
@@ -187,7 +249,9 @@ public class RentalController {
                 "message",
                 "Rental authentication successful."
         );
+
         response.put("email", authentication.getName());
+
         response.put(
                 "role",
                 authentication.getAuthorities()
@@ -199,7 +263,10 @@ public class RentalController {
         return ResponseEntity.ok(response);
     }
 
+    // ==========================================
     // COMMON SUCCESS RESPONSE
+    // ==========================================
+
     private Map<String, Object> createUserResponse(
             RentalUser user,
             String message) {
@@ -218,7 +285,10 @@ public class RentalController {
         return response;
     }
 
+    // ==========================================
     // COMMON ERROR RESPONSE
+    // ==========================================
+
     private ResponseEntity<Map<String, Object>> errorResponse(
             HttpStatus status,
             String message) {

@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -88,12 +87,36 @@
                 <div class="form-group full-width">
                     <label for="ownerAddress">Residential Address *</label>
                     <textarea id="ownerAddress" name="ownerAddress"
-                              rows="3" placeholder="Enter your residential address"
+                              rows="3"
+                              placeholder="Enter your residential address"
                               required></textarea>
                 </div>
 
             </div>
 
+            <!-- IDENTITY DOCUMENT -->
+            <div class="upload-group">
+                <label>Identity Document Image *</label>
+                <p class="field-description">
+                    Upload the front side of your selected identity document.
+                </p>
+
+                <label class="upload-box" for="identityDocument">
+                    <span class="upload-icon">🪪</span>
+                    <strong>Upload Identity Document</strong>
+                    <span>JPG, PNG or WEBP · Maximum 5MB</span>
+
+                    <input type="file"
+                           id="identityDocument"
+                           name="identityDocument"
+                           accept="image/jpeg,image/png,image/webp"
+                           required>
+                </label>
+
+                <div class="image-preview" id="identityDocumentPreview"></div>
+            </div>
+
+            <!-- OWNER PHOTOGRAPH -->
             <div class="upload-group">
                 <label>Owner's Photograph *</label>
                 <p class="field-description">Upload a clear photograph of yourself.</p>
@@ -186,7 +209,9 @@
 
             <div class="amenities-group">
                 <label>Available Amenities</label>
-                <p class="field-description">Select all amenities available at your property.</p>
+                <p class="field-description">
+                    Select all amenities available at your property.
+                </p>
 
                 <div class="checkbox-grid">
                     <label><input type="checkbox" name="amenities" value="WIFI"> Wi-Fi</label>
@@ -218,6 +243,7 @@
                 <div class="upload-group">
                     <label>Front View of Property *</label>
                     <p class="field-description">Upload a photograph of the exterior.</p>
+
                     <label class="upload-box" for="frontPhoto">
                         <span class="upload-icon">🏠</span>
                         <strong>Upload Front View</strong>
@@ -225,12 +251,14 @@
                         <input type="file" id="frontPhoto" name="frontPhoto"
                                accept="image/jpeg,image/png,image/webp" required>
                     </label>
+
                     <div class="image-preview" id="frontPhotoPreview"></div>
                 </div>
 
                 <div class="upload-group">
                     <label>Interior Photograph 1 *</label>
                     <p class="field-description">Upload the first interior photograph.</p>
+
                     <label class="upload-box" for="interiorPhoto1">
                         <span class="upload-icon">🛋️</span>
                         <strong>Upload Interior Photo 1</strong>
@@ -239,12 +267,14 @@
                                name="interiorPhoto1"
                                accept="image/jpeg,image/png,image/webp" required>
                     </label>
+
                     <div class="image-preview" id="interiorPhoto1Preview"></div>
                 </div>
 
                 <div class="upload-group">
                     <label>Interior Photograph 2 *</label>
                     <p class="field-description">Upload another interior photograph.</p>
+
                     <label class="upload-box" for="interiorPhoto2">
                         <span class="upload-icon">🛏️</span>
                         <strong>Upload Interior Photo 2</strong>
@@ -253,6 +283,7 @@
                                name="interiorPhoto2"
                                accept="image/jpeg,image/png,image/webp" required>
                     </label>
+
                     <div class="image-preview" id="interiorPhoto2Preview"></div>
                 </div>
 
@@ -366,6 +397,38 @@
 <footer>
     <p>© 2026 ServiceHub. All rights reserved.</p>
 </footer>
+
+<!-- Application Submitted Popup -->
+<div class="success-popup-overlay" id="successPopup">
+    <div class="success-popup">
+        <div class="success-icon">
+            <i class="fas fa-check"></i>
+        </div>
+
+        <h2>Application Submitted!</h2>
+
+        <p>
+            Your Rental Provider application has been submitted successfully.
+            Please wait while the admin reviews and approves your application.
+        </p>
+
+        <div class="approval-status">
+            <i class="fas fa-clock"></i>
+            <span>Waiting for Admin Approval</span>
+        </div>
+
+        <button type="button" id="closeSuccessPopup">
+            Okay, Got It
+        </button>
+    </div>
+</div>
+
+
+
+
+
+
+
 
 <script src="js/rental-provider-register.js"></script>
 </body>

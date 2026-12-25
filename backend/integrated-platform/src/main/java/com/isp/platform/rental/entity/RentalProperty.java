@@ -134,6 +134,15 @@ private String identityDocumentPath;
     public void setOwnerIdentity(String ownerIdentity) {
         this.ownerIdentity = ownerIdentity;
     }
+      
+    public String getIdentityDocumentPath() {
+    return identityDocumentPath;
+}
+
+public void setIdentityDocumentPath(String identityDocumentPath) {
+    this.identityDocumentPath = identityDocumentPath;
+}
+ 
 
     public String getOwnerAddress() {
         return ownerAddress;

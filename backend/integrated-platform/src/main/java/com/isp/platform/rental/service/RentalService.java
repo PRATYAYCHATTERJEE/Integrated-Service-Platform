@@ -40,7 +40,10 @@ public class RentalService {
         this.passwordEncoder = passwordEncoder;
     }
 
+    // ==========================================
     // PROVIDER REGISTRATION + PROPERTY SUBMISSION
+    // ==========================================
+
     public RentalUser registerProvider(
             String fullName,
             String email,
@@ -48,6 +51,7 @@ public class RentalService {
             String alternatePhone,
             String password,
             String ownerIdentity,
+            MultipartFile identityDocument,
             String ownerAddress,
             MultipartFile ownerPhoto,
             String propertyName,
@@ -76,17 +80,27 @@ public class RentalService {
         }
 
         validateProperty(
-                propertyName, propertyType, bedrooms, bathrooms,
-                availability, propertyDescription, propertyAddress,
-                propertyCity, propertyState, propertyPincode
+                propertyName,
+                propertyType,
+                bedrooms,
+                bathrooms,
+                availability,
+                propertyDescription,
+                propertyAddress,
+                propertyCity,
+                propertyState,
+                propertyPincode
         );
 
+        // Validate all five uploaded images
+        validateImage(identityDocument, "Identity document");
         validateImage(ownerPhoto, "Owner photo");
         validateImage(frontPhoto, "Front property photo");
         validateImage(interiorPhoto1, "First interior photo");
         validateImage(interiorPhoto2, "Second interior photo");
 
         try {
+
             // Create provider account
             RentalUser user = new RentalUser();
 
@@ -99,56 +113,82 @@ public class RentalService {
 
             user = rentalRepository.save(user);
 
-            // Store uploaded images
-            String ownerPhotoPath = saveImage(ownerPhoto);
-            String frontPhotoPath = saveImage(frontPhoto);
-            String interiorPhoto1Path = saveImage(interiorPhoto1);
-            String interiorPhoto2Path = saveImage(interiorPhoto2);
+            // Store all five uploaded images
+            String identityDocumentPath =
+                    saveImage(identityDocument);
 
-            // Create property
+            String ownerPhotoPath =
+                    saveImage(ownerPhoto);
+
+            String frontPhotoPath =
+                    saveImage(frontPhoto);
+
+            String interiorPhoto1Path =
+                    saveImage(interiorPhoto1);
+
+            String interiorPhoto2Path =
+                    saveImage(interiorPhoto2);
+
+            // Create property record
             RentalProperty property = new RentalProperty();
 
             property.setProvider(user);
 
+            // Provider information
             property.setOwnerIdentity(ownerIdentity);
+            property.setIdentityDocumentPath(identityDocumentPath);
             property.setOwnerAddress(ownerAddress);
             property.setAlternatePhone(alternatePhone);
             property.setOwnerPhotoPath(ownerPhotoPath);
 
+            // Property information
             property.setPropertyName(propertyName.trim());
             property.setPropertyType(propertyType.trim());
             property.setBedrooms(bedrooms);
             property.setBathrooms(bathrooms);
             property.setAvailability(availability.trim());
             property.setPreferredTenant(preferredTenant);
-            property.setPropertyDescription(propertyDescription.trim());
+            property.setPropertyDescription(
+                    propertyDescription.trim());
 
             property.setAmenities(
-                    amenities == null ? "" : String.join(", ", amenities)
+                    amenities == null
+                            ? ""
+                            : String.join(", ", amenities)
             );
 
+            // Property photographs
             property.setFrontPhotoPath(frontPhotoPath);
             property.setInteriorPhoto1Path(interiorPhoto1Path);
             property.setInteriorPhoto2Path(interiorPhoto2Path);
 
+            // Property address
             property.setPropertyAddress(propertyAddress.trim());
             property.setPropertyCity(propertyCity.trim());
             property.setPropertyState(propertyState.trim());
             property.setPropertyPincode(propertyPincode.trim());
 
-            property.setStatus(RentalProperty.PropertyStatus.PENDING);
+            // Property requires separate admin approval
+            property.setStatus(
+                    RentalProperty.PropertyStatus.PENDING);
 
             propertyRepository.save(property);
 
             return user;
 
         } catch (IOException e) {
+
             throw new IllegalStateException(
-                    "Unable to store property images. Please try again.", e);
+                    "Unable to store registration images. Please try again.",
+                    e
+            );
         }
     }
 
+    // ==========================================
     // TENANT REGISTRATION
+    // ==========================================
+
     public RentalUser registerTenant(
             String fullName,
             String email,
@@ -176,12 +216,18 @@ public class RentalService {
         return rentalRepository.save(user);
     }
 
+    // ==========================================
     // LOGIN AUTHENTICATION
+    // ==========================================
+
     @Transactional(readOnly = true)
-    public RentalUser authenticate(String email, String password) {
+    public RentalUser authenticate(
+            String email,
+            String password) {
 
         if (email == null || email.isBlank()
                 || password == null || password.isBlank()) {
+
             throw new IllegalArgumentException(
                     "Email and password are required.");
         }
@@ -200,18 +246,21 @@ public class RentalService {
         if (user.getRole() == RentalUser.RentalRole.RENTAL_PROVIDER
                 && user.getStatus()
                 == RentalUser.RentalAccountStatus.PENDING) {
+
             throw new IllegalStateException(
                     "Your Rental Provider account is waiting for admin approval.");
         }
 
         if (user.getStatus()
                 == RentalUser.RentalAccountStatus.REJECTED) {
+
             throw new IllegalStateException(
                     "Your account registration has been rejected.");
         }
 
         if (user.getStatus()
                 != RentalUser.RentalAccountStatus.ACTIVE) {
+
             throw new IllegalStateException(
                     "Your account is not active.");
         }
@@ -219,8 +268,13 @@ public class RentalService {
         return user;
     }
 
+    // ==========================================
     // IMAGE VALIDATION
-    private void validateImage(MultipartFile file, String fieldName) {
+    // ==========================================
+
+    private void validateImage(
+            MultipartFile file,
+            String fieldName) {
 
         if (file == null || file.isEmpty()) {
             throw new IllegalArgumentException(
@@ -234,8 +288,8 @@ public class RentalService {
 
         String contentType = file.getContentType();
 
-        if (contentType == null ||
-                !(contentType.equalsIgnoreCase("image/jpeg")
+        if (contentType == null
+                || !(contentType.equalsIgnoreCase("image/jpeg")
                 || contentType.equalsIgnoreCase("image/png")
                 || contentType.equalsIgnoreCase("image/webp"))) {
 
@@ -244,8 +298,12 @@ public class RentalService {
         }
     }
 
-    // SAVE IMAGE WITH A GENERATED FILENAME
-    private String saveImage(MultipartFile file) throws IOException {
+    // ==========================================
+    // SAVE IMAGE WITH GENERATED FILENAME
+    // ==========================================
+
+    private String saveImage(MultipartFile file)
+            throws IOException {
 
         Path directory = Paths.get(uploadDirectory)
                 .toAbsolutePath()
@@ -254,14 +312,19 @@ public class RentalService {
         Files.createDirectories(directory);
 
         String originalName = file.getOriginalFilename();
+
         String extension = ".jpg";
 
-        if (originalName != null && originalName.lastIndexOf('.') >= 0) {
+        if (originalName != null
+                && originalName.lastIndexOf('.') >= 0) {
+
             String suppliedExtension = originalName
                     .substring(originalName.lastIndexOf('.'))
                     .toLowerCase();
 
-            if (suppliedExtension.matches("\\.(jpg|jpeg|png|webp)")) {
+            if (suppliedExtension.matches(
+                    "\\.(jpg|jpeg|png|webp)")) {
+
                 extension = suppliedExtension;
             }
         }
@@ -271,7 +334,8 @@ public class RentalService {
         Path destination = directory.resolve(filename).normalize();
 
         if (!destination.startsWith(directory)) {
-            throw new IOException("Invalid image destination.");
+            throw new IOException(
+                    "Invalid image destination.");
         }
 
         file.transferTo(destination);
@@ -279,7 +343,10 @@ public class RentalService {
         return destination.toString();
     }
 
+    // ==========================================
     // PROPERTY VALIDATION
+    // ==========================================
+
     private void validateProperty(
             String propertyName,
             String propertyType,
@@ -309,11 +376,14 @@ public class RentalService {
         }
     }
 
+    // ==========================================
+    // COMMON VALIDATION
+    // ==========================================
+
     private boolean isBlank(String value) {
         return value == null || value.isBlank();
     }
 
-    // COMMON REGISTRATION VALIDATION
     private void validateRegistration(
             String fullName,
             String email,
@@ -328,12 +398,14 @@ public class RentalService {
         if (email == null || email.isBlank()
                 || !email.trim().matches(
                 "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
+
             throw new IllegalArgumentException(
                     "Please enter a valid email address.");
         }
 
         if (phone == null
                 || !phone.trim().matches("[6-9][0-9]{9}")) {
+
             throw new IllegalArgumentException(
                     "Please enter a valid 10-digit Indian mobile number.");
         }
@@ -341,6 +413,7 @@ public class RentalService {
         if (password == null || password.length() < 8
                 || !password.matches(".*[A-Za-z].*")
                 || !password.matches(".*[0-9].*")) {
+
             throw new IllegalArgumentException(
                     "Password must contain at least 8 characters, including a letter and a number.");
         }

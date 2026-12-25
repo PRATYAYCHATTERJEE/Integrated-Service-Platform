@@ -7,14 +7,29 @@ document.addEventListener("DOMContentLoaded", () => {
     const formMessage = document.getElementById("formMessage");
     const submitButton = document.getElementById("submitButton");
 
+    // Success popup elements
+    const successPopup = document.getElementById("successPopup");
+    const closeSuccessPopup = document.getElementById("closeSuccessPopup");
+
     const API_URL = "http://localhost:8080/api/rental/provider/register";
     const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
+    // --------------------------------
+    // IMAGE FIELDS
+    // --------------------------------
+
     const imageFields = [
+        { input: "identityDocument", preview: "identityDocumentPreview" },
         { input: "ownerPhoto", preview: "ownerPhotoPreview" },
         { input: "frontPhoto", preview: "frontPhotoPreview" },
         { input: "interiorPhoto1", preview: "interiorPhoto1Preview" },
         { input: "interiorPhoto2", preview: "interiorPhoto2Preview" }
+    ];
+
+    const allowedImageTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
     ];
 
     const requiredFields = [
@@ -37,15 +52,96 @@ document.addEventListener("DOMContentLoaded", () => {
         "confirmPassword"
     ];
 
+    // Store preview URLs so they can be released later.
+    const previewURLs = new Map();
+
+    // --------------------------------
+    // SUCCESS POPUP
+    // --------------------------------
+
+    function openSuccessPopup() {
+
+        if (!successPopup) {
+            console.error("Success popup element not found.");
+            return;
+        }
+
+        successPopup.classList.add("show");
+        document.body.style.overflow = "hidden";
+
+        if (closeSuccessPopup) {
+            closeSuccessPopup.focus();
+        }
+    }
+
+    function hideSuccessPopup() {
+
+        if (!successPopup) return;
+
+        successPopup.classList.remove("show");
+        document.body.style.overflow = "";
+    }
+
+    if (closeSuccessPopup) {
+        closeSuccessPopup.addEventListener("click", hideSuccessPopup);
+    }
+
+    // Close popup when clicking outside the popup card.
+    if (successPopup) {
+        successPopup.addEventListener("click", event => {
+
+            if (event.target === successPopup) {
+                hideSuccessPopup();
+            }
+
+        });
+    }
+
+    // Close popup using Escape key.
+    document.addEventListener("keydown", event => {
+
+        if (event.key === "Escape" && successPopup?.classList.contains("show")) {
+            hideSuccessPopup();
+        }
+
+    });
+
+    // --------------------------------
+    // MESSAGE HANDLING
+    // --------------------------------
+
+    function showMessage(message, type) {
+
+        formMessage.textContent = message;
+        formMessage.className = "form-message " + type;
+
+        formMessage.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+    }
+
+    function clearMessage() {
+
+        formMessage.textContent = "";
+        formMessage.className = "form-message";
+    }
+
     // --------------------------------
     // PROGRESS BAR
     // --------------------------------
 
     function updateProgress() {
+
         let completed = 0;
-        const total = requiredFields.length + imageFields.length + 1;
+
+        const total =
+            requiredFields.length +
+            imageFields.length +
+            1;
 
         requiredFields.forEach(id => {
+
             const field = document.getElementById(id);
 
             if (field && field.value.trim() !== "") {
@@ -54,6 +150,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         imageFields.forEach(item => {
+
             const field = document.getElementById(item.input);
 
             if (field && field.files.length > 0) {
@@ -79,7 +176,17 @@ document.addEventListener("DOMContentLoaded", () => {
     // --------------------------------
 
     function formatFileSize(bytes) {
+
         return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    function releasePreviewURL(inputId) {
+
+        if (previewURLs.has(inputId)) {
+
+            URL.revokeObjectURL(previewURLs.get(inputId));
+            previewURLs.delete(inputId);
+        }
     }
 
     function showImagePreview(inputId, previewId) {
@@ -92,6 +199,8 @@ document.addEventListener("DOMContentLoaded", () => {
             preview.innerHTML = "";
             preview.classList.remove("visible");
 
+            releasePreviewURL(inputId);
+
             if (!input.files || !input.files[0]) {
                 updateProgress();
                 return;
@@ -99,13 +208,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const file = input.files[0];
 
-            const allowedTypes = [
-                "image/jpeg",
-                "image/png",
-                "image/webp"
-            ];
+            if (!allowedImageTypes.includes(file.type)) {
 
-            if (!allowedTypes.includes(file.type)) {
                 showMessage(
                     "Please upload a JPG, PNG or WEBP image.",
                     "error"
@@ -117,6 +221,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             if (file.size > MAX_FILE_SIZE) {
+
                 showMessage(
                     "Image size must not exceed 5MB.",
                     "error"
@@ -129,7 +234,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const imageURL = URL.createObjectURL(file);
 
+            previewURLs.set(inputId, imageURL);
+
             const image = document.createElement("img");
+
             image.src = imageURL;
             image.alt = "Uploaded image preview";
 
@@ -147,6 +255,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             preview.appendChild(image);
             preview.appendChild(info);
+
             preview.classList.add("visible");
 
             clearMessage();
@@ -155,6 +264,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     imageFields.forEach(item => {
+
         showImagePreview(item.input, item.preview);
     });
 
@@ -169,9 +279,12 @@ document.addEventListener("DOMContentLoaded", () => {
             const input = document.getElementById(button.dataset.target);
 
             if (input.type === "password") {
+
                 input.type = "text";
                 button.textContent = "Hide";
+
             } else {
+
                 input.type = "password";
                 button.textContent = "Show";
             }
@@ -179,36 +292,22 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // --------------------------------
-    // MESSAGE HANDLING
-    // --------------------------------
-
-    function showMessage(message, type) {
-
-        formMessage.textContent = message;
-        formMessage.className = "form-message " + type;
-
-        formMessage.scrollIntoView({
-            behavior: "smooth",
-            block: "center"
-        });
-    }
-
-    function clearMessage() {
-        formMessage.textContent = "";
-        formMessage.className = "form-message";
-    }
-
-    // --------------------------------
-    // VALIDATION
+    // BASIC VALIDATION
     // --------------------------------
 
     function isValidEmail(email) {
+
         return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
     }
 
     function isValidPhone(phone) {
+
         return /^[6-9]\d{9}$/.test(phone);
     }
+
+    // --------------------------------
+    // IMAGE VALIDATION
+    // --------------------------------
 
     function validateImages() {
 
@@ -217,8 +316,9 @@ document.addEventListener("DOMContentLoaded", () => {
             const input = document.getElementById(item.input);
 
             if (!input.files || input.files.length === 0) {
+
                 showMessage(
-                    "Please upload all four required photographs.",
+                    "Please upload all five required images.",
                     "error"
                 );
 
@@ -229,8 +329,9 @@ document.addEventListener("DOMContentLoaded", () => {
             const file = input.files[0];
 
             if (file.size > MAX_FILE_SIZE) {
+
                 showMessage(
-                    "Each photograph must be smaller than 5MB.",
+                    "Each image must not exceed 5MB.",
                     "error"
                 );
 
@@ -238,9 +339,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 return false;
             }
 
-            if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+            if (!allowedImageTypes.includes(file.type)) {
+
                 showMessage(
-                    "Only JPG, PNG and WEBP photographs are allowed.",
+                    "Only JPG, PNG and WEBP images are allowed.",
                     "error"
                 );
 
@@ -252,6 +354,10 @@ document.addEventListener("DOMContentLoaded", () => {
         return true;
     }
 
+    // --------------------------------
+    // COMPLETE FORM VALIDATION
+    // --------------------------------
+
     function validateForm() {
 
         for (const id of requiredFields) {
@@ -259,6 +365,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const field = document.getElementById(id);
 
             if (!field.value.trim()) {
+
                 showMessage(
                     "Please complete all required fields.",
                     "error"
@@ -269,8 +376,11 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }
 
-        const email = document.getElementById("ownerEmail").value.trim();
-        const phone = document.getElementById("ownerPhone").value.trim();
+        const email =
+            document.getElementById("ownerEmail").value.trim();
+
+        const phone =
+            document.getElementById("ownerPhone").value.trim();
 
         const alternatePhone =
             document.getElementById("ownerAlternatePhone").value.trim();
@@ -278,7 +388,9 @@ document.addEventListener("DOMContentLoaded", () => {
         const pincode =
             document.getElementById("propertyPincode").value.trim();
 
+        // Email validation
         if (!isValidEmail(email)) {
+
             showMessage(
                 "Please enter a valid email address.",
                 "error"
@@ -288,7 +400,9 @@ document.addEventListener("DOMContentLoaded", () => {
             return false;
         }
 
+        // Phone validation
         if (!isValidPhone(phone)) {
+
             showMessage(
                 "Please enter a valid 10-digit Indian mobile number.",
                 "error"
@@ -298,7 +412,9 @@ document.addEventListener("DOMContentLoaded", () => {
             return false;
         }
 
+        // Alternate phone validation
         if (alternatePhone && !isValidPhone(alternatePhone)) {
+
             showMessage(
                 "Please enter a valid alternate mobile number.",
                 "error"
@@ -308,7 +424,9 @@ document.addEventListener("DOMContentLoaded", () => {
             return false;
         }
 
+        // PIN code validation
         if (!/^\d{6}$/.test(pincode)) {
+
             showMessage(
                 "Please enter a valid 6-digit PIN code.",
                 "error"
@@ -318,14 +436,21 @@ document.addEventListener("DOMContentLoaded", () => {
             return false;
         }
 
+        // Bedroom and bathroom validation
         const bedrooms =
             Number(document.getElementById("bedrooms").value);
 
         const bathrooms =
             Number(document.getElementById("bathrooms").value);
 
-        if (!Number.isInteger(bedrooms) || bedrooms < 0 ||
-            !Number.isInteger(bathrooms) || bathrooms < 0) {
+        if (
+            !Number.isInteger(bedrooms) ||
+            bedrooms < 0 ||
+            bedrooms > 50 ||
+            !Number.isInteger(bathrooms) ||
+            bathrooms < 0 ||
+            bathrooms > 50
+        ) {
 
             showMessage(
                 "Please enter valid bedroom and bathroom counts.",
@@ -335,14 +460,18 @@ document.addEventListener("DOMContentLoaded", () => {
             return false;
         }
 
-        const password = document.getElementById("password").value;
+        // Password validation
+        const password =
+            document.getElementById("password").value;
 
         const confirmPassword =
             document.getElementById("confirmPassword").value;
 
-        if (password.length < 8 ||
+        if (
+            password.length < 8 ||
             !/[A-Za-z]/.test(password) ||
-            !/\d/.test(password)) {
+            !/\d/.test(password)
+        ) {
 
             showMessage(
                 "Password must contain at least 8 characters, including a letter and a number.",
@@ -353,7 +482,9 @@ document.addEventListener("DOMContentLoaded", () => {
             return false;
         }
 
+        // Confirm password
         if (password !== confirmPassword) {
+
             showMessage(
                 "Passwords do not match.",
                 "error"
@@ -363,7 +494,9 @@ document.addEventListener("DOMContentLoaded", () => {
             return false;
         }
 
+        // Declaration
         if (!document.getElementById("agreeTerms").checked) {
+
             showMessage(
                 "Please confirm the information and accept the declaration.",
                 "error"
@@ -372,6 +505,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return false;
         }
 
+        // All five images
         if (!validateImages()) {
             return false;
         }
@@ -385,61 +519,127 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function createRegistrationFormData() {
 
-        const data = new FormData();
+        const formData = new FormData();
 
-        const fields = [
+        // Provider information
+        formData.append(
             "ownerName",
+            document.getElementById("ownerName").value.trim()
+        );
+
+        formData.append(
             "ownerEmail",
+            document.getElementById("ownerEmail").value.trim()
+        );
+
+        formData.append(
             "ownerPhone",
+            document.getElementById("ownerPhone").value.trim()
+        );
+
+        formData.append(
             "ownerAlternatePhone",
+            document.getElementById("ownerAlternatePhone").value.trim()
+        );
+
+        formData.append(
             "password",
+            document.getElementById("password").value
+        );
+
+        formData.append(
             "ownerIdentity",
+            document.getElementById("ownerIdentity").value
+        );
+
+        formData.append(
             "ownerAddress",
+            document.getElementById("ownerAddress").value.trim()
+        );
+
+        // Property information
+        formData.append(
             "propertyName",
+            document.getElementById("propertyName").value.trim()
+        );
+
+        formData.append(
             "propertyType",
+            document.getElementById("propertyType").value
+        );
+
+        formData.append(
             "bedrooms",
+            document.getElementById("bedrooms").value
+        );
+
+        formData.append(
             "bathrooms",
+            document.getElementById("bathrooms").value
+        );
+
+        formData.append(
             "availability",
+            document.getElementById("availability").value
+        );
+
+        formData.append(
             "preferredTenant",
+            document.getElementById("preferredTenant").value
+        );
+
+        formData.append(
             "propertyDescription",
-            "propertyAddress",
-            "propertyCity",
-            "propertyState",
-            "propertyPincode"
-        ];
+            document.getElementById("propertyDescription").value.trim()
+        );
 
-        fields.forEach(id => {
-
-            const field = document.getElementById(id);
-
-            if (field) {
-                data.append(id, field.value.trim());
-            }
-        });
-
-        // Append all four images
-        imageFields.forEach(item => {
-
-            const input = document.getElementById(item.input);
-
-            data.append(item.input, input.files[0]);
-        });
-
-        // Append selected amenities separately
+        // Amenities
         const amenities = document.querySelectorAll(
             'input[name="amenities"]:checked'
         );
 
         amenities.forEach(item => {
-            data.append("amenities", item.value);
+
+            formData.append("amenities", item.value);
         });
 
-        // confirmPassword and agreeTerms are intentionally not sent.
-        return data;
+        // Property address
+        formData.append(
+            "propertyAddress",
+            document.getElementById("propertyAddress").value.trim()
+        );
+
+        formData.append(
+            "propertyCity",
+            document.getElementById("propertyCity").value.trim()
+        );
+
+        formData.append(
+            "propertyState",
+            document.getElementById("propertyState").value.trim()
+        );
+
+        formData.append(
+            "propertyPincode",
+            document.getElementById("propertyPincode").value.trim()
+        );
+
+        // Five required images
+        imageFields.forEach(item => {
+
+            const input = document.getElementById(item.input);
+
+            formData.append(
+                item.input,
+                input.files[0]
+            );
+        });
+
+        return formData;
     }
 
     // --------------------------------
-    // FORM SUBMISSION TO SPRING BOOT
+    // FORM SUBMISSION
     // --------------------------------
 
     form.addEventListener("submit", async event => {
@@ -451,7 +651,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        const originalButtonText = submitButton.innerHTML;
+        const originalButtonHTML = submitButton.innerHTML;
 
         try {
 
@@ -468,41 +668,44 @@ document.addEventListener("DOMContentLoaded", () => {
             let result;
 
             try {
+
                 result = await response.json();
+
             } catch {
+
                 throw new Error(
                     "The server returned an invalid response. Please try again."
                 );
             }
 
-            if (!response.ok || !result.success) {
+            // Check both HTTP response and backend success flag.
+            if (!response.ok || result.success !== true) {
+
                 throw new Error(
                     result.message || "Registration failed. Please try again."
                 );
             }
 
-            showMessage(
-                result.message ||
-                "Registration submitted successfully. Waiting for admin approval.",
-                "success"
-            );
+            // Registration successful.
+            // Show popup only after backend confirmation.
+            clearMessage();
+            openSuccessPopup();
 
+            submitButton.disabled = true;
             submitButton.textContent = "Registration Submitted";
-
-            console.log("Rental Provider Registration:", result);
 
         } catch (error) {
 
-            console.error("Registration Error:", error);
+            console.error("Rental Provider Registration Error:", error);
 
             showMessage(
                 error.message ||
-                "Unable to connect to the server. Please try again.",
+                "Unable to connect to the server. Please check your backend connection.",
                 "error"
             );
 
             submitButton.disabled = false;
-            submitButton.innerHTML = originalButtonText;
+            submitButton.innerHTML = originalButtonHTML;
         }
     });
 
@@ -516,25 +719,36 @@ document.addEventListener("DOMContentLoaded", () => {
 
             imageFields.forEach(item => {
 
-                const preview = document.getElementById(item.preview);
+                const preview =
+                    document.getElementById(item.preview);
 
                 preview.innerHTML = "";
                 preview.classList.remove("visible");
+
+                releasePreviewURL(item.input);
             });
 
             document.querySelectorAll(".toggle-password").forEach(button => {
+
                 button.textContent = "Show";
             });
 
             submitButton.disabled = false;
+
             submitButton.innerHTML =
                 'Submit Registration <span>→</span>';
 
+            hideSuccessPopup();
             clearMessage();
             updateProgress();
 
         }, 0);
     });
 
+    // --------------------------------
+    // INITIAL PROGRESS
+    // --------------------------------
+
     updateProgress();
+
 });
