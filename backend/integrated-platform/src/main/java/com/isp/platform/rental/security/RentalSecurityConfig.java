@@ -1,6 +1,9 @@
 
 package com.isp.platform.rental.security;
 
+import com.isp.platform.security.JwtAuthenticationFilter;
+
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
@@ -18,10 +21,44 @@ public class RentalSecurityConfig {
 
     private final RentalJwtAuthenticationFilter rentalJwtAuthenticationFilter;
 
+    private final JwtAuthenticationFilter jwtAuthenticationFilter;
+
     public RentalSecurityConfig(
-            RentalJwtAuthenticationFilter rentalJwtAuthenticationFilter) {
+            RentalJwtAuthenticationFilter rentalJwtAuthenticationFilter,
+            JwtAuthenticationFilter jwtAuthenticationFilter) {
 
         this.rentalJwtAuthenticationFilter = rentalJwtAuthenticationFilter;
+        this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+    }
+
+    // Prevent Rental filter from being registered globally.
+    // It will run only inside the Rental security chain.
+    @Bean
+    public FilterRegistrationBean<RentalJwtAuthenticationFilter>
+            rentalFilterRegistration() {
+
+        FilterRegistrationBean<RentalJwtAuthenticationFilter> registration =
+                new FilterRegistrationBean<>();
+
+        registration.setFilter(rentalJwtAuthenticationFilter);
+        registration.setEnabled(false);
+
+        return registration;
+    }
+
+    // Prevent the existing filter from running globally.
+    // It remains active inside the original Student/Teacher chain.
+    @Bean
+    public FilterRegistrationBean<JwtAuthenticationFilter>
+            existingJwtFilterRegistration() {
+
+        FilterRegistrationBean<JwtAuthenticationFilter> registration =
+                new FilterRegistrationBean<>();
+
+        registration.setFilter(jwtAuthenticationFilter);
+        registration.setEnabled(false);
+
+        return registration;
     }
 
     @Bean
@@ -30,7 +67,6 @@ public class RentalSecurityConfig {
             HttpSecurity http) throws Exception {
 
         http
-            // This security chain handles ONLY Rental endpoints
             .securityMatcher("/api/rental/**")
 
             .cors(Customizer.withDefaults())
@@ -51,14 +87,12 @@ public class RentalSecurityConfig {
 
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
-                // Public Rental endpoints
                 .requestMatchers(
                     "/api/rental/provider/register",
                     "/api/rental/tenant/register",
                     "/api/rental/login"
                 ).permitAll()
 
-                // All other Rental endpoints require a valid Rental JWT
                 .anyRequest().authenticated()
             )
 

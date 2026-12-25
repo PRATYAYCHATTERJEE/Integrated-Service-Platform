@@ -8,7 +8,7 @@ import com.isp.platform.rental.service.RentalJwtService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
+import org.springframework.security.core.Authentication;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -167,4 +167,27 @@ public class RentalController {
 
         return ResponseEntity.status(status).body(response);
     }
+    
+    // ==========================================
+// PROTECTED RENTAL PROFILE
+// ==========================================
+
+@GetMapping("/me")
+public ResponseEntity<?> getRentalProfile(Authentication authentication) {
+
+    Map<String, Object> response = new HashMap<>();
+
+    response.put("success", true);
+    response.put("message", "Rental authentication successful.");
+    response.put("email", authentication.getName());
+    response.put("role", authentication.getAuthorities()
+            .iterator()
+            .next()
+            .getAuthority());
+
+    return ResponseEntity.ok(response);
+}
+
+
+
 }
