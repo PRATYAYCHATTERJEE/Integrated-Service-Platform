@@ -7,11 +7,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const API_URL = "http://localhost:8080/api/admin/teacher-applications";
     const ADMISSIONS_API_URL = "http://localhost:8080/api/admin/admissions";
+    const RENTAL_API_URL = "http://localhost:8080/api/admin/rental-applications";
 
     const $ = (id) => document.getElementById(id);
 
     let applications = [];
     let admissions = [];
+    let rentalApplications = [];
+let isLoadingRentals = false;
     let adminSession = null;
     let isLoading = false;
     let isLoadingAdmissions = false;
@@ -1130,6 +1133,255 @@ document.addEventListener("DOMContentLoaded", () => {
 
     $("refreshAdmissions")?.addEventListener("click", loadAdmissions);
 
+    
+    // =====================================================
+    // 20. RENTAL APPLICATION APPROVAL
+    // =====================================================
+
+    function formatRentalDate(value) {
+        if (!value) return "N/A";
+
+        const date = new Date(value);
+
+        return Number.isNaN(date.getTime())
+            ? "N/A"
+            : date.toLocaleDateString("en-IN");
+    }
+
+    function renderRentalApplications() {
+
+        const tableBody = $("rentalApplicationsTableBody");
+
+        if (!tableBody) return;
+
+        const searchValue =
+            $("rentalApplicationSearch")?.value
+                .toLowerCase().trim() || "";
+
+        const selectedStatus =
+            $("rentalApplicationStatusFilter")?.value || "ALL";
+
+        const filtered = rentalApplications.filter(application => {
+
+            const name =
+                (application.providerName || "").toLowerCase();
+
+            const email =
+                (application.providerEmail || "").toLowerCase();
+
+            const property =
+                (application.propertyName || "").toLowerCase();
+
+            const matchesSearch =
+                name.includes(searchValue) ||
+                email.includes(searchValue) ||
+                property.includes(searchValue);
+
+            const matchesStatus =
+                selectedStatus === "ALL" ||
+                application.status === selectedStatus;
+
+            return matchesSearch && matchesStatus;
+        });
+
+        if (filtered.length === 0) {
+
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="7" class="empty-state">
+                        <i class="fa-solid fa-house"></i>
+                        <p>No rental applications found.</p>
+                    </td>
+                </tr>
+            `;
+
+            return;
+        }
+
+        tableBody.innerHTML = filtered.map(application => {
+
+            const statusClass = {
+                PENDING: "pending",
+                APPROVED: "approved",
+                REJECTED: "rejected"
+            }[application.status] || "";
+
+            return `
+                <tr>
+                    <td>
+                        <strong>
+                            ${escapeHTML(application.providerName || "N/A")}
+                        </strong>
+                    </td>
+
+                    <td>
+                        ${escapeHTML(application.providerEmail || "N/A")}
+                    </td>
+
+                    <td>
+                        ${escapeHTML(application.providerPhone || "N/A")}
+                    </td>
+
+                    <td>
+                        ${escapeHTML(application.propertyName || "N/A")}
+                    </td>
+
+                    <td>
+                        ${escapeHTML(formatRentalDate(application.createdAt))}
+                    </td>
+
+                    <td>
+                        <span class="status-badge ${statusClass}">
+                            ${escapeHTML(application.status || "UNKNOWN")}
+                        </span>
+                    </td>
+
+                    <td class="action-cell">
+                        <button
+                            class="action-btn view-btn"
+                            data-rental-action="view"
+                            data-id="${escapeHTML(application.id)}"
+                            title="View application">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </td>
+                </tr>
+            `;
+
+        }).join("");
+    }
+
+
+    async function loadRentalApplications() {
+
+        if (isLoadingRentals) return;
+
+        isLoadingRentals = true;
+
+        const tableBody = $("rentalApplicationsTableBody");
+
+        if (tableBody) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="7" class="empty-state">
+                        <i class="fa-solid fa-spinner fa-spin"></i>
+                        <p>Loading rental applications...</p>
+                    </td>
+                </tr>
+            `;
+        }
+
+        try {
+
+            const data = await apiRequest(RENTAL_API_URL);
+
+            if (!Array.isArray(data)) {
+                throw new Error("Unexpected rental application data.");
+            }
+
+            rentalApplications = data;
+
+            renderRentalApplications();
+
+            console.log(
+                "Rental applications loaded:",
+                rentalApplications
+            );
+
+        } catch (error) {
+
+            console.error("Rental application loading error:", error);
+
+            if (tableBody) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="empty-state">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            <p>${escapeHTML(error.message)}</p>
+                        </td>
+                    </tr>
+                `;
+            }
+
+            if (
+                error.message.includes("session") ||
+                error.message.includes("authorized")
+            ) {
+                clearSession();
+                window.location.replace("admin-login.html");
+            }
+
+        } finally {
+
+            isLoadingRentals = false;
+        }
+    }
+
+
+    // Search and filter
+    $("rentalApplicationSearch")?.addEventListener(
+        "input",
+        renderRentalApplications
+    );
+
+    $("rentalApplicationStatusFilter")?.addEventListener(
+        "change",
+        renderRentalApplications
+    );
+
+    // Refresh
+    $("refreshRentalApplications")?.addEventListener(
+        "click",
+        loadRentalApplications
+    );
+
+    // View application details
+    $("rentalApplicationsTableBody")?.addEventListener(
+        "click",
+        event => {
+
+            const button = event.target.closest(
+                "button[data-rental-action]"
+            );
+
+            if (!button) return;
+
+            const id = button.dataset.id;
+
+            const application = rentalApplications.find(
+                item => String(item.id) === String(id)
+            );
+
+            if (!application) {
+                alert("Rental application not found. Please refresh.");
+                return;
+            }
+
+            if (button.dataset.rentalAction === "view") {
+
+                alert([
+                    `Provider: ${application.providerName}`,
+                    `Email: ${application.providerEmail}`,
+                    `Phone: ${application.providerPhone}`,
+                    `Identity: ${application.ownerIdentity}`,
+                    `Property: ${application.propertyName}`,
+                    `Type: ${application.propertyType}`,
+                    `Bedrooms: ${application.bedrooms}`,
+                    `Bathrooms: ${application.bathrooms}`,
+                    `Availability: ${application.availability}`,
+                    `Address: ${application.propertyAddress}`,
+                    `City: ${application.propertyCity}`,
+                    `State: ${application.propertyState}`,
+                    `Pincode: ${application.propertyPincode}`,
+                    `Description: ${application.propertyDescription}`,
+                    `Status: ${application.status}`
+                ].join("\n"));
+            }
+        }
+    );
+
+
+
     // =====================================================
     // 24. INITIAL DASHBOARD LOAD
     // =====================================================
@@ -1138,5 +1390,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     loadApplications();
     loadAdmissions();
+    loadRentalApplications();
 
 });
