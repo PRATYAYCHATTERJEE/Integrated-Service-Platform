@@ -70,28 +70,13 @@
                 <span>Admission Approval</span>
             </a>
 
-            <p class="nav-heading">SERVICES</p>
-
-            <a href="#education"
-               class="nav-link"
-               data-section="education">
-                <i class="fa-solid fa-graduation-cap"></i>
-                <span>Education</span>
-            </a>
-
-            <a href="#room-rental"
-               class="nav-link"
-               data-section="room-rental">
-                <i class="fa-solid fa-house"></i>
-                <span>Room Rental</span>
-            </a>
-
-            <a href="#domestic-help"
-               class="nav-link"
-               data-section="domestic-help">
-                <i class="fa-solid fa-broom"></i>
-                <span>Domestic Help</span>
-            </a>
+           <!-- RENTAL APPROVAL -->
+<a href="#rental-approval"
+   class="nav-link"
+   data-section="rental-approval">
+    <i class="fa-solid fa-house-circle-check"></i>
+    <span>Rental Approval</span>
+</a>
 
         </nav>
 
@@ -445,110 +430,86 @@
 
 
         <!-- SECTION 4: EDUCATION -->
-        <section class="dashboard-content dashboard-view"
-                 id="education"
-                 data-view="education"
-                 hidden>
+        <!-- SECTION 4: RENTAL APPROVAL -->
+<section class="dashboard-content dashboard-view"
+         id="rental-approval"
+         data-view="rental-approval"
+         hidden>
 
-            <div class="page-heading">
-                <div>
-                    <h1>Education Management</h1>
-                    <p>Manage the education service module.</p>
-                </div>
+    <div class="page-heading">
+        <div>
+            <h1>Rental Approval</h1>
+            <p>Review and manage Rental Provider applications.</p>
+        </div>
+    </div>
+
+    <section class="applications-section">
+
+        <div class="section-heading">
+            <div>
+                <h2>Rental Provider Applications</h2>
+                <p>Review submitted owner details and property information.</p>
             </div>
 
-            <section class="placeholder-section">
+            <button class="refresh-btn"
+                    id="refreshRentalApplications"
+                    type="button">
+                <i class="fa-solid fa-rotate"></i>
+                Refresh
+            </button>
+        </div>
 
-                <div class="placeholder-icon">
-                    <i class="fa-solid fa-graduation-cap"></i>
-                </div>
+        <div class="application-toolbar">
 
-                <h2>Education Management</h2>
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
 
-                <p>
-                    Manage students, teachers, subjects,
-                    classes and educational services.
-                </p>
-
-                <span class="status-badge pending">
-                    Coming Soon
-                </span>
-
-            </section>
-
-        </section>
-
-
-        <!-- SECTION 5: ROOM RENTAL -->
-        <section class="dashboard-content dashboard-view"
-                 id="room-rental"
-                 data-view="room-rental"
-                 hidden>
-
-            <div class="page-heading">
-                <div>
-                    <h1>Room Rental Management</h1>
-                    <p>Manage property owners, tenants and room listings.</p>
-                </div>
+                <input
+                    type="search"
+                    id="rentalApplicationSearch"
+                    placeholder="Search by provider name or email..."
+                >
             </div>
 
-            <section class="placeholder-section">
+            <select id="rentalApplicationStatusFilter">
+                <option value="ALL">All Applications</option>
+                <option value="PENDING">Pending</option>
+                <option value="APPROVED">Approved</option>
+                <option value="REJECTED">Rejected</option>
+            </select>
 
-                <div class="placeholder-icon">
-                    <i class="fa-solid fa-house"></i>
-                </div>
+        </div>
 
-                <h2>Room Rental Management</h2>
+        <div class="table-container">
 
-                <p>
-                    Property listings, owner verification,
-                    tenant information and rental requests
-                    will be managed here.
-                </p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Provider</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Property</th>
+                        <th>Submitted Date</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
 
-                <span class="status-badge pending">
-                    Coming Soon
-                </span>
+                <tbody id="rentalApplicationsTableBody">
+                    <tr>
+                        <td colspan="7" class="empty-state">
+                            <i class="fa-solid fa-house"></i>
+                            <p>Rental applications will appear here.</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
 
-            </section>
+        </div>
 
-        </section>
+    </section>
 
-
-        <!-- SECTION 6: DOMESTIC HELP -->
-        <section class="dashboard-content dashboard-view"
-                 id="domestic-help"
-                 data-view="domestic-help"
-                 hidden>
-
-            <div class="page-heading">
-                <div>
-                    <h1>Domestic Help Management</h1>
-                    <p>Manage domestic workers and service requests.</p>
-                </div>
-            </div>
-
-            <section class="placeholder-section">
-
-                <div class="placeholder-icon">
-                    <i class="fa-solid fa-broom"></i>
-                </div>
-
-                <h2>Domestic Help Management</h2>
-
-                <p>
-                    Manage worker registrations, employer requests,
-                    verification and service assignments.
-                </p>
-
-                <span class="status-badge pending">
-                    Coming Soon
-                </span>
-
-            </section>
-
-        </section>
-
+</section>
 
         <!-- FOOTER -->
         <footer class="dashboard-footer">
