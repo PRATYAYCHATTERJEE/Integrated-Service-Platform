@@ -1138,6 +1138,13 @@ let isLoadingRentals = false;
     // 20. RENTAL APPLICATION APPROVAL
     // =====================================================
 
+    
+    // =====================================================
+    // RENTAL APPLICATION APPROVAL
+    // =====================================================
+
+    let rentalPreviewObjectUrls = [];
+
     function formatRentalDate(value) {
         if (!value) return "N/A";
 
@@ -1145,13 +1152,12 @@ let isLoadingRentals = false;
 
         return Number.isNaN(date.getTime())
             ? "N/A"
-            : date.toLocaleDateString("en-IN");
+            : date.toLocaleString("en-IN");
     }
 
     function renderRentalApplications() {
 
         const tableBody = $("rentalApplicationsTableBody");
-
         if (!tableBody) return;
 
         const searchValue =
@@ -1185,7 +1191,6 @@ let isLoadingRentals = false;
         });
 
         if (filtered.length === 0) {
-
             tableBody.innerHTML = `
                 <tr>
                     <td colspan="7" class="empty-state">
@@ -1194,7 +1199,6 @@ let isLoadingRentals = false;
                     </td>
                 </tr>
             `;
-
             return;
         }
 
@@ -1209,30 +1213,20 @@ let isLoadingRentals = false;
             return `
                 <tr>
                     <td>
-                        <strong>
-                            ${escapeHTML(application.providerName || "N/A")}
-                        </strong>
+                        <strong>${escapeHTML(application.providerName)}</strong>
                     </td>
 
-                    <td>
-                        ${escapeHTML(application.providerEmail || "N/A")}
-                    </td>
+                    <td>${escapeHTML(application.providerEmail)}</td>
 
-                    <td>
-                        ${escapeHTML(application.providerPhone || "N/A")}
-                    </td>
+                    <td>${escapeHTML(application.providerPhone)}</td>
 
-                    <td>
-                        ${escapeHTML(application.propertyName || "N/A")}
-                    </td>
+                    <td>${escapeHTML(application.propertyName)}</td>
 
-                    <td>
-                        ${escapeHTML(formatRentalDate(application.createdAt))}
-                    </td>
+                    <td>${escapeHTML(formatRentalDate(application.createdAt))}</td>
 
                     <td>
                         <span class="status-badge ${statusClass}">
-                            ${escapeHTML(application.status || "UNKNOWN")}
+                            ${escapeHTML(application.status)}
                         </span>
                     </td>
 
@@ -1241,9 +1235,27 @@ let isLoadingRentals = false;
                             class="action-btn view-btn"
                             data-rental-action="view"
                             data-id="${escapeHTML(application.id)}"
-                            title="View application">
+                            title="Preview application">
                             <i class="fa-solid fa-eye"></i>
                         </button>
+
+                        ${application.status === "PENDING" ? `
+                            <button
+                                class="action-btn approve-btn"
+                                data-rental-action="approve"
+                                data-id="${escapeHTML(application.id)}"
+                                title="Accept application">
+                                <i class="fa-solid fa-check"></i>
+                            </button>
+
+                            <button
+                                class="action-btn reject-btn"
+                                data-rental-action="reject"
+                                data-id="${escapeHTML(application.id)}"
+                                title="Reject application">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        ` : ""}
                     </td>
                 </tr>
             `;
@@ -1272,7 +1284,6 @@ let isLoadingRentals = false;
         }
 
         try {
-
             const data = await apiRequest(RENTAL_API_URL);
 
             if (!Array.isArray(data)) {
@@ -1280,45 +1291,437 @@ let isLoadingRentals = false;
             }
 
             rentalApplications = data;
-
             renderRentalApplications();
 
-            console.log(
-                "Rental applications loaded:",
-                rentalApplications
-            );
+            console.log("Rental applications loaded:", data);
 
         } catch (error) {
 
-            console.error("Rental application loading error:", error);
+            console.error("Rental loading error:", error);
 
             if (tableBody) {
                 tableBody.innerHTML = `
                     <tr>
                         <td colspan="7" class="empty-state">
-                            <i class="fa-solid fa-triangle-exclamation"></i>
                             <p>${escapeHTML(error.message)}</p>
                         </td>
                     </tr>
                 `;
             }
 
-            if (
-                error.message.includes("session") ||
-                error.message.includes("authorized")
-            ) {
+            if (error.message.includes("authorized")) {
                 clearSession();
                 window.location.replace("admin-login.html");
             }
 
         } finally {
-
             isLoadingRentals = false;
         }
     }
 
 
-    // Search and filter
+    // =====================================================
+    // RENTAL PREVIEW MODAL
+    // =====================================================
+
+    function createRentalModal() {
+
+        if ($("rentalPreviewModal")) return;
+
+        const modal = document.createElement("div");
+
+        modal.id = "rentalPreviewModal";
+        modal.className = "application-modal";
+        modal.hidden = true;
+
+        modal.innerHTML = `
+            <div class="application-modal-overlay"
+                 id="rentalPreviewOverlay"></div>
+
+            <div class="application-modal-content">
+
+                <div class="application-modal-header">
+                    <div>
+                        <h2>Rental Application Details</h2>
+                        <p>Review provider documents and property information.</p>
+                    </div>
+
+                    <button type="button"
+                            class="modal-close-btn"
+                            id="closeRentalPreview">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <div class="application-modal-body"
+                     id="rentalPreviewBody">
+                </div>
+
+                <div class="application-modal-footer"
+                     id="rentalPreviewFooter">
+                    <button type="button"
+                            class="modal-close-footer"
+                            id="closeRentalPreviewFooter">
+                        Close
+                    </button>
+                </div>
+
+            </div>
+        `;
+
+        document.body.appendChild(modal);
+
+        $("closeRentalPreview").addEventListener(
+            "click", closeRentalPreview
+        );
+
+        $("closeRentalPreviewFooter").addEventListener(
+            "click", closeRentalPreview
+        );
+
+        $("rentalPreviewOverlay").addEventListener(
+            "click", closeRentalPreview
+        );
+    }
+
+
+    function closeRentalPreview() {
+
+        const modal = $("rentalPreviewModal");
+        if (!modal) return;
+
+        modal.hidden = true;
+        document.body.classList.remove("modal-open");
+
+        rentalPreviewObjectUrls.forEach(url => {
+            URL.revokeObjectURL(url);
+        });
+
+        rentalPreviewObjectUrls = [];
+    }
+
+
+    function rentalInfo(label, value) {
+        return `
+            <div class="teacher-info-item">
+                <span>${escapeHTML(label)}</span>
+                <strong>${escapeHTML(value ?? "Not provided")}</strong>
+            </div>
+        `;
+    }
+
+
+    async function loadRentalFile(url) {
+
+        const response = await fetch(url, {
+            headers: {
+                Authorization: `Bearer ${adminSession.token}`
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error("Unable to load uploaded document.");
+        }
+
+        const blob = await response.blob();
+
+        const objectUrl = URL.createObjectURL(blob);
+
+        rentalPreviewObjectUrls.push(objectUrl);
+
+        return objectUrl;
+    }
+
+
+    async function showRentalPreview(id) {
+
+        createRentalModal();
+
+        const modal = $("rentalPreviewModal");
+        const body = $("rentalPreviewBody");
+        const footer = $("rentalPreviewFooter");
+
+        closeRentalPreview();
+
+        modal.hidden = false;
+        document.body.classList.add("modal-open");
+
+        body.innerHTML = `
+            <div class="modal-loading">
+                <i class="fa-solid fa-spinner fa-spin"></i>
+                <p>Loading rental application...</p>
+            </div>
+        `;
+
+        try {
+
+            const app = await apiRequest(`${RENTAL_API_URL}/${id}`);
+
+            const fileItems = [
+                ["Identity Document", app.identityDocumentUrl],
+                ["Owner Photograph", app.ownerPhotoUrl],
+                ["Property Front Photograph", app.frontPhotoUrl],
+                ["Interior Photograph 1", app.interiorPhoto1Url],
+                ["Interior Photograph 2", app.interiorPhoto2Url]
+            ];
+
+            const fileResults = await Promise.all(
+                fileItems.map(async ([label, url]) => {
+                    if (!url) return { label, image: null };
+
+                    try {
+                        const image = await loadRentalFile(url);
+                        return { label, image };
+                    } catch (error) {
+                        console.error(label, error);
+                        return { label, image: null };
+                    }
+                })
+            );
+
+            const documentsHTML = fileResults.map(file => `
+                <div class="teacher-document-item">
+                    <div class="document-info">
+                        <i class="fa-solid fa-file-image"></i>
+                        <span>${escapeHTML(file.label)}</span>
+                    </div>
+
+                    ${file.image ? `
+                        <a href="${file.image}"
+                           target="_blank"
+                           rel="noopener"
+                           class="document-view-btn">
+                            <i class="fa-solid fa-eye"></i>
+                            Preview
+                        </a>
+                    ` : `
+                        <span class="document-unavailable">
+                            Not available
+                        </span>
+                    `}
+                </div>
+            `).join("");
+
+            const galleryHTML = fileResults
+                .filter(file =>
+                    file.image &&
+                    file.label !== "Identity Document"
+                )
+                .map(file => `
+                    <div class="rental-gallery-item">
+                        <img src="${file.image}"
+                             alt="${escapeHTML(file.label)}">
+                        <p>${escapeHTML(file.label)}</p>
+                    </div>
+                `).join("");
+
+            body.innerHTML = `
+
+                <div class="teacher-modal-profile">
+                    <div class="teacher-modal-avatar">
+                        <i class="fa-solid fa-house"></i>
+                    </div>
+
+                    <div>
+                        <h3>${escapeHTML(app.providerName)}</h3>
+                        <p>${escapeHTML(app.providerEmail)}</p>
+
+                        <span class="status-badge ${
+                            app.status === "APPROVED" ? "approved" :
+                            app.status === "REJECTED" ? "rejected" :
+                            "pending"
+                        }">
+                            ${escapeHTML(app.status)}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="teacher-detail-section">
+                    <h3><i class="fa-solid fa-user"></i> Provider Information</h3>
+
+                    <div class="teacher-info-grid">
+                        ${rentalInfo("Application ID", app.id)}
+                        ${rentalInfo("Provider Name", app.providerName)}
+                        ${rentalInfo("Email", app.providerEmail)}
+                        ${rentalInfo("Phone", app.providerPhone)}
+                        ${rentalInfo("Provider Status", app.providerStatus)}
+                        ${rentalInfo("Identity Type", app.ownerIdentity)}
+                        ${rentalInfo("Alternate Phone", app.alternatePhone)}
+                        ${rentalInfo("Owner Address", app.ownerAddress)}
+                    </div>
+                </div>
+
+                <div class="teacher-detail-section">
+                    <h3><i class="fa-solid fa-house"></i> Property Information</h3>
+
+                    <div class="teacher-info-grid">
+                        ${rentalInfo("Property Name", app.propertyName)}
+                        ${rentalInfo("Property Type", app.propertyType)}
+                        ${rentalInfo("Bedrooms", app.bedrooms)}
+                        ${rentalInfo("Bathrooms", app.bathrooms)}
+                        ${rentalInfo("Availability", app.availability)}
+                        ${rentalInfo("Preferred Tenant", app.preferredTenant)}
+                        ${rentalInfo("Amenities", app.amenities)}
+                    </div>
+
+                    <div class="teacher-bio">
+                        <span>Property Description</span>
+                        <p>${escapeHTML(app.propertyDescription)}</p>
+                    </div>
+                </div>
+
+                <div class="teacher-detail-section">
+                    <h3><i class="fa-solid fa-location-dot"></i> Property Address</h3>
+
+                    <div class="teacher-info-grid">
+                        ${rentalInfo("Address", app.propertyAddress)}
+                        ${rentalInfo("City", app.propertyCity)}
+                        ${rentalInfo("State", app.propertyState)}
+                        ${rentalInfo("Pincode", app.propertyPincode)}
+                    </div>
+                </div>
+
+                <div class="teacher-detail-section">
+                    <h3><i class="fa-solid fa-images"></i> Property Gallery</h3>
+
+                    <div class="rental-gallery">
+                        ${galleryHTML || "<p>No photographs available.</p>"}
+                    </div>
+                </div>
+
+                <div class="teacher-detail-section">
+                    <h3><i class="fa-solid fa-folder-open"></i> Identity Documents</h3>
+
+                    <div class="teacher-document-list">
+                        ${documentsHTML}
+                    </div>
+                </div>
+
+                <div class="teacher-detail-section">
+                    <h3><i class="fa-solid fa-clipboard-check"></i> Review Information</h3>
+
+                    <div class="teacher-info-grid">
+                        ${rentalInfo("Submitted", formatRentalDate(app.createdAt))}
+                        ${rentalInfo("Reviewed", formatRentalDate(app.reviewedAt))}
+                        ${rentalInfo("Admin Remarks", app.adminRemarks)}
+                    </div>
+                </div>
+            `;
+
+            footer.innerHTML = `
+                <button type="button"
+                        class="modal-close-footer"
+                        id="closeRentalPreviewFooter">
+                    Close
+                </button>
+
+                ${app.status === "PENDING" ? `
+                    <button type="button"
+                            class="approve-btn"
+                            id="rentalPreviewAccept">
+                        <i class="fa-solid fa-check"></i>
+                        Accept Application
+                    </button>
+
+                    <button type="button"
+                            class="reject-btn"
+                            id="rentalPreviewReject">
+                        <i class="fa-solid fa-xmark"></i>
+                        Reject Application
+                    </button>
+                ` : ""}
+            `;
+
+            $("closeRentalPreviewFooter").addEventListener(
+                "click", closeRentalPreview
+            );
+
+            $("rentalPreviewAccept")?.addEventListener(
+                "click",
+                () => reviewRentalApplication(id, "APPROVE")
+            );
+
+            $("rentalPreviewReject")?.addEventListener(
+                "click",
+                () => reviewRentalApplication(id, "REJECT")
+            );
+
+        } catch (error) {
+
+            console.error("Rental preview error:", error);
+
+            body.innerHTML = `
+                <div class="empty-state">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <p>${escapeHTML(error.message)}</p>
+                </div>
+            `;
+        }
+    }
+
+
+    // =====================================================
+    // ACCEPT / REJECT APPLICATION
+    // =====================================================
+
+    async function reviewRentalApplication(id, decision) {
+
+        let remarks = "";
+
+        if (decision === "REJECT") {
+
+            remarks = prompt(
+                "Please enter the reason for rejecting this application:"
+            );
+
+            if (remarks === null) return;
+
+            if (!remarks.trim()) {
+                alert("A rejection reason is required.");
+                return;
+            }
+
+        } else {
+
+            if (!confirm(
+                "Are you sure you want to accept this Rental Provider application?"
+            )) return;
+
+            remarks = "Application approved by admin.";
+        }
+
+        try {
+
+            const result = await apiRequest(
+                `${RENTAL_API_URL}/${id}/review`,
+                {
+                    method: "PATCH",
+                    body: JSON.stringify({
+                        decision,
+                        remarks
+                    })
+                }
+            );
+
+            alert(result.message || "Application reviewed successfully.");
+
+            closeRentalPreview();
+
+            await loadRentalApplications();
+
+        } catch (error) {
+
+            console.error("Rental review error:", error);
+
+            alert(error.message || "Unable to review application.");
+        }
+    }
+
+
+    // =====================================================
+    // SEARCH, FILTER AND REFRESH
+    // =====================================================
+
     $("rentalApplicationSearch")?.addEventListener(
         "input",
         renderRentalApplications
@@ -1329,13 +1732,16 @@ let isLoadingRentals = false;
         renderRentalApplications
     );
 
-    // Refresh
     $("refreshRentalApplications")?.addEventListener(
         "click",
         loadRentalApplications
     );
 
-    // View application details
+
+    // =====================================================
+    // RENTAL TABLE ACTIONS
+    // =====================================================
+
     $("rentalApplicationsTableBody")?.addEventListener(
         "click",
         event => {
@@ -1347,39 +1753,31 @@ let isLoadingRentals = false;
             if (!button) return;
 
             const id = button.dataset.id;
+            const action = button.dataset.rentalAction;
 
-            const application = rentalApplications.find(
-                item => String(item.id) === String(id)
-            );
-
-            if (!application) {
-                alert("Rental application not found. Please refresh.");
-                return;
+            if (action === "view") {
+                showRentalPreview(id);
             }
 
-            if (button.dataset.rentalAction === "view") {
+            if (action === "approve") {
+                reviewRentalApplication(id, "APPROVE");
+            }
 
-                alert([
-                    `Provider: ${application.providerName}`,
-                    `Email: ${application.providerEmail}`,
-                    `Phone: ${application.providerPhone}`,
-                    `Identity: ${application.ownerIdentity}`,
-                    `Property: ${application.propertyName}`,
-                    `Type: ${application.propertyType}`,
-                    `Bedrooms: ${application.bedrooms}`,
-                    `Bathrooms: ${application.bathrooms}`,
-                    `Availability: ${application.availability}`,
-                    `Address: ${application.propertyAddress}`,
-                    `City: ${application.propertyCity}`,
-                    `State: ${application.propertyState}`,
-                    `Pincode: ${application.propertyPincode}`,
-                    `Description: ${application.propertyDescription}`,
-                    `Status: ${application.status}`
-                ].join("\n"));
+            if (action === "reject") {
+                reviewRentalApplication(id, "REJECT");
             }
         }
     );
 
+    document.addEventListener("keydown", event => {
+        if (
+            event.key === "Escape" &&
+            $("rentalPreviewModal") &&
+            !$("rentalPreviewModal").hidden
+        ) {
+            closeRentalPreview();
+        }
+    });
 
 
     // =====================================================
