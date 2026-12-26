@@ -1232,12 +1232,13 @@ let isLoadingRentals = false;
 
                     <td class="action-cell">
                         <button
-                            class="action-btn view-btn"
-                            data-rental-action="view"
-                            data-id="${escapeHTML(application.id)}"
-                            title="Preview application">
-                            <i class="fa-solid fa-eye"></i>
-                        </button>
+    type="button"
+    class="action-btn view-btn"
+    data-rental-action="view"
+    data-id="${escapeHTML(application.id)}"
+    title="View Application">
+    <i class="fa-solid fa-eye"></i>
+</button>
 
                         ${application.status === "PENDING" ? `
                             <button
@@ -1742,43 +1743,38 @@ let isLoadingRentals = false;
     // RENTAL TABLE ACTIONS
     // =====================================================
 
-    $("rentalApplicationsTableBody")?.addEventListener(
-        "click",
-        event => {
+   
+$("rentalApplicationsTableBody")?.addEventListener(
+    "click",
+    async (event) => {
 
-            const button = event.target.closest(
-                "button[data-rental-action]"
-            );
+        const button = event.target.closest(
+            "button[data-rental-action]"
+        );
 
-            if (!button) return;
+        if (!button) return;
 
-            const id = button.dataset.id;
-            const action = button.dataset.rentalAction;
+        const id = button.dataset.id;
+        const action = button.dataset.rentalAction;
 
-            if (action === "view") {
-                showRentalPreview(id);
-            }
-
-            if (action === "approve") {
-                reviewRentalApplication(id, "APPROVE");
-            }
-
-            if (action === "reject") {
-                reviewRentalApplication(id, "REJECT");
-            }
+        if (!id) {
+            alert("Application ID is missing.");
+            return;
         }
-    );
 
-    document.addEventListener("keydown", event => {
-        if (
-            event.key === "Escape" &&
-            $("rentalPreviewModal") &&
-            !$("rentalPreviewModal").hidden
-        ) {
-            closeRentalPreview();
+        if (action === "view") {
+            await showRentalPreview(id);
         }
-    });
 
+        if (action === "approve") {
+            await reviewRentalApplication(id, "APPROVE");
+        }
+
+        if (action === "reject") {
+            await reviewRentalApplication(id, "REJECT");
+        }
+    }
+);
 
     // =====================================================
     // 24. INITIAL DASHBOARD LOAD
