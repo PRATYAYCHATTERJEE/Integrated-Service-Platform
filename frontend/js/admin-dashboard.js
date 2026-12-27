@@ -1412,26 +1412,42 @@ let isLoadingRentals = false;
     }
 
 
-    async function loadRentalFile(url) {
+   
+async function loadRentalFile(url) {
 
-        const response = await fetch(url, {
-            headers: {
-                Authorization: `Bearer ${adminSession.token}`
-            }
-        });
+    // Send file requests to the Spring Boot backend
+    const fileUrl = new URL(
+        url,
+        "http://localhost:8080"
+    ).toString();
 
-        if (!response.ok) {
-            throw new Error("Unable to load uploaded document.");
+    const response = await fetch(fileUrl, {
+        method: "GET",
+        headers: {
+            Authorization: `Bearer ${adminSession.token}`
         }
+    });
 
-        const blob = await response.blob();
+    if (!response.ok) {
+        console.error(
+            "File loading failed:",
+            fileUrl,
+            response.status
+        );
 
-        const objectUrl = URL.createObjectURL(blob);
-
-        rentalPreviewObjectUrls.push(objectUrl);
-
-        return objectUrl;
+        throw new Error(
+            `Unable to load document. Status: ${response.status}`
+        );
     }
+
+    const blob = await response.blob();
+
+    const objectUrl = URL.createObjectURL(blob);
+
+    rentalPreviewObjectUrls.push(objectUrl);
+
+    return objectUrl;
+}
 
 
     async function showRentalPreview(id) {

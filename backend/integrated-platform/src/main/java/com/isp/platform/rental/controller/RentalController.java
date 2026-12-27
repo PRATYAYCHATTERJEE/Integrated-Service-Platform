@@ -36,7 +36,6 @@ public class RentalController {
 
     // ==========================================
     // RENTAL PROVIDER REGISTRATION
-    // Accepts multipart/form-data including five images
     // ==========================================
 
     @PostMapping(
@@ -56,10 +55,8 @@ public class RentalController {
             String ownerAlternatePhone,
 
             @RequestParam("password") String password,
-
             @RequestParam("ownerIdentity") String ownerIdentity,
 
-            // NEW: Identity document image
             @RequestParam("identityDocument")
             MultipartFile identityDocument,
 
@@ -261,6 +258,61 @@ public class RentalController {
         );
 
         return ResponseEntity.ok(response);
+    }
+
+    // ==========================================
+    // RENTAL PROVIDER DASHBOARD
+    // ==========================================
+
+    @GetMapping("/provider/dashboard")
+    public ResponseEntity<?> getProviderDashboard(
+            Authentication authentication) {
+
+        try {
+
+            if (authentication == null
+                    || !authentication.getAuthorities()
+                    .stream()
+                    .anyMatch(authority ->
+                            authority.getAuthority()
+                                    .equals("ROLE_RENTAL_PROVIDER"))) {
+
+                return errorResponse(
+                        HttpStatus.FORBIDDEN,
+                        "Access denied. Only approved Rental Providers can access this dashboard."
+                );
+            }
+
+            Map<String, Object> dashboardData =
+                    rentalService.getProviderDashboard(
+                            authentication.getName()
+                    );
+
+            Map<String, Object> response = new HashMap<>();
+
+            response.put("success", true);
+            response.put(
+                    "message",
+                    "Rental Provider dashboard loaded successfully."
+            );
+            response.put("data", dashboardData);
+
+            return ResponseEntity.ok(response);
+
+        } catch (IllegalArgumentException e) {
+
+            return errorResponse(
+                    HttpStatus.NOT_FOUND,
+                    e.getMessage()
+            );
+
+        } catch (IllegalStateException e) {
+
+            return errorResponse(
+                    HttpStatus.FORBIDDEN,
+                    e.getMessage()
+            );
+        }
     }
 
     // ==========================================

@@ -18,6 +18,9 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
 import java.util.UUID;
+import java.util.Map;
+import java.util.HashMap;
+import java.util.ArrayList;
 
 @Service
 @Transactional
@@ -266,6 +269,112 @@ public class RentalService {
         }
 
         return user;
+    }
+
+    // ==========================================
+    // RENTAL PROVIDER DASHBOARD
+    // ==========================================
+
+    @Transactional(readOnly = true)
+    public Map<String, Object> getProviderDashboard(String email) {
+
+        RentalUser provider = rentalRepository
+                .findByEmail(email.trim().toLowerCase())
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Rental provider account not found."
+                        )
+                );
+
+        // Verify provider role and account status
+        if (provider.getRole()
+                != RentalUser.RentalRole.RENTAL_PROVIDER
+                || provider.getStatus()
+                != RentalUser.RentalAccountStatus.ACTIVE) {
+
+            throw new IllegalStateException(
+                    "You are not authorized to access this dashboard."
+            );
+        }
+
+        // Fetch only this provider's properties
+        List<RentalProperty> properties =
+                propertyRepository
+                        .findByProviderIdOrderByCreatedAtDesc(
+                                provider.getId()
+                        );
+
+        Map<String, Object> response = new HashMap<>();
+
+        // Provider profile
+        Map<String, Object> profile = new HashMap<>();
+
+        profile.put("id", provider.getId());
+        profile.put("fullName", provider.getFullName());
+        profile.put("email", provider.getEmail());
+        profile.put("phone", provider.getPhone());
+        profile.put("status", provider.getStatus().name());
+
+        response.put("profile", profile);
+
+        // Provider properties
+        List<Map<String, Object>> propertyList =
+                new ArrayList<>();
+
+        for (RentalProperty property : properties) {
+
+            Map<String, Object> item = new HashMap<>();
+
+            item.put("id", property.getId());
+            item.put("propertyName", property.getPropertyName());
+            item.put("propertyType", property.getPropertyType());
+
+            item.put("bedrooms", property.getBedrooms());
+            item.put("bathrooms", property.getBathrooms());
+
+            item.put("availability", property.getAvailability());
+            item.put("preferredTenant", property.getPreferredTenant());
+
+            item.put("description",
+                    property.getPropertyDescription());
+
+            item.put("amenities", property.getAmenities());
+
+            item.put("address", property.getPropertyAddress());
+            item.put("city", property.getPropertyCity());
+            item.put("state", property.getPropertyState());
+            item.put("pincode", property.getPropertyPincode());
+
+            item.put("status", property.getStatus().name());
+            item.put("adminRemarks", property.getAdminRemarks());
+
+            item.put("createdAt", property.getCreatedAt());
+            item.put("reviewedAt", property.getReviewedAt());
+
+            // Indicate uploaded file availability without
+            // exposing physical server file paths.
+            item.put("hasIdentityDocument",
+                    property.getIdentityDocumentPath() != null);
+
+            item.put("hasOwnerPhoto",
+                    property.getOwnerPhotoPath() != null);
+
+            item.put("hasFrontPhoto",
+                    property.getFrontPhotoPath() != null);
+
+            item.put("hasInteriorPhoto1",
+                    property.getInteriorPhoto1Path() != null);
+
+            item.put("hasInteriorPhoto2",
+                    property.getInteriorPhoto2Path() != null);
+
+            propertyList.add(item);
+        }
+
+        response.put("properties", propertyList);
+        response.put("totalProperties", propertyList.size());
+
+        return response;
     }
 
     // ==========================================

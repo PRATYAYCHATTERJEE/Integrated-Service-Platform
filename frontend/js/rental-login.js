@@ -1,5 +1,5 @@
 
-const API_URL = "http://localhost:8080/api";
+const API_URL = "http://localhost:8080/api/rental";
 
 let selectedRole = "RENTAL_PROVIDER";
 
@@ -57,7 +57,7 @@ loginForm.addEventListener("submit", async (event) => {
     loginButton.innerHTML = '<span>Signing in...</span>';
 
     try {
-        const response = await fetch(`${API_URL}/auth/login`, {
+        const response = await fetch(`${API_URL}/login`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -74,7 +74,7 @@ loginForm.addEventListener("submit", async (event) => {
             throw new Error(data.message || "Invalid email or password.");
         }
 
-        // Verify selected account type
+        // VERIFY SELECTED ACCOUNT TYPE
         if (data.role !== selectedRole) {
             throw new Error(
                 `This account is registered as ${data.role.replace("_", " ")}. Please select the correct account type.`
@@ -85,45 +85,66 @@ loginForm.addEventListener("submit", async (event) => {
             throw new Error("Login succeeded but no authentication token was returned.");
         }
 
+        // CREATE RENTAL SESSION
         const rentalSession = {
-            id: data.id,
+            id: data.userId,
             fullName: data.fullName,
             email: data.email,
+            phone: data.phone,
             role: data.role,
+            status: data.status,
             token: data.token,
             loggedIn: true
         };
 
-        // Save session
+        // SAVE SESSION
         if (rememberMe) {
-            localStorage.setItem("rentalSession", JSON.stringify(rentalSession));
+            localStorage.setItem(
+                "rentalSession",
+                JSON.stringify(rentalSession)
+            );
+
             sessionStorage.removeItem("rentalSession");
+
         } else {
-            sessionStorage.setItem("rentalSession", JSON.stringify(rentalSession));
+            sessionStorage.setItem(
+                "rentalSession",
+                JSON.stringify(rentalSession)
+            );
+
             localStorage.removeItem("rentalSession");
         }
 
         showMessage("Login successful! Redirecting...", "success");
 
-        // Redirect by role
+        // REDIRECT BY ROLE
         setTimeout(() => {
+
             if (selectedRole === "RENTAL_PROVIDER") {
                 window.location.href = "rental-provider-dashboard.html";
             } else {
                 window.location.href = "tenant-dashboard.html";
             }
+
         }, 800);
 
     } catch (error) {
-        showMessage(error.message || "Something went wrong. Please try again.", "error");
+
+        showMessage(
+            error.message || "Something went wrong. Please try again.",
+            "error"
+        );
+
     } finally {
+
         loginButton.disabled = false;
+
         loginButton.innerHTML =
             '<span>Sign In</span><i class="fa-solid fa-arrow-right"></i>';
     }
 });
 
-// Forgot password is not connected yet
+// FORGOT PASSWORD
 document.getElementById("forgotPasswordLink").addEventListener("click", event => {
     event.preventDefault();
     showMessage("Password recovery will be available soon.", "error");

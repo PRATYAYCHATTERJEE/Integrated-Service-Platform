@@ -1,0 +1,311 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Provider Dashboard | ServiceHub</title>
+
+    <link rel="stylesheet" href="css/rental-provider-dashboard.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+            <i class="fa-solid fa-house-chimney"></i>
+            <span>ServiceHub</span>
+        </div>
+
+        <div class="sidebar-label">WORKSPACE</div>
+
+        <nav class="sidebar-nav">
+
+            <a href="#overview" class="nav-item active">
+                <i class="fa-solid fa-chart-pie"></i>
+                <span>Overview</span>
+            </a>
+
+            <a href="#my-properties" class="nav-item">
+                <i class="fa-solid fa-building"></i>
+                <span>My Properties</span>
+            </a>
+
+            <a href="#profile" class="nav-item">
+                <i class="fa-solid fa-user"></i>
+                <span>My Profile</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="sidebar-help">
+                <div class="help-icon">
+                    <i class="fa-solid fa-headset"></i>
+                </div>
+
+                <h4>Need assistance?</h4>
+                <p>We're here to help you manage your properties.</p>
+
+                <a href="mailto:support@servicehub.com">
+                    Contact Support
+                </a>
+            </div>
+
+            <button class="logout-button" id="logoutButton">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Logout</span>
+            </button>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div class="topbar-left">
+                <button class="mobile-menu-button" id="menuToggle">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+
+                <div>
+                    <span class="breadcrumb">Workspace / Dashboard</span>
+                    <h2>Provider Dashboard</h2>
+                </div>
+            </div>
+
+            <div class="topbar-right">
+
+                <div class="topbar-date">
+                    <i class="fa-regular fa-calendar"></i>
+                    <span id="currentDate">Today</span>
+                </div>
+
+                <div class="user-profile">
+                    <div class="user-avatar" id="userAvatar">P</div>
+
+                    <div class="user-info">
+                        <strong id="providerName">Rental Provider</strong>
+                        <span>Rental Provider</span>
+                    </div>
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- DASHBOARD BODY -->
+        <div class="dashboard-content" id="overview">
+
+            <!-- WELCOME SECTION -->
+            <section class="welcome-section">
+
+                <div>
+                    <span class="welcome-label">RENTAL PROVIDER WORKSPACE</span>
+
+                    <h1>
+                        Welcome back, <span id="welcomeName">Provider</span>
+                    </h1>
+
+                    <p>
+                        Manage your properties and monitor your rental activity
+                        from one place.
+                    </p>
+                </div>
+
+                <div class="welcome-illustration">
+                    <i class="fa-solid fa-house-chimney-window"></i>
+                </div>
+
+            </section>
+
+
+            <!-- ACCOUNT STATUS -->
+            <section class="status-banner" id="approvalBanner">
+
+                <div class="status-icon">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+
+                <div class="status-content">
+                    <h3>Account Status</h3>
+                    <p id="approvalMessage">
+                        Checking your account approval status...
+                    </p>
+                </div>
+
+                <span class="status-badge" id="approvalStatus">
+                    Loading
+                </span>
+
+            </section>
+
+
+            <!-- STATISTICS -->
+            <section class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <div class="stat-icon purple">
+                            <i class="fa-solid fa-building"></i>
+                        </div>
+                        <span class="stat-label">Total Properties</span>
+                    </div>
+
+                    <h2 id="totalProperties">0</h2>
+                    <p>Your submitted properties</p>
+                </div>
+
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <div class="stat-icon orange">
+                            <i class="fa-solid fa-clock"></i>
+                        </div>
+                        <span class="stat-label">Pending Review</span>
+                    </div>
+
+                    <h2 id="pendingProperties">0</h2>
+                    <p>Waiting for admin approval</p>
+                </div>
+
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <div class="stat-icon green">
+                            <i class="fa-solid fa-circle-check"></i>
+                        </div>
+                        <span class="stat-label">Approved</span>
+                    </div>
+
+                    <h2 id="approvedProperties">0</h2>
+                    <p>Approved properties</p>
+                </div>
+
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <div class="stat-icon red">
+                            <i class="fa-solid fa-circle-xmark"></i>
+                        </div>
+                        <span class="stat-label">Rejected</span>
+                    </div>
+
+                    <h2 id="rejectedProperties">0</h2>
+                    <p>Properties requiring attention</p>
+                </div>
+
+            </section>
+
+
+            <!-- PROPERTY SECTION -->
+            <section class="content-section" id="my-properties">
+
+                <div class="section-heading">
+
+                    <div>
+                        <span class="section-eyebrow">YOUR LISTINGS</span>
+                        <h2>My Properties</h2>
+                        <p>View your submitted property information and status.</p>
+                    </div>
+
+                </div>
+
+                <div class="property-list" id="propertyList">
+
+                    <div class="loading-state">
+                        <i class="fa-solid fa-spinner fa-spin"></i>
+                        <p>Loading your properties...</p>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- PROFILE SECTION -->
+            <section class="content-section" id="profile">
+
+                <div class="section-heading">
+                    <div>
+                        <span class="section-eyebrow">PERSONAL INFORMATION</span>
+                        <h2>My Profile</h2>
+                        <p>Your registered Rental Provider details.</p>
+                    </div>
+                </div>
+
+                <div class="profile-card">
+
+                    <div class="profile-header">
+                        <div class="profile-avatar" id="profileAvatar">P</div>
+
+                        <div>
+                            <h3 id="profileFullName">Loading...</h3>
+                            <p>Rental Provider</p>
+                        </div>
+                    </div>
+
+                    <div class="profile-details">
+
+                        <div class="detail-item">
+                            <span>Full Name</span>
+                            <strong id="profileName">--</strong>
+                        </div>
+
+                        <div class="detail-item">
+                            <span>Email Address</span>
+                            <strong id="profileEmail">--</strong>
+                        </div>
+
+                        <div class="detail-item">
+                            <span>Phone Number</span>
+                            <strong id="profilePhone">--</strong>
+                        </div>
+
+                        <div class="detail-item">
+                            <span>Account Status</span>
+                            <strong id="profileStatus">--</strong>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- FOOTER -->
+            <footer class="dashboard-footer">
+                <p>© 2026 ServiceHub. All rights reserved.</p>
+                <span>Made for better living.</span>
+            </footer>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="js/rental-provider-dashboard.js"></script>
+
+</body>
+</html>
