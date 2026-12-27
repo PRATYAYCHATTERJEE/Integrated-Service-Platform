@@ -1,73 +1,45 @@
 
 const API_BASE_URL = "http://localhost:8080/api/rental";
-const LOGIN_PAGE = "rental-login.html";
+const LOGIN_PAGE = new URL("./rental-login.html", window.location.href).href;
 
 const registrationForm = document.getElementById("tenantRegistrationForm");
 
 function showPopup(title, message, isSuccess = true) {
-    // Remove an existing popup, if any
     document.querySelector(".popup-overlay")?.remove();
 
     const overlay = document.createElement("div");
     overlay.className = "popup-overlay";
 
-    overlay.innerHTML = `
-        <div class="popup-box">
-            <div class="popup-icon ${isSuccess ? "" : "error"}">
-                ${isSuccess ? "✓" : "!"}
-            </div>
+    const popup = document.createElement("div");
+    popup.className = "popup-box";
 
-            <h2>${title}</h2>
-            <p>${message}</p>
+    const icon = document.createElement("div");
+    icon.className = `popup-icon ${isSuccess ? "" : "error"}`;
+    icon.textContent = isSuccess ? "✓" : "!";
 
-            <button class="popup-button">
-                ${isSuccess ? "Go to Login →" : "Try Again"}
-            </button>
+    const heading = document.createElement("h2");
+    heading.textContent = title;
 
-            ${
-                isSuccess
-                    ? '<div class="popup-countdown">Redirecting in <span id="countdown">4</span> seconds...</div>'
-                    : ""
-            }
-        </div>
-    `;
+    const description = document.createElement("p");
+    description.textContent = message;
 
+    const button = document.createElement("button");
+    button.className = "popup-button";
+    button.textContent = isSuccess ? "Go to Login →" : "Try Again";
+
+    popup.append(icon, heading, description, button);
+    overlay.appendChild(popup);
     document.body.appendChild(overlay);
 
-    let redirectTimer;
-    let countdownTimer;
-
-    const closeOrRedirect = () => {
-        clearTimeout(redirectTimer);
-        clearInterval(countdownTimer);
-
+    button.addEventListener("click", () => {
         if (isSuccess) {
-            window.location.href = LOGIN_PAGE;
+            button.disabled = true;
+            button.textContent = "Redirecting...";
+            window.location.assign(LOGIN_PAGE);
         } else {
             overlay.remove();
         }
-    };
-
-    overlay.querySelector(".popup-button")
-        .addEventListener("click", closeOrRedirect);
-
-    if (isSuccess) {
-        let seconds = 4;
-
-        countdownTimer = setInterval(() => {
-            seconds--;
-
-            const countdown = document.getElementById("countdown");
-
-            if (countdown) {
-                countdown.textContent = seconds;
-            }
-        }, 1000);
-
-        redirectTimer = setTimeout(() => {
-            window.location.href = LOGIN_PAGE;
-        }, 4000);
-    }
+    });
 }
 
 registrationForm.addEventListener("submit", async function (event) {
@@ -79,21 +51,37 @@ registrationForm.addEventListener("submit", async function (event) {
     const identityDocument = document.getElementById("identityDocument").files[0];
 
     if (!profilePhoto || !identityDocument) {
-        showPopup("Missing Documents", "Please upload your profile photo and identity document.", false);
+        showPopup(
+            "Missing Documents",
+            "Please upload your profile photo and identity document.",
+            false
+        );
         return;
     }
 
     const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
 
-    if (!allowedTypes.includes(profilePhoto.type) ||
-        !allowedTypes.includes(identityDocument.type)) {
-        showPopup("Invalid File", "Please upload JPG, PNG or WEBP images only.", false);
+    if (
+        !allowedTypes.includes(profilePhoto.type) ||
+        !allowedTypes.includes(identityDocument.type)
+    ) {
+        showPopup(
+            "Invalid File",
+            "Please upload JPG, PNG or WEBP images only.",
+            false
+        );
         return;
     }
 
-    if (profilePhoto.size > 5 * 1024 * 1024 ||
-        identityDocument.size > 5 * 1024 * 1024) {
-        showPopup("File Too Large", "Each image must be smaller than 5 MB.", false);
+    if (
+        profilePhoto.size > 5 * 1024 * 1024 ||
+        identityDocument.size > 5 * 1024 * 1024
+    ) {
+        showPopup(
+            "File Too Large",
+            "Each image must be smaller than 5 MB.",
+            false
+        );
         return;
     }
 
@@ -127,7 +115,7 @@ registrationForm.addEventListener("submit", async function (event) {
 
         showPopup(
             "Registration Successful!",
-            "Your tenant account has been created successfully. You can now login to ServiceHub."
+            "Your tenant account has been created successfully. Click below to login to ServiceHub."
         );
 
     } catch (error) {
