@@ -1,0 +1,154 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #eff6ff, #f8fafc);
+    color: #172033;
+}
+
+.success-container {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 25px;
+}
+
+.success-card {
+    width: 100%;
+    max-width: 520px;
+    padding: 50px 40px;
+    background: #ffffff;
+    border: 1px solid #e5eaf2;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(15, 23, 42, 0.08);
+    animation: appear 0.5s ease;
+}
+
+.success-icon {
+    width: 88px;
+    height: 88px;
+    margin: 0 auto 25px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #dcfce7;
+    color: #16a34a;
+    font-size: 48px;
+    font-weight: 800;
+}
+
+.success-label {
+    color: #2563eb;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 15px;
+}
+
+.success-card h1 {
+    font-size: 36px;
+    margin-bottom: 10px;
+}
+
+.success-card h2 {
+    font-size: 19px;
+    color: #475569;
+    margin-bottom: 18px;
+}
+
+.description {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.8;
+    margin-bottom: 25px;
+}
+
+.account-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 12px 18px;
+    border-radius: 30px;
+    background: #f0fdf4;
+    color: #15803d;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 28px;
+}
+
+.status-indicator {
+    width: 9px;
+    height: 9px;
+    background: #16a34a;
+    border-radius: 50%;
+}
+
+.login-button {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    border-radius: 9px;
+    background: #2563eb;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+    transition: 0.2s;
+}
+
+.login-button:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+}
+
+.home-link {
+    display: inline-block;
+    margin-top: 22px;
+    color: #64748b;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.home-link:hover {
+    color: #2563eb;
+}
+
+.footer-text {
+    margin-top: 25px;
+    color: #94a3b8;
+    font-size: 11px;
+    text-align: center;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 520px) {
+    .success-card {
+        padding: 38px 23px;
+    }
+
+    .success-card h1 {
+        font-size: 29px;
+    }
+}

@@ -1,0 +1,363 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Tenant Dashboard | ServiceHub</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <link rel="stylesheet" href="css/tenant-dashboard.css">
+</head>
+
+<body>
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-brand">
+            <i class="fa-solid fa-house-chimney"></i>
+            <span>ServiceHub</span>
+        </div>
+
+        <div class="sidebar-label">TENANT WORKSPACE</div>
+
+        <nav class="sidebar-nav">
+
+            <a href="#overview" class="nav-item active">
+                <i class="fa-solid fa-chart-pie"></i>
+                <span>Overview</span>
+            </a>
+
+            <a href="#browse-properties" class="nav-item">
+                <i class="fa-solid fa-building"></i>
+                <span>Browse Properties</span>
+            </a>
+
+            <a href="#my-requests" class="nav-item">
+                <i class="fa-solid fa-file-circle-check"></i>
+                <span>My Requests</span>
+            </a>
+
+            <a href="#profile" class="nav-item">
+                <i class="fa-solid fa-user"></i>
+                <span>My Profile</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="sidebar-help">
+                <div class="help-icon">
+                    <i class="fa-solid fa-headset"></i>
+                </div>
+
+                <h4>Need assistance?</h4>
+                <p>Our team is here to help you find your next home.</p>
+
+                <a href="mailto:support@servicehub.com">
+                    Contact Support
+                </a>
+            </div>
+
+            <button class="logout-button" id="logoutButton">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Logout</span>
+            </button>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div class="topbar-left">
+
+                <button class="mobile-menu-button" id="menuToggle">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+
+                <div>
+                    <span class="breadcrumb">Tenant Workspace / Dashboard</span>
+                    <h2>Tenant Dashboard</h2>
+                </div>
+
+            </div>
+
+            <div class="topbar-right">
+
+                <div class="topbar-date">
+                    <i class="fa-regular fa-calendar"></i>
+                    <span id="currentDate"></span>
+                </div>
+
+                <div class="user-profile">
+                    <div class="user-avatar" id="userAvatar">T</div>
+
+                    <div class="user-info">
+                        <strong id="tenantName">Tenant</strong>
+                        <span>Tenant Account</span>
+                    </div>
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <div class="dashboard-content" id="overview">
+
+            <!-- WELCOME -->
+            <section class="welcome-section">
+
+                <div>
+                    <span class="welcome-label">TENANT WORKSPACE</span>
+
+                    <h1>
+                        Welcome, <span id="welcomeName">Tenant</span>!
+                    </h1>
+
+                    <p>
+                        Find your perfect home, explore available properties
+                        and manage your rental requests from one place.
+                    </p>
+
+                    <a href="#browse-properties" class="welcome-button">
+                        Explore Properties
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="welcome-illustration">
+                    <i class="fa-solid fa-house-chimney-window"></i>
+                </div>
+
+            </section>
+
+
+            <!-- ACCOUNT STATUS -->
+            <section class="status-banner">
+
+                <div class="status-icon">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+
+                <div class="status-content">
+                    <h3>Your Account is Active</h3>
+                    <p>
+                        Your tenant account is ready. You can explore
+                        rental properties on ServiceHub.
+                    </p>
+                </div>
+
+                <span class="status-badge">ACTIVE</span>
+
+            </section>
+
+
+            <!-- STATISTICS -->
+            <section class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-icon purple">
+                        <i class="fa-solid fa-building"></i>
+                    </div>
+
+                    <span class="stat-label">Available Properties</span>
+                    <h2 id="availableProperties">--</h2>
+                    <p>Properties available for rent</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon orange">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </div>
+
+                    <span class="stat-label">Requests Sent</span>
+                    <h2 id="requestsSent">--</h2>
+                    <p>Your rental applications</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon green">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+
+                    <span class="stat-label">Approved Requests</span>
+                    <h2 id="approvedRequests">--</h2>
+                    <p>Successfully approved requests</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon red">
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+
+                    <span class="stat-label">Pending Requests</span>
+                    <h2 id="pendingRequests">--</h2>
+                    <p>Waiting for provider response</p>
+                </div>
+
+            </section>
+
+
+            <!-- BROWSE PROPERTIES -->
+            <section class="content-section" id="browse-properties">
+
+                <div class="section-heading">
+                    <div>
+                        <span class="section-eyebrow">FIND YOUR NEXT HOME</span>
+                        <h2>Browse Properties</h2>
+                        <p>Discover properties that match your needs.</p>
+                    </div>
+                </div>
+
+                <div class="property-search">
+
+                    <div class="search-input">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text"
+                               id="propertySearch"
+                               placeholder="Search by property name or location">
+                    </div>
+
+                    <select id="propertyTypeFilter">
+                        <option value="">All Property Types</option>
+                        <option value="Apartment">Apartment</option>
+                        <option value="House">House</option>
+                        <option value="Flat">Flat</option>
+                        <option value="Room">Room</option>
+                        <option value="PG">PG</option>
+                    </select>
+
+                    <button id="searchPropertiesButton">
+                        Search
+                    </button>
+
+                </div>
+
+                <div class="property-grid" id="propertyGrid">
+
+                    <div class="empty-state">
+                        <i class="fa-solid fa-house"></i>
+                        <h3>Properties will appear here</h3>
+                        <p>
+                            Approved rental properties will be displayed
+                            here once property browsing is connected.
+                        </p>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- MY REQUESTS -->
+            <section class="content-section" id="my-requests">
+
+                <div class="section-heading">
+                    <div>
+                        <span class="section-eyebrow">RENTAL ACTIVITY</span>
+                        <h2>My Rental Requests</h2>
+                        <p>Monitor the status of your rental applications.</p>
+                    </div>
+                </div>
+
+                <div class="request-list" id="requestList">
+
+                    <div class="empty-state">
+                        <i class="fa-solid fa-file-circle-check"></i>
+                        <h3>No rental requests yet</h3>
+                        <p>
+                            Your submitted rental requests will appear here.
+                        </p>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- PROFILE -->
+            <section class="content-section" id="profile">
+
+                <div class="section-heading">
+                    <div>
+                        <span class="section-eyebrow">PERSONAL INFORMATION</span>
+                        <h2>My Profile</h2>
+                        <p>Your registered tenant account information.</p>
+                    </div>
+                </div>
+
+                <div class="profile-card">
+
+                    <div class="profile-header">
+
+                        <div class="profile-avatar" id="profileAvatar">T</div>
+
+                        <div>
+                            <h3 id="profileFullName">Loading...</h3>
+                            <p>ServiceHub Tenant</p>
+                        </div>
+
+                    </div>
+
+                    <div class="profile-details">
+
+                        <div class="detail-item">
+                            <span>Full Name</span>
+                            <strong id="profileName">--</strong>
+                        </div>
+
+                        <div class="detail-item">
+                            <span>Email Address</span>
+                            <strong id="profileEmail">--</strong>
+                        </div>
+
+                        <div class="detail-item">
+                            <span>Phone Number</span>
+                            <strong id="profilePhone">--</strong>
+                        </div>
+
+                        <div class="detail-item">
+                            <span>Account Type</span>
+                            <strong>Tenant</strong>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <footer class="dashboard-footer">
+                <p>© 2026 ServiceHub. All rights reserved.</p>
+                <span>Made for better living.</span>
+            </footer>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="js/tenant-dashboard.js"></script>
+
+</body>
+</html>

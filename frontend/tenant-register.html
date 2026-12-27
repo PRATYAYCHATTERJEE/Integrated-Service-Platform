@@ -1,140 +1,112 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tenant Registration | ServiceHub</title>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
     <link rel="stylesheet" href="css/tenant-register.css">
+    <script src="js/tenant-register.js" defer></script>
 </head>
-
 <body>
 
-    <nav class="navbar">
-        <div class="logo">Service<span>Hub</span></div>
-        <a href="index.html" class="nav-link">← Back to Home</a>
-    </nav>
+<header class="topbar">
+    <a href="index.html" class="brand">Service<span>Hub</span></a>
+    <a href="rental-login.html" class="top-link">Already registered? Login</a>
+</header>
 
-    <main class="page-container">
+<main class="page">
+    <section class="intro">
+        <span class="eyebrow">YOUR NEXT HOME STARTS HERE</span>
+        <h1>Join ServiceHub as a Tenant</h1>
+        <p>Create your account to discover rental properties and connect with rental providers.</p>
+    </section>
 
-        <div class="registration-card">
+    <section class="form-card">
+        <form id="tenantRegistrationForm" enctype="multipart/form-data" novalidate>
 
-            <section class="left-panel">
-                <div>
-                    <h1>Find a place you'll love to call home.</h1>
-                    <p>
-                        Create your tenant account and explore properties
-                        that match your lifestyle, needs and budget.
-                    </p>
+            <h2>Personal Information</h2>
+
+            <div class="form-grid">
+                <div class="field full">
+                    <label for="fullName">Full Name *</label>
+                    <input id="fullName" name="fullName" type="text"
+                           placeholder="Enter your full name" required>
                 </div>
 
-                <div class="illustration">🏡</div>
-
-                <p class="note">
-                    Your account will be activated immediately after
-                    successful registration.
-                </p>
-            </section>
-
-            <section class="form-panel">
-
-                <div class="form-heading">
-                    <h2>Create Tenant Account</h2>
-                    <p>Enter your details to get started.</p>
+                <div class="field">
+                    <label for="email">Email Address *</label>
+                    <input id="email" name="email" type="email"
+                           placeholder="you@example.com" required>
                 </div>
 
-                <form id="tenantRegistrationForm" enctype="multipart/form-data">
+                <div class="field">
+                    <label for="phone">Phone Number *</label>
+                    <input id="phone" name="phone" type="tel"
+                           inputmode="numeric" maxlength="10"
+                           placeholder="10-digit mobile number" required>
+                </div>
 
-                    <div class="form-grid">
+                <div class="field full">
+                    <label for="password">Password *</label>
+                    <input id="password" name="password" type="password"
+                           minlength="8" placeholder="At least 8 characters" required>
+                    <small>Use at least 8 characters, including a letter and a number.</small>
+                </div>
 
-                        <div class="section-title">Personal Information</div>
+                <div class="field">
+                    <label for="tenantType">Tenant Type *</label>
+                    <select id="tenantType" name="tenantType" required>
+                        <option value="">Select tenant type</option>
+                        <option value="Student">Student</option>
+                        <option value="Working Professional">Working Professional</option>
+                        <option value="Family">Family</option>
+                        <option value="Business Person">Business Person</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
 
-                        <div class="form-group full-width">
-                            <label for="fullName">Full Name *</label>
-                            <input type="text" id="fullName" name="fullName"
-                                   placeholder="Enter your full name" required>
-                        </div>
+                <div class="field">
+                    <label for="profilePhoto">Profile Photo *</label>
+                    <input id="profilePhoto" name="profilePhoto" type="file"
+                           accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                           required>
+                    <small>JPG, PNG or WEBP. Maximum 5 MB.</small>
+                </div>
 
-                        <div class="form-group">
-                            <label for="email">Email Address *</label>
-                            <input type="email" id="email" name="email"
-                                   placeholder="example@email.com" required>
-                        </div>
+                <div class="field full">
+                    <label for="address">Residential Address *</label>
+                    <textarea id="address" name="address" rows="3"
+                              placeholder="Enter your complete residential address"
+                              required></textarea>
+                </div>
+            </div>
 
-                        <div class="form-group">
-                            <label for="phone">Phone Number *</label>
-                            <input type="tel" id="phone" name="phone"
-                                   placeholder="10-digit mobile number"
-                                   pattern="[0-9]{10}" maxlength="10" required>
-                        </div>
+            <div class="section-divider"></div>
 
-                        <div class="form-group full-width">
-                            <label for="password">Password *</label>
-                            <input type="password" id="password" name="password"
-                                   placeholder="Minimum 8 characters" minlength="8" required>
-                        </div>
+            <h2>Identity Document</h2>
 
-                        <div class="form-group">
-                            <label for="tenantType">Tenant Type *</label>
-                            <select id="tenantType" name="tenantType" required>
-                                <option value="">Select tenant type</option>
-                                <option value="Student">Student</option>
-                                <option value="Working Professional">Working Professional</option>
-                                <option value="Family">Family</option>
-                                <option value="Business Person">Business Person</option>
-                                <option value="Other">Other</option>
-                            </select>
-                        </div>
+            <div class="field">
+                <label for="identityDocument">Upload Identity Document *</label>
+                <input id="identityDocument" name="identityDocument" type="file"
+                       accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                       required>
+                <small>Upload a clear image. JPG, PNG or WEBP. Maximum 5 MB.</small>
+            </div>
 
-                        <div class="form-group">
-                            <label for="profilePhoto">Profile Photo *</label>
-                            <input type="file" id="profilePhoto" name="profilePhoto"
-                                   accept="image/jpeg,image/png,image/webp" required>
-                            <span class="file-hint">JPG, PNG or WEBP · Maximum 5 MB</span>
-                        </div>
+            <div id="formMessage" class="form-message" role="alert" aria-live="polite"></div>
 
-                        <div class="form-group full-width">
-                            <label for="address">Residential Address *</label>
-                            <textarea id="address" name="address"
-                                      placeholder="Enter your complete residential address"
-                                      required></textarea>
-                        </div>
+            <button id="submitButton" type="submit">
+                Create Tenant Account
+            </button>
 
-                        <div class="section-title">Identity Verification</div>
+            <p class="bottom-link">
+                Already have an account?
+                <a href="rental-login.html">Login here</a>
+            </p>
+        </form>
+    </section>
+</main>
 
-                        <div class="form-group full-width">
-                            <label for="identityDocument">Upload Identity Document *</label>
-                            <input type="file" id="identityDocument" name="identityDocument"
-                                   accept="image/jpeg,image/png,image/webp" required>
-                            <span class="file-hint">
-                                Upload a clear image of your identity document · Maximum 5 MB
-                            </span>
-                        </div>
-
-                        <div class="form-group full-width" style="margin-top: 12px;">
-                            <button type="submit" class="submit-btn">
-                                Create Tenant Account →
-                            </button>
-                        </div>
-
-                    </div>
-
-                </form>
-
-                <p class="login-text">
-                    Already have an account?
-                    <a href="rental-login.html">Login here</a>
-                </p>
-
-            </section>
-
-        </div>
-
-    </main>
-<script src="js/tenant-register.js"></script>
 </body>
 </html>

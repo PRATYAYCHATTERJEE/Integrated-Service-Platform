@@ -1,134 +1,145 @@
 
-const API_BASE_URL = "http://localhost:8080/api/rental";
-const LOGIN_PAGE = new URL("./rental-login.html", window.location.href).href;
+"use strict";
 
-const registrationForm = document.getElementById("tenantRegistrationForm");
+const API_URL = "http://localhost:8080/api/rental/tenant/register";
 
-function showPopup(title, message, isSuccess = true) {
-    document.querySelector(".popup-overlay")?.remove();
+document.addEventListener("DOMContentLoaded", () => {
+    const form = document.getElementById("tenantRegistrationForm");
+    const submitButton = document.getElementById("submitButton");
+    const messageBox = document.getElementById("formMessage");
 
-    const overlay = document.createElement("div");
-    overlay.className = "popup-overlay";
+    if (!form || !submitButton || !messageBox) {
+        console.error("Tenant registration page elements are missing.");
+        return;
+    }
 
-    const popup = document.createElement("div");
-    popup.className = "popup-box";
+    function showError(message) {
+        messageBox.textContent = message;
+        messageBox.className = "form-message error";
+        messageBox.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
 
-    const icon = document.createElement("div");
-    icon.className = `popup-icon ${isSuccess ? "" : "error"}`;
-    icon.textContent = isSuccess ? "✓" : "!";
+    function clearError() {
+        messageBox.textContent = "";
+        messageBox.className = "form-message";
+    }
 
-    const heading = document.createElement("h2");
-    heading.textContent = title;
+    function validImage(file, fieldName) {
+        if (!file) {
+            throw new Error(`Please upload your ${fieldName}.`);
+        }
 
-    const description = document.createElement("p");
-    description.textContent = message;
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ];
 
-    const button = document.createElement("button");
-    button.className = "popup-button";
-    button.textContent = isSuccess ? "Go to Login →" : "Try Again";
+        if (!allowedTypes.includes(file.type)) {
+            throw new Error(`${fieldName} must be JPG, PNG or WEBP.`);
+        }
 
-    popup.append(icon, heading, description, button);
-    overlay.appendChild(popup);
-    document.body.appendChild(overlay);
+        if (file.size > 5 * 1024 * 1024) {
+            throw new Error(`${fieldName} must not exceed 5 MB.`);
+        }
+    }
 
-    button.addEventListener("click", () => {
-        if (isSuccess) {
-            button.disabled = true;
-            button.textContent = "Redirecting...";
-            window.location.assign(LOGIN_PAGE);
-        } else {
-            overlay.remove();
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        clearError();
+
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+
+        const fullName = document.getElementById("fullName").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const phone = document.getElementById("phone").value.trim();
+        const password = document.getElementById("password").value;
+        const tenantType = document.getElementById("tenantType").value;
+        const address = document.getElementById("address").value.trim();
+
+        const profilePhoto =
+            document.getElementById("profilePhoto").files[0];
+
+        const identityDocument =
+            document.getElementById("identityDocument").files[0];
+
+        try {
+            if (!/^[0-9]{10}$/.test(phone)) {
+                throw new Error("Enter a valid 10-digit phone number.");
+            }
+
+            if (password.length < 8 ||
+                !/[A-Za-z]/.test(password) ||
+                !/[0-9]/.test(password)) {
+                throw new Error(
+                    "Password must contain at least 8 characters, including a letter and a number."
+                );
+            }
+
+            if (!tenantType) {
+                throw new Error("Please select your tenant type.");
+            }
+
+            if (!address) {
+                throw new Error("Please enter your residential address.");
+            }
+
+            validImage(profilePhoto, "profile photo");
+            validImage(identityDocument, "identity document");
+
+            const formData = new FormData();
+
+            formData.append("fullName", fullName);
+            formData.append("email", email);
+            formData.append("phone", phone);
+            formData.append("password", password);
+            formData.append("tenantType", tenantType);
+            formData.append("address", address);
+            formData.append("profilePhoto", profilePhoto);
+            formData.append("identityDocument", identityDocument);
+
+            submitButton.disabled = true;
+            submitButton.textContent = "Creating your account...";
+
+            const response = await fetch(API_URL, {
+                method: "POST",
+                body: formData
+            });
+
+            const responseText = await response.text();
+
+            let data = {};
+
+            try {
+                data = responseText ? JSON.parse(responseText) : {};
+            } catch {
+                throw new Error(
+                    "The server returned an unexpected response. Please check the backend."
+                );
+            }
+
+            if (!response.ok) {
+                throw new Error(
+                    data.message || data.error ||
+                    `Registration failed. Server status: ${response.status}`
+                );
+            }
+
+            // Only redirect after the server confirms successful registration.
+            window.location.href = new URL(
+                "tenant-registration-success.html",
+                window.location.href
+            ).href;
+
+        } catch (error) {
+            console.error("Tenant registration error:", error);
+            showError(error.message || "Something went wrong. Please try again.");
+
+            submitButton.disabled = false;
+            submitButton.textContent = "Create Tenant Account";
         }
     });
-}
-
-registrationForm.addEventListener("submit", async function (event) {
-    event.preventDefault();
-
-    const submitButton = registrationForm.querySelector(".submit-btn");
-
-    const profilePhoto = document.getElementById("profilePhoto").files[0];
-    const identityDocument = document.getElementById("identityDocument").files[0];
-
-    if (!profilePhoto || !identityDocument) {
-        showPopup(
-            "Missing Documents",
-            "Please upload your profile photo and identity document.",
-            false
-        );
-        return;
-    }
-
-    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
-
-    if (
-        !allowedTypes.includes(profilePhoto.type) ||
-        !allowedTypes.includes(identityDocument.type)
-    ) {
-        showPopup(
-            "Invalid File",
-            "Please upload JPG, PNG or WEBP images only.",
-            false
-        );
-        return;
-    }
-
-    if (
-        profilePhoto.size > 5 * 1024 * 1024 ||
-        identityDocument.size > 5 * 1024 * 1024
-    ) {
-        showPopup(
-            "File Too Large",
-            "Each image must be smaller than 5 MB.",
-            false
-        );
-        return;
-    }
-
-    const formData = new FormData();
-
-    formData.append("fullName", document.getElementById("fullName").value.trim());
-    formData.append("email", document.getElementById("email").value.trim());
-    formData.append("phone", document.getElementById("phone").value.trim());
-    formData.append("password", document.getElementById("password").value);
-    formData.append("tenantType", document.getElementById("tenantType").value);
-    formData.append("address", document.getElementById("address").value.trim());
-    formData.append("profilePhoto", profilePhoto);
-    formData.append("identityDocument", identityDocument);
-
-    try {
-        submitButton.disabled = true;
-        submitButton.textContent = "Creating Account...";
-
-        const response = await fetch(`${API_BASE_URL}/tenant/register`, {
-            method: "POST",
-            body: formData
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(data.message || "Tenant registration failed.");
-        }
-
-        registrationForm.reset();
-
-        showPopup(
-            "Registration Successful!",
-            "Your tenant account has been created successfully. Click below to login to ServiceHub."
-        );
-
-    } catch (error) {
-        console.error("Tenant Registration Error:", error);
-
-        showPopup(
-            "Registration Failed",
-            error.message || "Unable to connect to the server. Please try again.",
-            false
-        );
-
-    } finally {
-        submitButton.disabled = false;
-        submitButton.textContent = "Create Tenant Account →";
-    }
 });
