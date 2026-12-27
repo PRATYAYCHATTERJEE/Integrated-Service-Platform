@@ -6,6 +6,7 @@ import com.isp.platform.rental.service.RentalService;
 import com.isp.platform.rental.service.RentalJwtService;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -40,7 +41,7 @@ public class RentalController {
 
     @PostMapping(
             value = "/provider/register",
-            consumes = "multipart/form-data"
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE
     )
     public ResponseEntity<?> registerProvider(
 
@@ -162,17 +163,40 @@ public class RentalController {
     // TENANT REGISTRATION
     // ==========================================
 
-    @PostMapping("/tenant/register")
+    @PostMapping(
+            value = "/tenant/register",
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE
+    )
     public ResponseEntity<?> registerTenant(
-            @RequestBody Map<String, String> request) {
+
+            @RequestParam("fullName") String fullName,
+            @RequestParam("email") String email,
+            @RequestParam("phone") String phone,
+            @RequestParam("password") String password,
+
+            @RequestParam("profilePhoto")
+            MultipartFile profilePhoto,
+
+            @RequestParam("tenantType")
+            String tenantType,
+
+            @RequestParam("address")
+            String address,
+
+            @RequestParam("identityDocument")
+            MultipartFile identityDocument) {
 
         try {
 
             RentalUser user = rentalService.registerTenant(
-                    request.get("fullName"),
-                    request.get("email"),
-                    request.get("phone"),
-                    request.get("password")
+                    fullName,
+                    email,
+                    phone,
+                    password,
+                    profilePhoto,
+                    tenantType,
+                    address,
+                    identityDocument
             );
 
             return ResponseEntity.status(HttpStatus.CREATED)
@@ -185,6 +209,13 @@ public class RentalController {
 
             return errorResponse(
                     HttpStatus.BAD_REQUEST,
+                    e.getMessage()
+            );
+
+        } catch (IllegalStateException e) {
+
+            return errorResponse(
+                    HttpStatus.INTERNAL_SERVER_ERROR,
                     e.getMessage()
             );
         }
