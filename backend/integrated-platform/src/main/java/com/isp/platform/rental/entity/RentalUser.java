@@ -45,6 +45,26 @@ public class RentalUser {
 
     private LocalDateTime reviewedAt;
 
+    // ==========================================
+    // TENANT-SPECIFIC INFORMATION
+    // ==========================================
+
+    @Column(length = 500)
+    private String profilePhoto;
+
+    @Column(length = 50)
+    private String tenantType;
+
+    @Column(length = 500)
+    private String address;
+
+    @Column(length = 500)
+    private String identityDocument;
+
+    // ==========================================
+    // PRE PERSIST
+    // ==========================================
+
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();
@@ -54,7 +74,9 @@ public class RentalUser {
         }
     }
 
-    // Getters and Setters
+    // ==========================================
+    // GETTERS AND SETTERS
+    // ==========================================
 
     public Long getId() {
         return id;
@@ -124,7 +146,43 @@ public class RentalUser {
         this.reviewedAt = reviewedAt;
     }
 
-    // Nested public enums
+    // TENANT GETTERS AND SETTERS
+
+    public String getProfilePhoto() {
+        return profilePhoto;
+    }
+
+    public void setProfilePhoto(String profilePhoto) {
+        this.profilePhoto = profilePhoto;
+    }
+
+    public String getTenantType() {
+        return tenantType;
+    }
+
+    public void setTenantType(String tenantType) {
+        this.tenantType = tenantType;
+    }
+
+    public String getAddress() {
+        return address;
+    }
+
+    public void setAddress(String address) {
+        this.address = address;
+    }
+
+    public String getIdentityDocument() {
+        return identityDocument;
+    }
+
+    public void setIdentityDocument(String identityDocument) {
+        this.identityDocument = identityDocument;
+    }
+
+    // ==========================================
+    // ENUMS
+    // ==========================================
 
     public enum RentalRole {
         RENTAL_PROVIDER,

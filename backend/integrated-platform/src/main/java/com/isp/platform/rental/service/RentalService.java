@@ -196,8 +196,13 @@ public class RentalService {
             String fullName,
             String email,
             String phone,
-            String password) {
+            String password,
+            MultipartFile profilePhoto,
+            String tenantType,
+            String address,
+            MultipartFile identityDocument) {
 
+        // Validate basic registration details
         validateRegistration(fullName, email, phone, password);
 
         String normalizedEmail = email.trim().toLowerCase();
@@ -207,16 +212,53 @@ public class RentalService {
                     "An account with this email already exists.");
         }
 
-        RentalUser user = new RentalUser();
+        // Validate tenant information
+        if (isBlank(tenantType)) {
+            throw new IllegalArgumentException(
+                    "Please select your tenant type.");
+        }
 
-        user.setFullName(fullName.trim());
-        user.setEmail(normalizedEmail);
-        user.setPhone(phone.trim());
-        user.setPassword(passwordEncoder.encode(password));
-        user.setRole(RentalUser.RentalRole.TENANT);
-        user.setStatus(RentalUser.RentalAccountStatus.ACTIVE);
+        if (isBlank(address)) {
+            throw new IllegalArgumentException(
+                    "Residential address is required.");
+        }
 
-        return rentalRepository.save(user);
+        // Validate uploaded documents
+        validateImage(profilePhoto, "Profile photo");
+        validateImage(identityDocument, "Identity document");
+
+        try {
+
+            // Create tenant account
+            RentalUser user = new RentalUser();
+
+            user.setFullName(fullName.trim());
+            user.setEmail(normalizedEmail);
+            user.setPhone(phone.trim());
+            user.setPassword(passwordEncoder.encode(password));
+
+            user.setRole(RentalUser.RentalRole.TENANT);
+
+            // No admin approval required for tenants
+            user.setStatus(RentalUser.RentalAccountStatus.ACTIVE);
+
+            // Tenant-specific information
+            user.setTenantType(tenantType.trim());
+            user.setAddress(address.trim());
+
+            // Save uploaded documents
+            user.setProfilePhoto(saveImage(profilePhoto));
+            user.setIdentityDocument(saveImage(identityDocument));
+
+            return rentalRepository.save(user);
+
+        } catch (IOException e) {
+
+            throw new IllegalStateException(
+                    "Unable to store tenant registration images. Please try again.",
+                    e
+            );
+        }
     }
 
     // ==========================================
