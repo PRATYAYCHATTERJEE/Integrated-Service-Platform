@@ -419,6 +419,68 @@ public class RentalService {
         return response;
     }
 
+    
+// ==========================================
+// TENANT - FETCH APPROVED RENTAL PROPERTIES
+// ==========================================
+
+@Transactional(readOnly = true)
+public List<Map<String, Object>> getApprovedProperties() {
+
+    // Fetch only properties approved by the admin
+    List<RentalProperty> properties =
+            propertyRepository.findByStatusOrderByCreatedAtDesc(
+                    RentalProperty.PropertyStatus.APPROVED
+            );
+
+    List<Map<String, Object>> propertyList = new ArrayList<>();
+
+    for (RentalProperty property : properties) {
+
+        Map<String, Object> item = new HashMap<>();
+
+        item.put("id", property.getId());
+
+        // Basic property information
+        item.put("propertyName", property.getPropertyName());
+        item.put("propertyType", property.getPropertyType());
+
+        item.put("bedrooms", property.getBedrooms());
+        item.put("bathrooms", property.getBathrooms());
+
+        item.put("availability", property.getAvailability());
+        item.put("preferredTenant", property.getPreferredTenant());
+
+        // Description and amenities
+        item.put("description", property.getPropertyDescription());
+        item.put("amenities", property.getAmenities());
+
+        // Property location
+        item.put("address", property.getPropertyAddress());
+        item.put("city", property.getPropertyCity());
+        item.put("state", property.getPropertyState());
+        item.put("pincode", property.getPropertyPincode());
+
+        // Photograph availability (no physical paths exposed)
+        item.put("hasFrontPhoto",
+                property.getFrontPhotoPath() != null);
+
+        item.put("hasInteriorPhoto1",
+                property.getInteriorPhoto1Path() != null);
+
+        item.put("hasInteriorPhoto2",
+                property.getInteriorPhoto2Path() != null);
+
+        item.put("createdAt", property.getCreatedAt());
+
+        propertyList.add(item);
+    }
+
+    return propertyList;
+}
+
+
+
     // ==========================================
     // IMAGE VALIDATION
     // ==========================================

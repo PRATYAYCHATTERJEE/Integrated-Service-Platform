@@ -346,6 +346,57 @@ public class RentalController {
         }
     }
 
+
+    // ==========================================
+    // TENANT - BROWSE APPROVED PROPERTIES
+    // ==========================================
+
+    @GetMapping("/tenant/properties")
+    public ResponseEntity<?> getApprovedProperties(
+            Authentication authentication) {
+
+        try {
+
+            // Only authenticated tenants can browse properties
+            if (authentication == null
+                    || !authentication.getAuthorities()
+                    .stream()
+                    .anyMatch(authority ->
+                            authority.getAuthority()
+                                    .equals("ROLE_TENANT"))) {
+
+                return errorResponse(
+                        HttpStatus.FORBIDDEN,
+                        "Access denied. Only tenants can browse rental properties."
+                );
+            }
+
+            // Fetch only admin-approved properties
+            List<Map<String, Object>> properties =
+                    rentalService.getApprovedProperties();
+
+            Map<String, Object> response = new HashMap<>();
+
+            response.put("success", true);
+            response.put(
+                    "message",
+                    "Approved properties loaded successfully."
+            );
+            response.put("totalProperties", properties.size());
+            response.put("properties", properties);
+
+            return ResponseEntity.ok(response);
+
+        } catch (Exception e) {
+
+            return errorResponse(
+                    HttpStatus.INTERNAL_SERVER_ERROR,
+                    "Unable to load approved properties."
+            );
+        }
+    }
+
+
     // ==========================================
     // COMMON SUCCESS RESPONSE
     // ==========================================
