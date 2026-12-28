@@ -931,3 +931,74 @@ button {
 .dashboard-section.active-section {
     display: block;
 }
+
+/* =========================================
+   TENANT - PROPERTY LISTING CARDS
+========================================= */
+
+.property-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+    margin-top: 28px;
+    width: 100%;
+}
+
+.property-card {
+    background: #ffffff;
+    border: 1px solid #e8edf3;
+    border-radius: 16px;
+    overflow: hidden;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.property-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(25, 45, 75, 0.10);
+}
+
+.property-card-content {
+    padding: 22px;
+}
+
+.property-card-content h3 {
+    font-size: 19px;
+    font-weight: 700;
+    color: #17243a;
+    margin: 0 0 12px;
+}
+
+.property-card-content p {
+    color: #667085;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 10px 0;
+    overflow-wrap: anywhere;
+}
+
+.property-card-content .property-type {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: #eef2ff;
+    color: #4f46e5;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.property-card-content p:nth-of-type(3) {
+    color: #344054;
+    font-weight: 600;
+}
+
+@media (max-width: 600px) {
+    .property-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .property-card-content {
+        padding: 18px;
+    }
+}

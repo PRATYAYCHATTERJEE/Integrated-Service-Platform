@@ -317,18 +317,253 @@ document.addEventListener("DOMContentLoaded", function () {
     // 13. PROPERTY SEARCH PLACEHOLDER
     // -------------------------------------
 
-    const searchButton =
-        document.getElementById("searchPropertiesButton");
+    // -------------------------------------
+// 13. FETCH AND DISPLAY APPROVED PROPERTIES
+// -------------------------------------
 
-    if (searchButton) {
+const API_URL = "http://localhost:8080/api/rental";
 
-        searchButton.addEventListener("click", function () {
+const propertyGrid = document.getElementById("propertyGrid");
+const propertySearch = document.getElementById("propertySearch");
+const propertyTypeFilter = document.getElementById("propertyTypeFilter");
+const searchButton = document.getElementById("searchPropertiesButton");
 
-            alert(
-                "Property browsing will be available once the backend API is connected."
+let approvedProperties = [];
+let propertiesLoaded = false;
+
+
+// Display loading message
+function showPropertyMessage(title, message) {
+
+    if (!propertyGrid) return;
+
+    propertyGrid.innerHTML = `
+        <div class="empty-state">
+            <i class="fa-solid fa-house"></i>
+            <h3>${title}</h3>
+            <p>${message}</p>
+        </div>
+    `;
+}
+
+
+// Fetch approved properties from backend
+async function fetchApprovedProperties() {
+
+    if (!propertyGrid) return;
+
+    showPropertyMessage(
+        "Loading properties...",
+        "Please wait while we find available properties."
+    );
+
+    try {
+
+        const response = await fetch(
+            `${API_URL}/tenant/properties`,
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": `Bearer ${tenantSession.token}`
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.message || "Unable to fetch properties."
             );
+        }
+
+        approvedProperties = data.properties || [];
+        propertiesLoaded = true;
+
+        // Update overview property count
+        setText(
+            "availableProperties",
+            approvedProperties.length
+        );
+
+        displayProperties(approvedProperties);
+
+    } catch (error) {
+
+        console.error("Property loading error:", error);
+
+        showPropertyMessage(
+            "Unable to load properties",
+            error.message
+        );
+    }
+}
+
+
+// Safely create property cards
+function displayProperties(properties) {
+
+    if (!propertyGrid) return;
+
+    if (!properties.length) {
+
+        showPropertyMessage(
+            "No properties found",
+            "No approved properties match your search."
+        );
+
+        return;
+    }
+
+    propertyGrid.innerHTML = "";
+
+    properties.forEach(property => {
+
+        const card = document.createElement("div");
+        card.className = "property-card";
+
+        const location = [
+            property.city,
+            property.state
+        ].filter(Boolean).join(", ");
+
+        const details = document.createElement("div");
+        details.className = "property-card-content";
+
+        const heading = document.createElement("h3");
+        heading.textContent = property.propertyName || "Rental Property";
+
+        const type = document.createElement("span");
+        type.className = "property-type";
+        type.textContent = property.propertyType || "Property";
+
+        const address = document.createElement("p");
+        address.textContent = location || property.address || "Location unavailable";
+
+        const description = document.createElement("p");
+        description.textContent = property.description || "No description available.";
+
+        const features = document.createElement("p");
+        features.textContent =
+            `${property.bedrooms ?? 0} Bedrooms • ${property.bathrooms ?? 0} Bathrooms`;
+
+        const availability = document.createElement("p");
+        availability.textContent =
+            `Availability: ${property.availability || "Not specified"}`;
+
+        const amenities = document.createElement("p");
+        amenities.textContent =
+            property.amenities
+                ? `Amenities: ${property.amenities}`
+                : "Amenities not specified";
+
+        details.append(
+            heading,
+            type,
+            address,
+            description,
+            features,
+            availability,
+            amenities
+        );
+
+        card.appendChild(details);
+        propertyGrid.appendChild(card);
+    });
+}
+
+
+// Search and filter properties
+function filterProperties() {
+
+    const searchValue =
+        propertySearch?.value.trim().toLowerCase() || "";
+
+    const selectedType =
+        propertyTypeFilter?.value.toLowerCase() || "";
+
+    const filteredProperties = approvedProperties.filter(property => {
+
+        const searchableText = [
+            property.propertyName,
+            property.propertyType,
+            property.city,
+            property.state,
+            property.address,
+            property.description
+        ].filter(Boolean).join(" ").toLowerCase();
+
+        const matchesSearch =
+            searchableText.includes(searchValue);
+
+        const matchesType =
+            !selectedType ||
+            (property.propertyType || "").toLowerCase() === selectedType;
+
+        return matchesSearch && matchesType;
+    });
+
+    displayProperties(filteredProperties);
+}
+
+
+// Search button
+if (searchButton) {
+
+    searchButton.addEventListener("click", filterProperties);
+}
+
+
+// Search when Enter is pressed
+if (propertySearch) {
+
+    propertySearch.addEventListener("keydown", event => {
+
+        if (event.key === "Enter") {
+            filterProperties();
+        }
+    });
+}
+
+
+// Filter when property type changes
+if (propertyTypeFilter) {
+
+    propertyTypeFilter.addEventListener(
+        "change",
+        filterProperties
+    );
+}
+
+
+// Load properties when Browse Properties is opened
+navItems.forEach(item => {
+
+    if (item.dataset.section === "browse-properties") {
+
+        item.addEventListener("click", () => {
+
+            if (!propertiesLoaded) {
+                fetchApprovedProperties();
+            }
         });
     }
+});
+
+
+// Load properties from Explore Properties button
+sectionLinks.forEach(link => {
+
+    if (link.dataset.sectionLink === "browse-properties") {
+
+        link.addEventListener("click", () => {
+
+            if (!propertiesLoaded) {
+                fetchApprovedProperties();
+            }
+        });
+    }
+});
 
 
     console.log("Tenant dashboard initialized successfully.");
