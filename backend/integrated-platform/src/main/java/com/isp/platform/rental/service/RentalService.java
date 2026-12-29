@@ -3,8 +3,12 @@ package com.isp.platform.rental.service;
 
 import com.isp.platform.rental.entity.RentalUser;
 import com.isp.platform.rental.entity.RentalProperty;
+import com.isp.platform.rental.entity.RentalApplication;
+import com.isp.platform.rental.entity.RentalApplication.ApplicationStatus;
+
 import com.isp.platform.rental.repository.RentalRepository;
 import com.isp.platform.rental.repository.RentalPropertyRepository;
+import com.isp.platform.rental.repository.RentalApplicationRepository;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -28,6 +32,7 @@ public class RentalService {
 
     private final RentalRepository rentalRepository;
     private final RentalPropertyRepository propertyRepository;
+    private final RentalApplicationRepository applicationRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Value("${rental.upload.directory:uploads/rental}")
@@ -36,10 +41,12 @@ public class RentalService {
     public RentalService(
             RentalRepository rentalRepository,
             RentalPropertyRepository propertyRepository,
+            RentalApplicationRepository applicationRepository,
             PasswordEncoder passwordEncoder) {
 
         this.rentalRepository = rentalRepository;
         this.propertyRepository = propertyRepository;
+        this.applicationRepository = applicationRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -95,7 +102,6 @@ public class RentalService {
                 propertyPincode
         );
 
-        // Validate all five uploaded images
         validateImage(identityDocument, "Identity document");
         validateImage(ownerPhoto, "Owner photo");
         validateImage(frontPhoto, "Front property photo");
@@ -104,7 +110,6 @@ public class RentalService {
 
         try {
 
-            // Create provider account
             RentalUser user = new RentalUser();
 
             user.setFullName(fullName.trim());
@@ -116,43 +121,29 @@ public class RentalService {
 
             user = rentalRepository.save(user);
 
-            // Store all five uploaded images
-            String identityDocumentPath =
-                    saveImage(identityDocument);
+            String identityDocumentPath = saveImage(identityDocument);
+            String ownerPhotoPath = saveImage(ownerPhoto);
+            String frontPhotoPath = saveImage(frontPhoto);
+            String interiorPhoto1Path = saveImage(interiorPhoto1);
+            String interiorPhoto2Path = saveImage(interiorPhoto2);
 
-            String ownerPhotoPath =
-                    saveImage(ownerPhoto);
-
-            String frontPhotoPath =
-                    saveImage(frontPhoto);
-
-            String interiorPhoto1Path =
-                    saveImage(interiorPhoto1);
-
-            String interiorPhoto2Path =
-                    saveImage(interiorPhoto2);
-
-            // Create property record
             RentalProperty property = new RentalProperty();
 
             property.setProvider(user);
 
-            // Provider information
             property.setOwnerIdentity(ownerIdentity);
             property.setIdentityDocumentPath(identityDocumentPath);
             property.setOwnerAddress(ownerAddress);
             property.setAlternatePhone(alternatePhone);
             property.setOwnerPhotoPath(ownerPhotoPath);
 
-            // Property information
             property.setPropertyName(propertyName.trim());
             property.setPropertyType(propertyType.trim());
             property.setBedrooms(bedrooms);
             property.setBathrooms(bathrooms);
             property.setAvailability(availability.trim());
             property.setPreferredTenant(preferredTenant);
-            property.setPropertyDescription(
-                    propertyDescription.trim());
+            property.setPropertyDescription(propertyDescription.trim());
 
             property.setAmenities(
                     amenities == null
@@ -160,18 +151,15 @@ public class RentalService {
                             : String.join(", ", amenities)
             );
 
-            // Property photographs
             property.setFrontPhotoPath(frontPhotoPath);
             property.setInteriorPhoto1Path(interiorPhoto1Path);
             property.setInteriorPhoto2Path(interiorPhoto2Path);
 
-            // Property address
             property.setPropertyAddress(propertyAddress.trim());
             property.setPropertyCity(propertyCity.trim());
             property.setPropertyState(propertyState.trim());
             property.setPropertyPincode(propertyPincode.trim());
 
-            // Property requires separate admin approval
             property.setStatus(
                     RentalProperty.PropertyStatus.PENDING);
 
@@ -202,7 +190,6 @@ public class RentalService {
             String address,
             MultipartFile identityDocument) {
 
-        // Validate basic registration details
         validateRegistration(fullName, email, phone, password);
 
         String normalizedEmail = email.trim().toLowerCase();
@@ -212,7 +199,6 @@ public class RentalService {
                     "An account with this email already exists.");
         }
 
-        // Validate tenant information
         if (isBlank(tenantType)) {
             throw new IllegalArgumentException(
                     "Please select your tenant type.");
@@ -223,13 +209,11 @@ public class RentalService {
                     "Residential address is required.");
         }
 
-        // Validate uploaded documents
         validateImage(profilePhoto, "Profile photo");
         validateImage(identityDocument, "Identity document");
 
         try {
 
-            // Create tenant account
             RentalUser user = new RentalUser();
 
             user.setFullName(fullName.trim());
@@ -238,15 +222,11 @@ public class RentalService {
             user.setPassword(passwordEncoder.encode(password));
 
             user.setRole(RentalUser.RentalRole.TENANT);
-
-            // No admin approval required for tenants
             user.setStatus(RentalUser.RentalAccountStatus.ACTIVE);
 
-            // Tenant-specific information
             user.setTenantType(tenantType.trim());
             user.setAddress(address.trim());
 
-            // Save uploaded documents
             user.setProfilePhoto(saveImage(profilePhoto));
             user.setIdentityDocument(saveImage(identityDocument));
 
@@ -328,7 +308,6 @@ public class RentalService {
                         )
                 );
 
-        // Verify provider role and account status
         if (provider.getRole()
                 != RentalUser.RentalRole.RENTAL_PROVIDER
                 || provider.getStatus()
@@ -339,16 +318,13 @@ public class RentalService {
             );
         }
 
-        // Fetch only this provider's properties
         List<RentalProperty> properties =
-                propertyRepository
-                        .findByProviderIdOrderByCreatedAtDesc(
-                                provider.getId()
-                        );
+                propertyRepository.findByProviderIdOrderByCreatedAtDesc(
+                        provider.getId()
+                );
 
         Map<String, Object> response = new HashMap<>();
 
-        // Provider profile
         Map<String, Object> profile = new HashMap<>();
 
         profile.put("id", provider.getId());
@@ -359,9 +335,7 @@ public class RentalService {
 
         response.put("profile", profile);
 
-        // Provider properties
-        List<Map<String, Object>> propertyList =
-                new ArrayList<>();
+        List<Map<String, Object>> propertyList = new ArrayList<>();
 
         for (RentalProperty property : properties) {
 
@@ -377,9 +351,7 @@ public class RentalService {
             item.put("availability", property.getAvailability());
             item.put("preferredTenant", property.getPreferredTenant());
 
-            item.put("description",
-                    property.getPropertyDescription());
-
+            item.put("description", property.getPropertyDescription());
             item.put("amenities", property.getAmenities());
 
             item.put("address", property.getPropertyAddress());
@@ -393,8 +365,6 @@ public class RentalService {
             item.put("createdAt", property.getCreatedAt());
             item.put("reviewedAt", property.getReviewedAt());
 
-            // Indicate uploaded file availability without
-            // exposing physical server file paths.
             item.put("hasIdentityDocument",
                     property.getIdentityDocumentPath() != null);
 
@@ -419,67 +389,155 @@ public class RentalService {
         return response;
     }
 
-    
-// ==========================================
-// TENANT - FETCH APPROVED RENTAL PROPERTIES
-// ==========================================
+    // ==========================================
+    // TENANT - FETCH APPROVED RENTAL PROPERTIES
+    // ==========================================
 
-@Transactional(readOnly = true)
-public List<Map<String, Object>> getApprovedProperties() {
+    @Transactional(readOnly = true)
+    public List<Map<String, Object>> getApprovedProperties() {
 
-    // Fetch only properties approved by the admin
-    List<RentalProperty> properties =
-            propertyRepository.findByStatusOrderByCreatedAtDesc(
-                    RentalProperty.PropertyStatus.APPROVED
-            );
+        List<RentalProperty> properties =
+                propertyRepository.findByStatusOrderByCreatedAtDesc(
+                        RentalProperty.PropertyStatus.APPROVED
+                );
 
-    List<Map<String, Object>> propertyList = new ArrayList<>();
+        List<Map<String, Object>> propertyList = new ArrayList<>();
 
-    for (RentalProperty property : properties) {
+        for (RentalProperty property : properties) {
 
-        Map<String, Object> item = new HashMap<>();
+            Map<String, Object> item = new HashMap<>();
 
-        item.put("id", property.getId());
+            item.put("id", property.getId());
 
-        // Basic property information
-        item.put("propertyName", property.getPropertyName());
-        item.put("propertyType", property.getPropertyType());
+            item.put("propertyName", property.getPropertyName());
+            item.put("propertyType", property.getPropertyType());
 
-        item.put("bedrooms", property.getBedrooms());
-        item.put("bathrooms", property.getBathrooms());
+            item.put("bedrooms", property.getBedrooms());
+            item.put("bathrooms", property.getBathrooms());
 
-        item.put("availability", property.getAvailability());
-        item.put("preferredTenant", property.getPreferredTenant());
+            item.put("availability", property.getAvailability());
+            item.put("preferredTenant", property.getPreferredTenant());
 
-        // Description and amenities
-        item.put("description", property.getPropertyDescription());
-        item.put("amenities", property.getAmenities());
+            item.put("description", property.getPropertyDescription());
+            item.put("amenities", property.getAmenities());
 
-        // Property location
-        item.put("address", property.getPropertyAddress());
-        item.put("city", property.getPropertyCity());
-        item.put("state", property.getPropertyState());
-        item.put("pincode", property.getPropertyPincode());
+            item.put("address", property.getPropertyAddress());
+            item.put("city", property.getPropertyCity());
+            item.put("state", property.getPropertyState());
+            item.put("pincode", property.getPropertyPincode());
 
-        // Photograph availability (no physical paths exposed)
-        item.put("hasFrontPhoto",
-                property.getFrontPhotoPath() != null);
+            item.put("hasFrontPhoto",
+                    property.getFrontPhotoPath() != null);
 
-        item.put("hasInteriorPhoto1",
-                property.getInteriorPhoto1Path() != null);
+            item.put("hasInteriorPhoto1",
+                    property.getInteriorPhoto1Path() != null);
 
-        item.put("hasInteriorPhoto2",
-                property.getInteriorPhoto2Path() != null);
+            item.put("hasInteriorPhoto2",
+                    property.getInteriorPhoto2Path() != null);
 
-        item.put("createdAt", property.getCreatedAt());
+            item.put("createdAt", property.getCreatedAt());
 
-        propertyList.add(item);
+            propertyList.add(item);
+        }
+
+        return propertyList;
     }
 
-    return propertyList;
-}
+    // ==========================================
+    // TENANT - SUBMIT ROOM RENTAL APPLICATION
+    // ==========================================
 
+    public Map<String, Object> submitRentalApplication(
+            String tenantEmail,
+            Long propertyId) {
 
+        if (tenantEmail == null || tenantEmail.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Tenant authentication is required.");
+        }
+
+        if (propertyId == null) {
+            throw new IllegalArgumentException(
+                    "Property ID is required.");
+        }
+
+        RentalUser tenant = rentalRepository
+                .findByEmail(tenantEmail.trim().toLowerCase())
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Tenant account not found."
+                        )
+                );
+
+        if (tenant.getRole() != RentalUser.RentalRole.TENANT
+                || tenant.getStatus()
+                != RentalUser.RentalAccountStatus.ACTIVE) {
+
+            throw new IllegalStateException(
+                    "Only active tenants can apply for rental properties."
+            );
+        }
+
+        RentalProperty property = propertyRepository
+                .findById(propertyId)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Property not found."
+                        )
+                );
+
+        if (property.getStatus()
+                != RentalProperty.PropertyStatus.APPROVED) {
+
+            throw new IllegalStateException(
+                    "This property is not available for applications."
+            );
+        }
+
+        if (applicationRepository.existsByTenantIdAndPropertyId(
+                tenant.getId(), property.getId())) {
+
+            throw new IllegalStateException(
+                    "You have already applied for this property."
+            );
+        }
+
+        RentalApplication application = new RentalApplication();
+
+        application.setTenant(tenant);
+        application.setProperty(property);
+
+        application.setApplicantName(tenant.getFullName());
+        application.setApplicantEmail(tenant.getEmail());
+        application.setApplicantPhone(tenant.getPhone());
+        application.setTenantType(tenant.getTenantType());
+        application.setApplicantAddress(tenant.getAddress());
+
+        application.setProfilePhotoPath(tenant.getProfilePhoto());
+        application.setIdentityDocumentPath(
+                tenant.getIdentityDocument()
+        );
+
+        application.setStatus(ApplicationStatus.PENDING);
+
+        RentalApplication savedApplication =
+                applicationRepository.save(application);
+
+        Map<String, Object> response = new HashMap<>();
+
+        response.put("applicationId", savedApplication.getId());
+        response.put("propertyId", property.getId());
+        response.put("propertyName", property.getPropertyName());
+        response.put("tenantName", tenant.getFullName());
+        response.put("status", savedApplication.getStatus().name());
+
+        response.put(
+                "message",
+                "Your rental application has been submitted for admin approval."
+        );
+
+        return response;
+    }
 
     // ==========================================
     // IMAGE VALIDATION
