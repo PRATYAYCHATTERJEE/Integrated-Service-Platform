@@ -332,6 +332,153 @@ let approvedProperties = [];
 let propertiesLoaded = false;
 
 
+// Submit rental application
+// =========================================
+// RENTAL APPLICATION CUSTOM MODAL
+// =========================================
+
+const applicationModal =
+    document.getElementById("applicationModal");
+
+const modalPropertyName =
+    document.getElementById("modalPropertyName");
+
+const closeApplicationModal =
+    document.getElementById("closeApplicationModal");
+
+const cancelApplication =
+    document.getElementById("cancelApplication");
+
+const confirmApplication =
+    document.getElementById("confirmApplication");
+
+let selectedPropertyId = null;
+let selectedApplyButton = null;
+
+
+// Open custom application modal
+function submitRentalApplication(propertyId, applyButton, propertyName) {
+
+    selectedPropertyId = propertyId;
+    selectedApplyButton = applyButton;
+
+    modalPropertyName.textContent =
+        propertyName || "Rental Property";
+
+    applicationModal.classList.add("active");
+
+    document.body.style.overflow = "hidden";
+}
+
+
+// Close custom application modal
+function closeRentalApplicationModal() {
+
+    applicationModal.classList.remove("active");
+
+    document.body.style.overflow = "";
+
+    selectedPropertyId = null;
+    selectedApplyButton = null;
+
+    confirmApplication.disabled = false;
+
+    confirmApplication.innerHTML =
+        'Confirm Application <i class="fa-solid fa-arrow-right"></i>';
+}
+
+
+// Close button
+closeApplicationModal.addEventListener(
+    "click",
+    closeRentalApplicationModal
+);
+
+
+// Cancel button
+cancelApplication.addEventListener(
+    "click",
+    closeRentalApplicationModal
+);
+
+
+// Close when clicking outside the modal
+applicationModal.addEventListener("click", function (event) {
+
+    if (event.target === applicationModal) {
+        closeRentalApplicationModal();
+    }
+});
+
+
+// Close with Escape key
+document.addEventListener("keydown", function (event) {
+
+    if (
+        event.key === "Escape" &&
+        applicationModal.classList.contains("active")
+    ) {
+        closeRentalApplicationModal();
+    }
+});
+
+
+// Confirm and submit application
+confirmApplication.addEventListener("click", async function () {
+
+    if (!selectedPropertyId || !selectedApplyButton) {
+        return;
+    }
+
+    const propertyId = selectedPropertyId;
+    const applyButton = selectedApplyButton;
+
+    confirmApplication.disabled = true;
+
+    confirmApplication.textContent = "Submitting...";
+
+    try {
+
+        const response = await fetch(
+            `${API_URL}/tenant/apply/${propertyId}`,
+            {
+                method: "POST",
+                headers: {
+                    "Authorization": `Bearer ${tenantSession.token}`
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.message || "Unable to submit your application."
+            );
+        }
+
+        closeRentalApplicationModal();
+
+        applyButton.disabled = true;
+        applyButton.textContent = "Application Submitted";
+
+        alert(
+            "Your application has been submitted successfully!\n\nStatus: PENDING\n\nYour application is awaiting admin approval."
+        );
+
+    } catch (error) {
+
+        console.error("Rental application error:", error);
+
+        confirmApplication.disabled = false;
+
+        confirmApplication.innerHTML =
+            'Try Again <i class="fa-solid fa-rotate-right"></i>';
+
+        alert(error.message);
+    }
+});
+
 // Display loading message
 function showPropertyMessage(title, message) {
 
@@ -462,11 +609,15 @@ function displayProperties(properties) {
         applyButton.className = "apply-rent-button";
         applyButton.textContent = "Apply for Room Rent";
 
-        applyButton.addEventListener("click", function () {
-            alert(
-                "Room rental applications will be available once the application system is connected."
-            );
-        });
+       applyButton.addEventListener("click", function () {
+
+    submitRentalApplication(
+        property.id,
+        applyButton,
+        property.propertyName
+    );
+
+});
 
         details.append(
             heading,

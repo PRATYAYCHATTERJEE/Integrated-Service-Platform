@@ -1040,3 +1040,258 @@ button {
     background: #1d4ed8;
     transform: translateY(-2px);
 }
+
+/* =========================================
+   RENTAL APPLICATION CONFIRMATION MODAL
+========================================= */
+
+.application-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(15, 23, 42, 0.58);
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transition: opacity 0.25s ease,
+                visibility 0.25s ease;
+}
+
+.application-modal-overlay.active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.application-modal {
+    position: relative;
+    width: 100%;
+    max-width: 465px;
+
+    padding: 35px;
+
+    background: #ffffff;
+    border: 1px solid #e8edf5;
+    border-radius: 20px;
+
+    box-shadow: 0 25px 80px rgba(15, 23, 42, 0.22);
+
+    transform: translateY(20px) scale(0.97);
+    transition: transform 0.3s ease;
+}
+
+.application-modal-overlay.active .application-modal {
+    transform: translateY(0) scale(1);
+}
+
+.modal-close {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+
+    width: 34px;
+    height: 34px;
+
+    display: grid;
+    place-items: center;
+
+    border: none;
+    border-radius: 50%;
+
+    background: #f1f5f9;
+    color: #64748b;
+
+    transition: 0.2s;
+}
+
+.modal-close:hover {
+    background: #e2e8f0;
+    color: #1e293b;
+}
+
+.modal-icon {
+    width: 58px;
+    height: 58px;
+
+    display: grid;
+    place-items: center;
+
+    margin-bottom: 22px;
+
+    background: #eff6ff;
+    color: #2563eb;
+
+    border: 1px solid #dbeafe;
+    border-radius: 16px;
+
+    font-size: 25px;
+}
+
+.modal-eyebrow {
+    color: #2563eb;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.7px;
+}
+
+.application-modal h2 {
+    margin-top: 10px;
+    margin-bottom: 11px;
+
+    color: #172033;
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -0.8px;
+}
+
+.modal-description {
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.modal-property-info {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    margin-top: 23px;
+    padding: 15px;
+
+    background: #f8faff;
+    border: 1px solid #e5edff;
+    border-radius: 12px;
+}
+
+.modal-property-icon {
+    width: 43px;
+    height: 43px;
+
+    display: grid;
+    place-items: center;
+
+    flex-shrink: 0;
+
+    background: #dbeafe;
+    color: #2563eb;
+    border-radius: 10px;
+    font-size: 17px;
+}
+
+.modal-property-info span {
+    color: #94a3b8;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.modal-property-info h3 {
+    margin-top: 5px;
+    color: #172033;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.modal-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+
+    margin-top: 17px;
+    padding: 13px;
+
+    background: #f8fafc;
+    border-radius: 9px;
+}
+
+.modal-note i {
+    margin-top: 2px;
+    color: #2563eb;
+    font-size: 13px;
+}
+
+.modal-note p {
+    color: #64748b;
+    font-size: 10px;
+    line-height: 1.7;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.modal-actions button {
+    min-height: 45px;
+    border-radius: 9px;
+    font-size: 11px;
+    font-weight: 700;
+    transition: 0.2s;
+}
+
+.modal-cancel-button {
+    flex: 0.8;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    color: #475569;
+}
+
+.modal-cancel-button:hover {
+    background: #f8fafc;
+}
+
+.modal-confirm-button {
+    flex: 1.5;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    background: #2563eb;
+    color: #ffffff;
+    border: none;
+}
+
+.modal-confirm-button:hover {
+    background: #1d4ed8;
+    transform: translateY(-1px);
+}
+
+.modal-confirm-button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+    transform: none;
+}
+
+@media (max-width: 480px) {
+    .application-modal {
+        padding: 27px 21px;
+        border-radius: 17px;
+    }
+
+    .application-modal h2 {
+        font-size: 22px;
+    }
+
+    .modal-actions {
+        flex-direction: column-reverse;
+    }
+
+    .modal-actions button {
+        width: 100%;
+        min-height: 46px;
+    }
+}

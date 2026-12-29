@@ -394,6 +394,70 @@
 
 </div>
 
+<!-- RENTAL APPLICATION CONFIRMATION MODAL -->
+<div class="application-modal-overlay" id="applicationModal">
+
+    <div class="application-modal">
+
+        <button class="modal-close" id="closeApplicationModal"
+                aria-label="Close">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <div class="modal-icon">
+            <i class="fa-solid fa-house-circle-check"></i>
+        </div>
+
+        <span class="modal-eyebrow">RENTAL APPLICATION</span>
+
+        <h2>Ready to apply?</h2>
+
+        <p class="modal-description">
+            You're one step closer to finding your next home.
+            Please confirm that you want to submit your registered
+            details for this property.
+        </p>
+
+        <div class="modal-property-info">
+            <div class="modal-property-icon">
+                <i class="fa-solid fa-building"></i>
+            </div>
+
+            <div>
+                <span>SELECTED PROPERTY</span>
+                <h3 id="modalPropertyName">Property Name</h3>
+            </div>
+        </div>
+
+        <div class="modal-note">
+            <i class="fa-solid fa-shield-halved"></i>
+            <p>
+                Your registered tenant details will be shared
+                with the administrator for application review.
+            </p>
+        </div>
+
+        <div class="modal-actions">
+
+            <button type="button" class="modal-cancel-button"
+                    id="cancelApplication">
+                Cancel
+            </button>
+
+            <button type="button" class="modal-confirm-button"
+                    id="confirmApplication">
+                Confirm Application
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
 <script src="js/tenant-dashboard.js"></script>
 
 </body>

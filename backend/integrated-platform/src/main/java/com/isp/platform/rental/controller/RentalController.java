@@ -397,6 +397,68 @@ public class RentalController {
     }
 
 
+
+    // ==========================================
+    // TENANT - APPLY FOR ROOM RENT
+    // ==========================================
+
+    @PostMapping("/tenant/apply/{propertyId}")
+    public ResponseEntity<?> applyForRoomRent(
+            @PathVariable Long propertyId,
+            Authentication authentication) {
+
+        try {
+
+            // Verify authenticated tenant
+            if (authentication == null
+                    || !authentication.getAuthorities()
+                    .stream()
+                    .anyMatch(authority ->
+                            authority.getAuthority()
+                                    .equals("ROLE_TENANT"))) {
+
+                return errorResponse(
+                        HttpStatus.FORBIDDEN,
+                        "Only authenticated tenants can apply for rental properties."
+                );
+            }
+
+            // Submit application using authenticated tenant email
+            Map<String, Object> application =
+                    rentalService.submitRentalApplication(
+                            authentication.getName(),
+                            propertyId
+                    );
+
+            Map<String, Object> response = new HashMap<>();
+
+            response.put("success", true);
+            response.put(
+                    "message",
+                    "Your rental application has been sent to the admin for approval."
+            );
+            response.put("application", application);
+
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .body(response);
+
+        } catch (IllegalArgumentException e) {
+
+            return errorResponse(
+                    HttpStatus.BAD_REQUEST,
+                    e.getMessage()
+            );
+
+        } catch (IllegalStateException e) {
+
+            return errorResponse(
+                    HttpStatus.CONFLICT,
+                    e.getMessage()
+            );
+        }
+    }
+
+
     // ==========================================
     // COMMON SUCCESS RESPONSE
     // ==========================================
