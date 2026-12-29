@@ -33,19 +33,26 @@
 
         <nav class="sidebar-nav">
 
-            <a href="#overview" class="nav-item active">
+            <a href="#overview"
+               class="nav-item active"
+               data-section="overview">
                 <i class="fa-solid fa-chart-pie"></i>
                 <span>Overview</span>
             </a>
 
-            <a href="#my-properties" class="nav-item">
-                <i class="fa-solid fa-building"></i>
-                <span>My Properties</span>
+            <a href="#workspace"
+               class="nav-item"
+               data-section="workspace">
+                <i class="fa-solid fa-building-user"></i>
+                <span>My Workspace</span>
             </a>
 
-            <a href="#profile" class="nav-item">
-                <i class="fa-solid fa-user"></i>
-                <span>My Profile</span>
+            <a href="#room-approval"
+               class="nav-item"
+               data-section="room-approval">
+                <i class="fa-solid fa-key"></i>
+                <span>Room Approval</span>
+                <span class="nav-count" id="pendingRoomCount">0</span>
             </a>
 
         </nav>
@@ -98,6 +105,20 @@
                     <i class="fa-regular fa-calendar"></i>
                     <span id="currentDate">Today</span>
                 </div>
+                
+                <!-- NOTIFICATION BELL -->
+<button class="notification-button"
+        id="providerNotificationBell"
+        type="button"
+        title="Room application notifications"
+        aria-label="Open room approval notifications">
+
+    <i class="fa-regular fa-bell"></i>
+
+    <span class="notification-badge"
+          id="providerNotificationCount">0</span>
+
+</button>
 
                 <div class="user-profile">
                     <div class="user-avatar" id="userAvatar">P</div>
@@ -113,178 +134,301 @@
         </header>
 
 
-        <!-- DASHBOARD BODY -->
-        <div class="dashboard-content" id="overview">
+        <!-- DASHBOARD CONTENT -->
+        <div class="dashboard-content">
 
-            <!-- WELCOME SECTION -->
-            <section class="welcome-section">
+            <!-- =====================================
+                 SECTION 1: OVERVIEW
+            ====================================== -->
+            <section class="dashboard-section active-section"
+                     id="overview"
+                     data-view="overview">
 
-                <div>
-                    <span class="welcome-label">RENTAL PROVIDER WORKSPACE</span>
-
-                    <h1>
-                        Welcome back, <span id="welcomeName">Provider</span>
-                    </h1>
-
-                    <p>
-                        Manage your properties and monitor your rental activity
-                        from one place.
-                    </p>
-                </div>
-
-                <div class="welcome-illustration">
-                    <i class="fa-solid fa-house-chimney-window"></i>
-                </div>
-
-            </section>
-
-
-            <!-- ACCOUNT STATUS -->
-            <section class="status-banner" id="approvalBanner">
-
-                <div class="status-icon">
-                    <i class="fa-solid fa-circle-check"></i>
-                </div>
-
-                <div class="status-content">
-                    <h3>Account Status</h3>
-                    <p id="approvalMessage">
-                        Checking your account approval status...
-                    </p>
-                </div>
-
-                <span class="status-badge" id="approvalStatus">
-                    Loading
-                </span>
-
-            </section>
-
-
-            <!-- STATISTICS -->
-            <section class="stats-grid">
-
-                <div class="stat-card">
-                    <div class="stat-top">
-                        <div class="stat-icon purple">
-                            <i class="fa-solid fa-building"></i>
-                        </div>
-                        <span class="stat-label">Total Properties</span>
-                    </div>
-
-                    <h2 id="totalProperties">0</h2>
-                    <p>Your submitted properties</p>
-                </div>
-
-
-                <div class="stat-card">
-                    <div class="stat-top">
-                        <div class="stat-icon orange">
-                            <i class="fa-solid fa-clock"></i>
-                        </div>
-                        <span class="stat-label">Pending Review</span>
-                    </div>
-
-                    <h2 id="pendingProperties">0</h2>
-                    <p>Waiting for admin approval</p>
-                </div>
-
-
-                <div class="stat-card">
-                    <div class="stat-top">
-                        <div class="stat-icon green">
-                            <i class="fa-solid fa-circle-check"></i>
-                        </div>
-                        <span class="stat-label">Approved</span>
-                    </div>
-
-                    <h2 id="approvedProperties">0</h2>
-                    <p>Approved properties</p>
-                </div>
-
-
-                <div class="stat-card">
-                    <div class="stat-top">
-                        <div class="stat-icon red">
-                            <i class="fa-solid fa-circle-xmark"></i>
-                        </div>
-                        <span class="stat-label">Rejected</span>
-                    </div>
-
-                    <h2 id="rejectedProperties">0</h2>
-                    <p>Properties requiring attention</p>
-                </div>
-
-            </section>
-
-
-            <!-- PROPERTY SECTION -->
-            <section class="content-section" id="my-properties">
-
-                <div class="section-heading">
+                <!-- WELCOME SECTION -->
+                <section class="welcome-section">
 
                     <div>
-                        <span class="section-eyebrow">YOUR LISTINGS</span>
-                        <h2>My Properties</h2>
-                        <p>View your submitted property information and status.</p>
+                        <span class="welcome-label">
+                            RENTAL PROVIDER WORKSPACE
+                        </span>
+
+                        <h1>
+                            Welcome back,
+                            <span id="welcomeName">Provider</span>
+                        </h1>
+
+                        <p>
+                            Manage your properties and monitor your rental activity
+                            from one place.
+                        </p>
                     </div>
 
-                </div>
-
-                <div class="property-list" id="propertyList">
-
-                    <div class="loading-state">
-                        <i class="fa-solid fa-spinner fa-spin"></i>
-                        <p>Loading your properties...</p>
+                    <div class="welcome-illustration">
+                        <i class="fa-solid fa-house-chimney-window"></i>
                     </div>
 
-                </div>
+                </section>
+
+
+                <!-- ACCOUNT STATUS -->
+                <section class="status-banner" id="approvalBanner">
+
+                    <div class="status-icon">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+
+                    <div class="status-content">
+                        <h3>Account Status</h3>
+
+                        <p id="approvalMessage">
+                            Checking your account approval status...
+                        </p>
+                    </div>
+
+                    <span class="status-badge" id="approvalStatus">
+                        Loading
+                    </span>
+
+                </section>
+
+
+                <!-- STATISTICS -->
+                <section class="stats-grid">
+
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <div class="stat-icon purple">
+                                <i class="fa-solid fa-building"></i>
+                            </div>
+
+                            <span class="stat-label">Total Properties</span>
+                        </div>
+
+                        <h2 id="totalProperties">0</h2>
+                        <p>Your submitted properties</p>
+                    </div>
+
+
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <div class="stat-icon orange">
+                                <i class="fa-solid fa-clock"></i>
+                            </div>
+
+                            <span class="stat-label">Pending Review</span>
+                        </div>
+
+                        <h2 id="pendingProperties">0</h2>
+                        <p>Waiting for admin approval</p>
+                    </div>
+
+
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <div class="stat-icon green">
+                                <i class="fa-solid fa-circle-check"></i>
+                            </div>
+
+                            <span class="stat-label">Approved</span>
+                        </div>
+
+                        <h2 id="approvedProperties">0</h2>
+                        <p>Approved properties</p>
+                    </div>
+
+
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <div class="stat-icon red">
+                                <i class="fa-solid fa-circle-xmark"></i>
+                            </div>
+
+                            <span class="stat-label">Rejected</span>
+                        </div>
+
+                        <h2 id="rejectedProperties">0</h2>
+                        <p>Properties requiring attention</p>
+                    </div>
+
+                </section>
 
             </section>
 
 
-            <!-- PROFILE SECTION -->
-            <section class="content-section" id="profile">
+            <!-- =====================================
+                 SECTION 2: MY WORKSPACE
+                 Properties + Profile
+            ====================================== -->
+            <section class="dashboard-section"
+                     id="workspace"
+                     data-view="workspace">
 
-                <div class="section-heading">
-                    <div>
-                        <span class="section-eyebrow">PERSONAL INFORMATION</span>
-                        <h2>My Profile</h2>
-                        <p>Your registered Rental Provider details.</p>
-                    </div>
-                </div>
+                <!-- PROPERTY SECTION -->
+                <section class="content-section" id="my-properties">
 
-                <div class="profile-card">
-
-                    <div class="profile-header">
-                        <div class="profile-avatar" id="profileAvatar">P</div>
+                    <div class="section-heading">
 
                         <div>
-                            <h3 id="profileFullName">Loading...</h3>
-                            <p>Rental Provider</p>
+                            <span class="section-eyebrow">
+                                YOUR LISTINGS
+                            </span>
+
+                            <h2>My Properties</h2>
+
+                            <p>
+                                View your submitted property information and status.
+                            </p>
                         </div>
+
                     </div>
 
-                    <div class="profile-details">
+                    <div class="property-list" id="propertyList">
 
-                        <div class="detail-item">
-                            <span>Full Name</span>
-                            <strong id="profileName">--</strong>
+                        <div class="loading-state">
+                            <i class="fa-solid fa-spinner fa-spin"></i>
+                            <p>Loading your properties...</p>
                         </div>
 
-                        <div class="detail-item">
-                            <span>Email Address</span>
-                            <strong id="profileEmail">--</strong>
+                    </div>
+
+                </section>
+
+
+                <!-- PROFILE SECTION -->
+                <section class="content-section" id="profile">
+
+                    <div class="section-heading">
+
+                        <div>
+                            <span class="section-eyebrow">
+                                PERSONAL INFORMATION
+                            </span>
+
+                            <h2>My Profile</h2>
+
+                            <p>
+                                Your registered Rental Provider details.
+                            </p>
                         </div>
 
-                        <div class="detail-item">
-                            <span>Phone Number</span>
-                            <strong id="profilePhone">--</strong>
+                    </div>
+
+                    <div class="profile-card">
+
+                        <div class="profile-header">
+
+                            <div class="profile-avatar" id="profileAvatar">
+                                P
+                            </div>
+
+                            <div>
+                                <h3 id="profileFullName">Loading...</h3>
+                                <p>Rental Provider</p>
+                            </div>
+
                         </div>
 
-                        <div class="detail-item">
-                            <span>Account Status</span>
-                            <strong id="profileStatus">--</strong>
+                        <div class="profile-details">
+
+                            <div class="detail-item">
+                                <span>Full Name</span>
+                                <strong id="profileName">--</strong>
+                            </div>
+
+                            <div class="detail-item">
+                                <span>Email Address</span>
+                                <strong id="profileEmail">--</strong>
+                            </div>
+
+                            <div class="detail-item">
+                                <span>Phone Number</span>
+                                <strong id="profilePhone">--</strong>
+                            </div>
+
+                            <div class="detail-item">
+                                <span>Account Status</span>
+                                <strong id="profileStatus">--</strong>
+                            </div>
+
                         </div>
+
+                    </div>
+
+                </section>
+
+            </section>
+
+
+            <!-- =====================================
+                 SECTION 3: ROOM APPROVAL
+            ====================================== -->
+            <section class="dashboard-section"
+                     id="room-approval"
+                     data-view="room-approval">
+
+                <div class="section-heading">
+
+                    <div>
+                        <span class="section-eyebrow">
+                            TENANT APPLICATIONS
+                        </span>
+
+                        <h2>Room Approval</h2>
+
+                        <p>
+                            Review applications submitted for your rental properties.
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <div class="room-approval-card">
+
+                    <div class="room-approval-header">
+
+                        <div>
+                            <h3>Room Rental Applications</h3>
+
+                            <p>
+                                View tenant applications for your properties.
+                            </p>
+                        </div>
+
+                        <button type="button" id="refreshRoomApplications">
+                            <i class="fa-solid fa-rotate"></i>
+                            Refresh
+                        </button>
+
+                    </div>
+
+
+                    <div class="room-approval-table-wrapper">
+
+                        <table class="room-approval-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Tenant</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Property</th>
+                                    <th>Submitted Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="providerRoomApplicationsBody">
+
+                                <tr>
+                                    <td colspan="6">
+                                        Room applications will appear here.
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
 
                     </div>
 
@@ -295,8 +439,11 @@
 
             <!-- FOOTER -->
             <footer class="dashboard-footer">
+
                 <p>© 2026 ServiceHub. All rights reserved.</p>
+
                 <span>Made for better living.</span>
+
             </footer>
 
         </div>

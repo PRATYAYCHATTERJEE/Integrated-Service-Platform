@@ -110,13 +110,17 @@ function formatDate(dateValue) {
 // DISPLAY CURRENT DATE
 // ==========================================
 
-document.getElementById("currentDate").textContent =
-    new Date().toLocaleDateString("en-IN", {
-        weekday: "short",
-        day: "numeric",
-        month: "short",
-        year: "numeric"
-    });
+const currentDateElement = document.getElementById("currentDate");
+
+if (currentDateElement) {
+    currentDateElement.textContent =
+        new Date().toLocaleDateString("en-IN", {
+            weekday: "short",
+            day: "numeric",
+            month: "short",
+            year: "numeric"
+        });
+}
 
 // ==========================================
 // DISPLAY PROVIDER PROFILE
@@ -162,17 +166,21 @@ function displayApprovalStatus(profile) {
         approvalMessage.textContent =
             "Your account is waiting for administrator approval.";
 
+        approvalBanner.classList.remove("rejected");
         approvalBanner.classList.add("pending");
 
     } else if (status === "REJECTED") {
         approvalMessage.textContent =
             "Your account has been rejected. Please contact support.";
 
+        approvalBanner.classList.remove("pending");
         approvalBanner.classList.add("rejected");
 
     } else {
         approvalMessage.textContent =
             "Your current account status is " + formatStatus(status) + ".";
+
+        approvalBanner.classList.remove("pending", "rejected");
     }
 }
 
@@ -409,10 +417,88 @@ async function loadProviderDashboard() {
 }
 
 // ==========================================
+// DASHBOARD SECTION NAVIGATION
+// ==========================================
+
+const navItems = document.querySelectorAll(
+    ".sidebar-nav .nav-item[data-section]"
+);
+
+const dashboardSections = document.querySelectorAll(
+    ".dashboard-section[data-view]"
+);
+
+function showDashboardSection(sectionId) {
+
+    const selectedSection = document.getElementById(sectionId);
+
+    // Check whether the requested section exists
+    if (
+        !selectedSection ||
+        !selectedSection.classList.contains("dashboard-section")
+    ) {
+        sectionId = "overview";
+    }
+
+    // Hide all dashboard sections
+    dashboardSections.forEach(section => {
+        section.classList.remove("active-section");
+    });
+
+    // Display selected section
+    const activeSection = document.getElementById(sectionId);
+
+    if (activeSection) {
+        activeSection.classList.add("active-section");
+    }
+
+    // Update sidebar active state
+    navItems.forEach(item => {
+        item.classList.toggle(
+            "active",
+            item.dataset.section === sectionId
+        );
+    });
+
+    // Close sidebar on mobile
+    sidebar.classList.remove("open");
+}
+
+// Sidebar click events
+navItems.forEach(item => {
+
+    item.addEventListener("click", event => {
+
+        event.preventDefault();
+
+        const targetSection = item.dataset.section;
+
+        showDashboardSection(targetSection);
+
+        // Update URL without reloading page
+        if (window.location.hash !== `#${targetSection}`) {
+            history.replaceState(null, "", `#${targetSection}`);
+        }
+
+    });
+
+});
+
+// Support browser back/forward and direct hash navigation
+window.addEventListener("hashchange", () => {
+
+    const sectionId = window.location.hash.replace("#", "");
+
+    showDashboardSection(sectionId || "overview");
+
+});
+
+// ==========================================
 // LOGOUT
 // ==========================================
 
 document.getElementById("logoutButton").addEventListener("click", () => {
+
     const confirmLogout = confirm(
         "Are you sure you want to logout?"
     );
@@ -423,6 +509,7 @@ document.getElementById("logoutButton").addEventListener("click", () => {
     sessionStorage.removeItem("rentalSession");
 
     window.location.replace("rental-login.html");
+
 });
 
 // ==========================================
@@ -436,20 +523,35 @@ menuToggle.addEventListener("click", () => {
     sidebar.classList.toggle("open");
 });
 
-document.querySelectorAll(".sidebar-nav .nav-item").forEach(item => {
-    item.addEventListener("click", () => {
-        document.querySelectorAll(".sidebar-nav .nav-item")
-            .forEach(nav => nav.classList.remove("active"));
-
-        item.classList.add("active");
-        sidebar.classList.remove("open");
-    });
-});
-
 // ==========================================
 // INITIALIZE DASHBOARD
 // ==========================================
 
+// Open the section specified in URL.
+// Default section is Overview.
+
+const initialSection = window.location.hash.replace("#", "");
+
+showDashboardSection(initialSection || "overview");
+
+// Load provider dashboard information
 if (rentalSession?.token) {
     loadProviderDashboard();
 }
+
+
+// ==========================================
+// PROVIDER NOTIFICATION BELL
+// ==========================================
+
+const notificationBell = document.getElementById(
+    "providerNotificationBell"
+);
+
+notificationBell?.addEventListener("click", () => {
+
+    showDashboardSection("room-approval");
+
+    history.replaceState(null, "", "#room-approval");
+
+});
