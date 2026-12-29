@@ -1,13 +1,16 @@
 
 package com.isp.platform.rental.controller;
 
+import com.isp.platform.rental.entity.RentalApplication;
 import com.isp.platform.rental.entity.RentalProperty;
 import com.isp.platform.rental.entity.RentalUser;
+import com.isp.platform.rental.repository.RentalApplicationRepository;
 import com.isp.platform.rental.repository.RentalPropertyRepository;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -35,14 +38,176 @@ import java.util.Map;
 public class AdminRentalApplicationController {
 
     private final RentalPropertyRepository propertyRepository;
+    private final RentalApplicationRepository rentalApplicationRepository;
 
     @Value("${rental.upload.directory:uploads/rental}")
     private String uploadDirectory;
 
     public AdminRentalApplicationController(
-            RentalPropertyRepository propertyRepository) {
+            RentalPropertyRepository propertyRepository,
+            RentalApplicationRepository rentalApplicationRepository) {
+
         this.propertyRepository = propertyRepository;
+        this.rentalApplicationRepository = rentalApplicationRepository;
     }
+
+    // =====================================================
+    // ROOM APPROVAL - GET ALL TENANT APPLICATIONS
+    // =====================================================
+
+    @GetMapping("/rooms")
+    @Transactional(readOnly = true)
+    public ResponseEntity<List<Map<String, Object>>> getAllRoomApplications() {
+
+        List<RentalApplication> applications =
+                rentalApplicationRepository.findAll(
+                        Sort.by(
+                                Sort.Direction.DESC,
+                                "submittedAt"
+                        )
+                );
+
+        List<Map<String, Object>> response = new ArrayList<>();
+
+        for (RentalApplication application : applications) {
+
+            RentalProperty property = application.getProperty();
+
+            Map<String, Object> item = new LinkedHashMap<>();
+
+            item.put("id", application.getId());
+
+            // Tenant information
+            item.put("tenantName", application.getApplicantName());
+            item.put("tenantEmail", application.getApplicantEmail());
+            item.put("tenantPhone", application.getApplicantPhone());
+            item.put("tenantType", application.getTenantType());
+            item.put("tenantAddress", application.getApplicantAddress());
+
+            // Property information
+            item.put("propertyId", property.getId());
+            item.put("propertyName", property.getPropertyName());
+            item.put("propertyType", property.getPropertyType());
+            item.put("propertyCity", property.getPropertyCity());
+            item.put("propertyState", property.getPropertyState());
+
+            // Application information
+            item.put("status", application.getStatus().name());
+            item.put("submittedAt", application.getSubmittedAt());
+            item.put("reviewedAt", application.getReviewedAt());
+            item.put("adminRemarks", application.getAdminRemarks());
+
+            response.add(item);
+        }
+
+        return ResponseEntity.ok(response);
+    }
+
+    
+// =====================================================
+// ROOM APPROVAL - APPROVE OR REJECT TENANT APPLICATION
+// =====================================================
+
+@PatchMapping("/rooms/{id}/review")
+@Transactional
+public ResponseEntity<?> reviewRoomApplication(
+        @PathVariable Long id,
+        @RequestBody ReviewRequest request) {
+
+    RentalApplication application =
+            rentalApplicationRepository.findById(id)
+                    .orElseThrow(() ->
+                            new IllegalArgumentException(
+                                    "Room application not found."
+                            )
+                    );
+
+    // Only pending applications can be reviewed
+    if (application.getStatus()
+            != RentalApplication.ApplicationStatus.PENDING) {
+
+        return ResponseEntity.badRequest().body(
+                Map.of(
+                        "success", false,
+                        "message",
+                        "This room application has already been reviewed."
+                )
+        );
+    }
+
+    if (request == null || request.getDecision() == null) {
+        return ResponseEntity.badRequest().body(
+                Map.of(
+                        "success", false,
+                        "message", "Please provide a review decision."
+                )
+        );
+    }
+
+    String decision = request.getDecision().trim().toUpperCase();
+
+    if (!decision.equals("APPROVE")
+            && !decision.equals("REJECT")) {
+
+        return ResponseEntity.badRequest().body(
+                Map.of(
+                        "success", false,
+                        "message", "Invalid review decision."
+                )
+        );
+    }
+
+    // Rejection requires a reason
+    if (decision.equals("REJECT")
+            && (
+            request.getRemarks() == null
+            || request.getRemarks().isBlank()
+            )) {
+
+        return ResponseEntity.badRequest().body(
+                Map.of(
+                        "success", false,
+                        "message", "Please provide a rejection reason."
+                )
+        );
+    }
+
+    if (decision.equals("APPROVE")) {
+
+        application.setStatus(
+                RentalApplication.ApplicationStatus.APPROVED
+        );
+
+    } else {
+
+        application.setStatus(
+                RentalApplication.ApplicationStatus.REJECTED
+        );
+    }
+
+    application.setAdminRemarks(
+            request.getRemarks() == null
+                    ? ""
+                    : request.getRemarks().trim()
+    );
+
+    application.setReviewedAt(LocalDateTime.now());
+
+    rentalApplicationRepository.save(application);
+
+    return ResponseEntity.ok(
+            Map.of(
+                    "success", true,
+                    "message",
+                    decision.equals("APPROVE")
+                            ? "Room application approved successfully."
+                            : "Room application rejected successfully.",
+                    "status", application.getStatus().name()
+            )
+    );
+}
+
+
 
     // =====================================================
     // 1. GET ALL RENTAL APPLICATIONS
@@ -54,11 +219,10 @@ public class AdminRentalApplicationController {
 
         List<RentalProperty> properties =
                 propertyRepository.findAll(
-                        org.springframework.data.domain.Sort
-                                .by(
-                                        org.springframework.data.domain.Sort.Direction.DESC,
-                                        "createdAt"
-                                )
+                        Sort.by(
+                                Sort.Direction.DESC,
+                                "createdAt"
+                        )
                 );
 
         List<Map<String, Object>> response = new ArrayList<>();
@@ -90,8 +254,10 @@ public class AdminRentalApplicationController {
             item.put("bathrooms", property.getBathrooms());
             item.put("availability", property.getAvailability());
             item.put("preferredTenant", property.getPreferredTenant());
-            item.put("propertyDescription",
-                    property.getPropertyDescription());
+            item.put(
+                    "propertyDescription",
+                    property.getPropertyDescription()
+            );
             item.put("amenities", property.getAmenities());
 
             // Property address
@@ -154,8 +320,10 @@ public class AdminRentalApplicationController {
         item.put("availability", property.getAvailability());
         item.put("preferredTenant", property.getPreferredTenant());
 
-        item.put("propertyDescription",
-                property.getPropertyDescription());
+        item.put(
+                "propertyDescription",
+                property.getPropertyDescription()
+        );
 
         item.put("amenities", property.getAmenities());
 

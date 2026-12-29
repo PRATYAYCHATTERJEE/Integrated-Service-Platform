@@ -8,12 +8,15 @@ document.addEventListener("DOMContentLoaded", () => {
     const API_URL = "http://localhost:8080/api/admin/teacher-applications";
     const ADMISSIONS_API_URL = "http://localhost:8080/api/admin/admissions";
     const RENTAL_API_URL = "http://localhost:8080/api/admin/rental-applications";
+    const ROOM_APPLICATIONS_API_URL = `${RENTAL_API_URL}/rooms`;
 
     const $ = (id) => document.getElementById(id);
 
     let applications = [];
     let admissions = [];
     let rentalApplications = [];
+    let roomApplications = [];
+let isLoadingRoomApplications = false;
 let isLoadingRentals = false;
     let adminSession = null;
     let isLoading = false;
@@ -1792,6 +1795,356 @@ $("rentalApplicationsTableBody")?.addEventListener(
     }
 );
 
+
+
+
+    // =====================================================
+    // ROOM APPROVAL - TENANT APPLICATIONS
+    // =====================================================
+
+    function formatRoomApplicationDate(value) {
+        if (!value) return "N/A";
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) return "N/A";
+
+        return date.toLocaleDateString("en-IN", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric"
+        });
+    }
+
+    function renderRoomApplications() {
+
+        const tableBody = $("roomApplicationsTableBody");
+
+        if (!tableBody) return;
+
+        const searchValue =
+            $("roomApplicationSearch")?.value
+                .toLowerCase()
+                .trim() || "";
+
+        const selectedStatus =
+            $("roomApplicationStatusFilter")?.value || "ALL";
+
+        const filtered = roomApplications.filter(application => {
+
+            const name =
+                (application.tenantName || "").toLowerCase();
+
+            const email =
+                (application.tenantEmail || "").toLowerCase();
+
+            const phone =
+                (application.tenantPhone || "").toLowerCase();
+
+            const property =
+                (application.propertyName || "").toLowerCase();
+
+            const matchesSearch =
+                name.includes(searchValue) ||
+                email.includes(searchValue) ||
+                phone.includes(searchValue) ||
+                property.includes(searchValue);
+
+            const matchesStatus =
+                selectedStatus === "ALL" ||
+                application.status === selectedStatus;
+
+            return matchesSearch && matchesStatus;
+        });
+
+        if (filtered.length === 0) {
+
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="7" class="empty-state">
+                        <i class="fa-solid fa-folder-open"></i>
+                        <p>No room applications found.</p>
+                    </td>
+                </tr>
+            `;
+
+            return;
+        }
+
+        tableBody.innerHTML = filtered.map(application => {
+
+            const statusClass = {
+                PENDING: "pending",
+                APPROVED: "approved",
+                REJECTED: "rejected"
+            }[application.status] || "";
+
+            return `
+                <tr>
+                    <td>
+                        <strong>
+                            ${escapeHTML(application.tenantName)}
+                        </strong>
+                    </td>
+
+                    <td>${escapeHTML(application.tenantEmail)}</td>
+
+                    <td>${escapeHTML(application.tenantPhone)}</td>
+
+                    <td>${escapeHTML(application.propertyName)}</td>
+
+                    <td>
+                        ${escapeHTML(
+                            formatRoomApplicationDate(
+                                application.submittedAt
+                            )
+                        )}
+                    </td>
+
+                    <td>
+                        <span class="status-badge ${statusClass}">
+                            ${escapeHTML(application.status)}
+                        </span>
+                    </td>
+
+                    <td class="action-cell">
+
+                        ${application.status === "PENDING" ? `
+                            <button
+                                type="button"
+                                class="action-btn approve-btn"
+                                data-room-action="approve"
+                                data-id="${escapeHTML(application.id)}"
+                                title="Approve application">
+                                <i class="fa-solid fa-check"></i>
+                            </button>
+
+                            <button
+                                type="button"
+                                class="action-btn reject-btn"
+                                data-room-action="reject"
+                                data-id="${escapeHTML(application.id)}"
+                                title="Reject application">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        ` : `
+                            <span class="document-unavailable">
+                                Reviewed
+                            </span>
+                        `}
+
+                    </td>
+                </tr>
+            `;
+
+        }).join("");
+    }
+
+
+    // =====================================================
+    // LOAD ROOM APPLICATIONS
+    // =====================================================
+
+    async function loadRoomApplications() {
+
+        if (isLoadingRoomApplications) return;
+
+        isLoadingRoomApplications = true;
+
+        const tableBody = $("roomApplicationsTableBody");
+
+        if (tableBody) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="7" class="empty-state">
+                        <i class="fa-solid fa-spinner fa-spin"></i>
+                        <p>Loading room applications...</p>
+                    </td>
+                </tr>
+            `;
+        }
+
+        try {
+
+            const data = await apiRequest(
+                ROOM_APPLICATIONS_API_URL
+            );
+
+            if (!Array.isArray(data)) {
+                throw new Error(
+                    "Unexpected room application data received."
+                );
+            }
+
+            roomApplications = data;
+
+            const pendingCount = roomApplications.filter(
+                application => application.status === "PENDING"
+            ).length;
+
+            if ($("pendingRoomCount")) {
+                $("pendingRoomCount").textContent = pendingCount;
+            }
+
+            renderRoomApplications();
+
+            console.log(
+                "Room applications loaded:",
+                roomApplications
+            );
+
+        } catch (error) {
+
+            console.error(
+                "Room application loading error:",
+                error
+            );
+
+            if (tableBody) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="empty-state">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            <p>${escapeHTML(error.message)}</p>
+                        </td>
+                    </tr>
+                `;
+            }
+
+            if (
+                error.message.includes("session") ||
+                error.message.includes("authorized")
+            ) {
+                clearSession();
+                window.location.replace("admin-login.html");
+            }
+
+        } finally {
+
+            isLoadingRoomApplications = false;
+        }
+    }
+
+
+    // =====================================================
+    // APPROVE / REJECT ROOM APPLICATION
+    // =====================================================
+
+    async function reviewRoomApplication(id, decision) {
+
+        let remarks = "";
+
+        if (decision === "REJECT") {
+
+            remarks = prompt(
+                "Please enter the reason for rejecting this tenant application:"
+            );
+
+            if (remarks === null) return;
+
+            if (!remarks.trim()) {
+                alert("A rejection reason is required.");
+                return;
+            }
+
+        } else {
+
+            if (!confirm(
+                "Are you sure you want to approve this room application?"
+            )) {
+                return;
+            }
+
+            remarks = "Room application approved by admin.";
+        }
+
+        try {
+
+            const result = await apiRequest(
+                `${RENTAL_API_URL}/rooms/${id}/review`,
+                {
+                    method: "PATCH",
+                    body: JSON.stringify({
+                        decision,
+                        remarks
+                    })
+                }
+            );
+
+            alert(
+                result.message ||
+                "Room application reviewed successfully."
+            );
+
+            await loadRoomApplications();
+
+        } catch (error) {
+
+            console.error(
+                "Room application review error:",
+                error
+            );
+
+            alert(
+                error.message ||
+                "Unable to review room application."
+            );
+        }
+    }
+
+
+    // =====================================================
+    // ROOM APPROVAL SEARCH, FILTER AND REFRESH
+    // =====================================================
+
+    $("roomApplicationSearch")?.addEventListener(
+        "input",
+        renderRoomApplications
+    );
+
+    $("roomApplicationStatusFilter")?.addEventListener(
+        "change",
+        renderRoomApplications
+    );
+
+    $("refreshRoomApplications")?.addEventListener(
+        "click",
+        loadRoomApplications
+    );
+
+
+    // =====================================================
+    // ROOM APPROVAL TABLE ACTIONS
+    // =====================================================
+
+    $("roomApplicationsTableBody")?.addEventListener(
+        "click",
+        async (event) => {
+
+            const button = event.target.closest(
+                "button[data-room-action]"
+            );
+
+            if (!button) return;
+
+            const id = button.dataset.id;
+            const action = button.dataset.roomAction;
+
+            if (!id) {
+                alert("Room application ID is missing.");
+                return;
+            }
+
+            if (action === "approve") {
+                await reviewRoomApplication(id, "APPROVE");
+            }
+
+            if (action === "reject") {
+                await reviewRoomApplication(id, "REJECT");
+            }
+        }
+    );
+
     // =====================================================
     // 24. INITIAL DASHBOARD LOAD
     // =====================================================
@@ -1801,5 +2154,5 @@ $("rentalApplicationsTableBody")?.addEventListener(
     loadApplications();
     loadAdmissions();
     loadRentalApplications();
-
+    loadRoomApplications();
 });
