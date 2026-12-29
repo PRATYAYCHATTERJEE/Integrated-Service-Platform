@@ -1002,3 +1002,41 @@ button {
         padding: 18px;
     }
 }
+
+
+
+/* =========================================
+   TENANT PROPERTY CARD UPDATES
+========================================= */
+
+.property-location {
+    color: #64748b;
+    font-size: 14px;
+    font-weight: 600;
+    margin: 14px 0;
+}
+
+.property-bedrooms {
+    color: #344054;
+    font-weight: 700;
+    margin: 14px 0;
+}
+
+.apply-rent-button {
+    width: 100%;
+    margin-top: 14px;
+    padding: 13px 16px;
+    background: #2563eb;
+    color: #ffffff;
+    border: none;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.apply-rent-button:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+}

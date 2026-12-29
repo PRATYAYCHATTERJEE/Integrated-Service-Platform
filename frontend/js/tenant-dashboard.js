@@ -401,17 +401,17 @@ async function fetchApprovedProperties() {
 
 
 // Safely create property cards
+
+// Safely create property cards
 function displayProperties(properties) {
 
     if (!propertyGrid) return;
 
     if (!properties.length) {
-
         showPropertyMessage(
             "No properties found",
             "No approved properties match your search."
         );
-
         return;
     }
 
@@ -422,55 +422,66 @@ function displayProperties(properties) {
         const card = document.createElement("div");
         card.className = "property-card";
 
-        const location = [
-            property.city,
-            property.state
-        ].filter(Boolean).join(", ");
-
         const details = document.createElement("div");
         details.className = "property-card-content";
 
+        // Property name
         const heading = document.createElement("h3");
-        heading.textContent = property.propertyName || "Rental Property";
+        heading.textContent =
+            property.propertyName || "Rental Property";
 
+        // Property type
         const type = document.createElement("span");
         type.className = "property-type";
-        type.textContent = property.propertyType || "Property";
+        type.textContent =
+            property.propertyType || "Property";
 
-        const address = document.createElement("p");
-        address.textContent = location || property.address || "Location unavailable";
+        // Show city and state only.
+        // Never display the actual street address.
+        const location = document.createElement("p");
+        location.className = "property-location";
+        location.textContent =
+            [property.city, property.state]
+                .filter(Boolean)
+                .join(", ") || "Location unavailable";
 
+        // Description
         const description = document.createElement("p");
-        description.textContent = property.description || "No description available.";
+        description.textContent =
+            property.description || "No description available.";
 
-        const features = document.createElement("p");
-        features.textContent =
-            `${property.bedrooms ?? 0} Bedrooms • ${property.bathrooms ?? 0} Bathrooms`;
+        // Bedrooms only — bathrooms are hidden
+        const bedrooms = document.createElement("p");
+        bedrooms.className = "property-bedrooms";
+        bedrooms.textContent =
+            `${property.bedrooms ?? 0} Bedrooms`;
 
-        const availability = document.createElement("p");
-        availability.textContent =
-            `Availability: ${property.availability || "Not specified"}`;
+        // Apply button
+        const applyButton = document.createElement("button");
+        applyButton.type = "button";
+        applyButton.className = "apply-rent-button";
+        applyButton.textContent = "Apply for Room Rent";
 
-        const amenities = document.createElement("p");
-        amenities.textContent =
-            property.amenities
-                ? `Amenities: ${property.amenities}`
-                : "Amenities not specified";
+        applyButton.addEventListener("click", function () {
+            alert(
+                "Room rental applications will be available once the application system is connected."
+            );
+        });
 
         details.append(
             heading,
             type,
-            address,
+            location,
             description,
-            features,
-            availability,
-            amenities
+            bedrooms,
+            applyButton
         );
 
         card.appendChild(details);
         propertyGrid.appendChild(card);
     });
 }
+
 
 
 // Search and filter properties
