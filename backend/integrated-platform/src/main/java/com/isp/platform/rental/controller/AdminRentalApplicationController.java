@@ -241,6 +241,7 @@ public ResponseEntity<Resource> viewTenantApplicationFile(
 // ROOM APPROVAL - APPROVE OR REJECT TENANT APPLICATION
 // =====================================================
 
+
 @PatchMapping("/rooms/{id}/review")
 @Transactional
 public ResponseEntity<?> reviewRoomApplication(
@@ -255,7 +256,7 @@ public ResponseEntity<?> reviewRoomApplication(
                             )
                     );
 
-    // Only pending applications can be reviewed
+    // Only pending applications can be reviewed by admin
     if (application.getStatus()
             != RentalApplication.ApplicationStatus.PENDING) {
 
@@ -277,7 +278,8 @@ public ResponseEntity<?> reviewRoomApplication(
         );
     }
 
-    String decision = request.getDecision().trim().toUpperCase();
+    String decision =
+            request.getDecision().trim().toUpperCase();
 
     if (!decision.equals("APPROVE")
             && !decision.equals("REJECT")) {
@@ -290,12 +292,9 @@ public ResponseEntity<?> reviewRoomApplication(
         );
     }
 
-    // Rejection requires a reason
     if (decision.equals("REJECT")
-            && (
-            request.getRemarks() == null
-            || request.getRemarks().isBlank()
-            )) {
+            && (request.getRemarks() == null
+            || request.getRemarks().isBlank())) {
 
         return ResponseEntity.badRequest().body(
                 Map.of(
@@ -307,8 +306,9 @@ public ResponseEntity<?> reviewRoomApplication(
 
     if (decision.equals("APPROVE")) {
 
+        // Admin approval is not the final room approval
         application.setStatus(
-                RentalApplication.ApplicationStatus.APPROVED
+                RentalApplication.ApplicationStatus.PENDING_PROVIDER
         );
 
     } else {
@@ -333,8 +333,8 @@ public ResponseEntity<?> reviewRoomApplication(
                     "success", true,
                     "message",
                     decision.equals("APPROVE")
-                            ? "Room application approved successfully."
-                            : "Room application rejected successfully.",
+                            ? "Tenant application approved by admin and forwarded for rental provider review."
+                            : "Tenant application rejected by admin.",
                     "status", application.getStatus().name()
             )
     );

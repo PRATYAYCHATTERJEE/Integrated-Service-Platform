@@ -49,12 +49,19 @@ public class RentalApplication {
     @Column(nullable = false, length = 30)
     private ApplicationStatus status = ApplicationStatus.PENDING;
 
+    // Admin review details
     @Column(columnDefinition = "TEXT")
     private String adminRemarks;
 
     private LocalDateTime submittedAt;
 
     private LocalDateTime reviewedAt;
+
+    // Rental provider review details
+    @Column(columnDefinition = "TEXT")
+    private String providerRemarks;
+
+    private LocalDateTime providerReviewedAt;
 
     @PrePersist
     protected void onCreate() {
@@ -66,9 +73,11 @@ public class RentalApplication {
     }
 
     public enum ApplicationStatus {
-        PENDING,
-        APPROVED,
-        REJECTED
+        PENDING,           // Waiting for admin approval
+        PENDING_PROVIDER,  // Admin approved; waiting for provider
+        APPROVED,          // Rental provider approved
+        REJECTED,          // Admin rejected
+        PROVIDER_REJECTED  // Rental provider rejected
     }
 
     // Getters and setters
@@ -175,5 +184,21 @@ public class RentalApplication {
 
     public void setReviewedAt(LocalDateTime reviewedAt) {
         this.reviewedAt = reviewedAt;
+    }
+
+    public String getProviderRemarks() {
+        return providerRemarks;
+    }
+
+    public void setProviderRemarks(String providerRemarks) {
+        this.providerRemarks = providerRemarks;
+    }
+
+    public LocalDateTime getProviderReviewedAt() {
+        return providerReviewedAt;
+    }
+
+    public void setProviderReviewedAt(LocalDateTime providerReviewedAt) {
+        this.providerReviewedAt = providerReviewedAt;
     }
 }
