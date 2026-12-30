@@ -953,20 +953,38 @@ navItems.forEach(item => {
 
 
 
+
 // ==========================================
-// TENANT NOTIFICATION BELL
+// TENANT NOTIFICATION DROPDOWN
 // ==========================================
 
-const tenantNotificationBell =
+const notificationBell =
     document.getElementById("tenantNotificationBell");
 
-tenantNotificationBell?.addEventListener("click", async () => {
+const notificationPanel =
+    document.getElementById("tenantNotificationPanel");
 
-    // Refresh application statuses before showing notifications
-    await loadTenantRentalApplications();
+const notificationList =
+    document.getElementById("tenantNotificationList");
+
+const notificationPanelCount =
+    document.getElementById("notificationPanelCount");
+
+const notificationBadge =
+    document.getElementById("tenantNotificationCount");
+
+const viewAllRequests =
+    document.getElementById("viewAllTenantRequests");
+
+
+let tenantNotifications = [];
+
+
+// Fetch unread notifications
+async function fetchTenantUnreadNotifications() {
 
     const response = await fetch(
-        `${API_URL}/tenant/applications`,
+        `${API_URL}/tenant/notifications`,
         {
             method: "GET",
             headers: {
@@ -978,39 +996,251 @@ tenantNotificationBell?.addEventListener("click", async () => {
     const data = await response.json();
 
     if (!response.ok || !data.success) {
-        alert("Unable to load notifications. Please try again.");
+        throw new Error(
+            data.message || "Unable to load notifications."
+        );
+    }
+
+    return data.notifications || [];
+}
+
+
+// Refresh notification count
+async function refreshTenantNotificationCount() {
+
+    if (!notificationBadge) return;
+
+    try {
+
+        tenantNotifications =
+            await fetchTenantUnreadNotifications();
+
+        notificationBadge.textContent =
+            tenantNotifications.length > 0
+                ? tenantNotifications.length
+                : "";
+
+        notificationPanelCount.textContent =
+            `${tenantNotifications.length} New`;
+
+    } catch (error) {
+
+        console.error("Notification count error:", error);
+
+    }
+}
+
+
+// Display notifications in dropdown
+function renderTenantNotifications(notifications) {
+
+    if (!notificationList) return;
+
+    notificationList.innerHTML = "";
+
+    if (!notifications.length) {
+
+        notificationList.innerHTML = `
+            <div class="notification-empty">
+                <i class="fa-regular fa-bell-slash"></i>
+                <p>No new notifications</p>
+            </div>
+        `;
+
         return;
     }
 
-    const notifications = (data.applications || []).filter(
-        application =>
-            application.status === "APPROVED" ||
-            application.status === "PROVIDER_REJECTED"
-    );
+    notifications.forEach(notification => {
 
-    if (notifications.length === 0) {
-        alert("You have no new application notifications.");
-    } else {
+        const approved = notification.status === "APPROVED";
 
-        const messages = notifications.map(application => {
+        const item = document.createElement("div");
 
-            if (application.status === "APPROVED") {
-                return `APPROVED\n${application.propertyName}\nYour room application has been approved by the Rental Provider.`;
+        item.className =
+            `notification-item ${approved ? "approved" : "rejected"}`;
+
+        item.setAttribute("role", "button");
+        item.setAttribute("tabindex", "0");
+
+        const icon = document.createElement("div");
+        icon.className = "notification-item-icon";
+
+        icon.innerHTML = approved
+            ? '<i class="fa-solid fa-check"></i>'
+            : '<i class="fa-solid fa-xmark"></i>';
+
+        const content = document.createElement("div");
+        content.className = "notification-item-content";
+
+        const heading = document.createElement("h4");
+        heading.textContent = approved
+            ? "Room Application Approved"
+            : "Room Application Rejected";
+
+        const message = document.createElement("p");
+        message.textContent =
+            notification.message || "Your application status has been updated.";
+
+        const property = document.createElement("small");
+        property.textContent =
+            `Property: ${notification.propertyName || "Rental Property"}`;
+
+        content.append(heading, message, property);
+        item.append(icon, content);
+
+        async function openNotification() {
+
+            item.style.opacity = "0.6";
+
+            try {
+
+                const response = await fetch(
+                    `${API_URL}/tenant/notifications/${notification.applicationId}/read`,
+                    {
+                        method: "PATCH",
+                        headers: {
+                            "Authorization":
+                                `Bearer ${tenantSession.token}`
+                        }
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(
+                        data.message || "Unable to update notification."
+                    );
+                }
+
+                await refreshTenantNotificationCount();
+
+                renderTenantNotifications(tenantNotifications);
+
+                showSection("my-requests");
+                await loadTenantRentalApplications();
+
+                closeTenantNotificationPanel();
+
+            } catch (error) {
+
+                console.error("Notification update error:", error);
+                item.style.opacity = "1";
+
+                alert(error.message);
+
             }
+        }
 
-            return `REJECTED\n${application.propertyName}\nYour room application has been rejected by the Rental Provider.`;
+        item.addEventListener("click", openNotification);
+
+        item.addEventListener("keydown", event => {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                openNotification();
+            }
         });
 
-        alert(messages.join("\n\n--------------------\n\n"));
+        notificationList.appendChild(item);
+
+    });
+
+}
+
+
+// Open dropdown
+async function openTenantNotificationPanel() {
+
+    notificationPanel.hidden = false;
+
+    notificationBell.setAttribute("aria-expanded", "true");
+
+    notificationList.innerHTML = `
+        <div class="notification-empty">
+            <i class="fa-solid fa-spinner fa-spin"></i>
+            <p>Loading notifications...</p>
+        </div>
+    `;
+
+    try {
+
+        tenantNotifications =
+            await fetchTenantUnreadNotifications();
+
+        notificationBadge.textContent =
+            tenantNotifications.length || "";
+
+        notificationPanelCount.textContent =
+            `${tenantNotifications.length} New`;
+
+        renderTenantNotifications(tenantNotifications);
+
+    } catch (error) {
+
+        console.error("Notification loading error:", error);
+
+        notificationList.innerHTML = `
+            <div class="notification-empty">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <p>Unable to load notifications. Please try again.</p>
+            </div>
+        `;
+
     }
 
-    // Open My Requests
-    const myRequestsLink = document.querySelector(
-        '.sidebar-nav [data-section="my-requests"]'
-    );
+}
 
-    if (myRequestsLink) {
-        myRequestsLink.click();
+
+// Close dropdown
+function closeTenantNotificationPanel() {
+
+    notificationPanel.hidden = true;
+
+    notificationBell.setAttribute("aria-expanded", "false");
+
+}
+
+
+// Bell click
+notificationBell?.addEventListener("click", async event => {
+
+    event.stopPropagation();
+
+    if (!notificationPanel.hidden) {
+        closeTenantNotificationPanel();
+        return;
+    }
+
+    await openTenantNotificationPanel();
+
+});
+
+
+// Close when clicking outside
+document.addEventListener("click", event => {
+
+    if (
+        notificationPanel &&
+        !notificationPanel.hidden &&
+        !event.target.closest(".tenant-notification-wrapper")
+    ) {
+        closeTenantNotificationPanel();
     }
 
 });
+
+
+// View all requests
+viewAllRequests?.addEventListener("click", async () => {
+
+    closeTenantNotificationPanel();
+
+    showSection("my-requests");
+
+    await loadTenantRentalApplications();
+
+});
+
+
+// Initial notification count
+refreshTenantNotificationCount();

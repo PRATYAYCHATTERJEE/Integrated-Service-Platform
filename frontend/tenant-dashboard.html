@@ -107,18 +107,57 @@
                 </div>
                 
                 <!-- TENANT NOTIFICATION BELL -->
-<button class="tenant-notification-btn"
-        id="tenantNotificationBell"
-        type="button"
-        title="Notifications"
-        aria-label="View application notifications">
+<!-- TENANT NOTIFICATION -->
+<div class="tenant-notification-wrapper">
 
-    <i class="fa-regular fa-bell"></i>
+    <button class="tenant-notification-btn"
+            id="tenantNotificationBell"
+            type="button"
+            title="Notifications"
+            aria-label="View notifications"
+            aria-expanded="false"
+            aria-controls="tenantNotificationPanel">
 
-    <span class="tenant-notification-count"
-          id="tenantNotificationCount">0</span>
+        <i class="fa-regular fa-bell"></i>
 
-</button>
+        <span class="tenant-notification-count"
+              id="tenantNotificationCount"></span>
+    </button>
+
+    <!-- NOTIFICATION DROPDOWN -->
+    <div class="tenant-notification-panel"
+         id="tenantNotificationPanel"
+         hidden>
+
+        <div class="notification-panel-header">
+            <div>
+                <h3>Notifications</h3>
+                <p>Your latest rental updates</p>
+            </div>
+
+            <span id="notificationPanelCount">0 New</span>
+        </div>
+
+        <div class="notification-list"
+             id="tenantNotificationList">
+
+            <div class="notification-empty">
+                <i class="fa-regular fa-bell-slash"></i>
+                <p>No new notifications</p>
+            </div>
+
+        </div>
+
+        <button type="button"
+                class="notification-view-requests"
+                id="viewAllTenantRequests">
+            View My Requests
+            <i class="fa-solid fa-arrow-right"></i>
+        </button>
+
+    </div>
+
+</div>
 
                 <div class="user-profile">
                     <div class="user-avatar" id="userAvatar">T</div>
