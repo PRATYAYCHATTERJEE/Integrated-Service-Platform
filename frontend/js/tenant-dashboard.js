@@ -465,6 +465,7 @@ confirmApplication.addEventListener("click", async function () {
         alert(
             "Your application has been submitted successfully!\n\nStatus: PENDING\n\nYour application is awaiting admin approval."
         );
+        loadTenantRentalApplications();
 
     } catch (error) {
 
@@ -728,9 +729,228 @@ sectionLinks.forEach(link => {
 });
 
 
+
+// ==========================================
+// 14. LOAD TENANT RENTAL APPLICATIONS
+// ==========================================
+
+const requestList = document.getElementById("requestList");
+
+async function loadTenantRentalApplications() {
+
+    if (!requestList) return;
+
+    requestList.innerHTML = `
+        <div class="empty-state">
+            <h3>Loading your applications...</h3>
+            <p>Please wait.</p>
+        </div>
+    `;
+
+    try {
+
+        const response = await fetch(
+            `${API_URL}/tenant/applications`,
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": `Bearer ${tenantSession.token}`
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.message || "Unable to load your applications."
+            );
+        }
+
+        const applications = data.applications || [];
+
+// Update notification badge for final provider decisions
+const finalDecisionApplications = applications.filter(application =>
+    application.status === "APPROVED" ||
+    application.status === "PROVIDER_REJECTED"
+);
+
+const notificationCount =
+    document.getElementById("tenantNotificationCount");
+
+if (notificationCount) {
+    notificationCount.textContent =
+        finalDecisionApplications.length > 0
+            ? finalDecisionApplications.length
+            : "";
+}
+
+        requestList.innerHTML = "";
+
+        if (applications.length === 0) {
+            requestList.innerHTML = `
+                <div class="empty-state">
+                    <i class="fa-solid fa-file-circle-question"></i>
+                    <h3>No Applications Yet</h3>
+                    <p>You have not applied for any rental properties.</p>
+                </div>
+            `;
+            return;
+        }
+
+        applications.forEach(application => {
+
+            const card = document.createElement("div");
+            card.className = "request-card";
+
+            const statusInfo = {
+                PENDING: {
+                    label: "Waiting for Admin Approval",
+                    className: "pending"
+                },
+                PENDING_PROVIDER: {
+                    label: "Waiting for Rental Provider",
+                    className: "pending"
+                },
+                APPROVED: {
+                    label: "Approved by Rental Provider",
+                    className: "approved"
+                },
+                REJECTED: {
+                    label: "Rejected by Admin",
+                    className: "rejected"
+                },
+                PROVIDER_REJECTED: {
+                    label: "Rejected by Rental Provider",
+                    className: "rejected"
+                }
+            };
+
+            const status = statusInfo[application.status] || {
+                label: application.status || "Unknown",
+                className: "pending"
+            };
+
+            const heading = document.createElement("h3");
+            heading.textContent =
+                application.propertyName || "Rental Property";
+
+            const location = document.createElement("p");
+            location.textContent = [
+                application.propertyCity,
+                application.propertyState
+            ].filter(Boolean).join(", ");
+
+            const statusElement = document.createElement("span");
+            statusElement.className =
+                `request-status ${status.className}`;
+            statusElement.textContent = status.label;
+
+            const date = document.createElement("p");
+            date.textContent = application.submittedAt
+                ? `Applied: ${new Date(application.submittedAt).toLocaleDateString("en-IN")}`
+                : "Application date unavailable";
+
+            card.append(heading, location, statusElement, date);
+
+            // Admin remarks
+            if (application.adminRemarks) {
+                const adminRemarks = document.createElement("p");
+                adminRemarks.textContent =
+                    `Admin Remarks: ${application.adminRemarks}`;
+                card.appendChild(adminRemarks);
+            }
+
+            // Rental Provider details become available after admin approval.
+            if (
+                application.status === "PENDING_PROVIDER" ||
+                application.status === "APPROVED" ||
+                application.status === "PROVIDER_REJECTED"
+            ) {
+
+                const providerSection = document.createElement("div");
+                providerSection.className = "provider-contact-details";
+
+                const providerHeading = document.createElement("h4");
+                providerHeading.textContent = "Rental Provider Details";
+
+                const providerName = document.createElement("p");
+                providerName.textContent =
+                    `Name: ${application.providerName || "Not available"}`;
+
+                const providerEmail = document.createElement("p");
+                providerEmail.textContent =
+                    `Email: ${application.providerEmail || "Not available"}`;
+
+                const providerPhone = document.createElement("p");
+                providerPhone.textContent =
+                    `Phone: ${application.providerPhone || "Not available"}`;
+
+                const contactNote = document.createElement("p");
+                contactNote.className = "provider-contact-note";
+                contactNote.textContent =
+                    "Please contact the Rental Provider for further information.";
+
+                providerSection.append(
+                    providerHeading,
+                    providerName,
+                    providerEmail,
+                    providerPhone,
+                    contactNote
+                );
+
+                card.appendChild(providerSection);
+            }
+
+            // Provider remarks
+            if (application.providerRemarks) {
+                const providerRemarks = document.createElement("p");
+                providerRemarks.textContent =
+                    `Provider Remarks: ${application.providerRemarks}`;
+                card.appendChild(providerRemarks);
+            }
+
+            requestList.appendChild(card);
+        });
+
+    } catch (error) {
+
+        console.error("Tenant applications error:", error);
+
+        requestList.innerHTML = `
+            <div class="empty-state">
+                <h3>Unable to Load Applications</h3>
+                <p>${error.message}</p>
+                <button type="button" id="retryTenantApplications">
+                    Try Again
+                </button>
+            </div>
+        `;
+
+        document.getElementById("retryTenantApplications")
+            ?.addEventListener("click", loadTenantRentalApplications);
+    }
+}
+
+
+// Load applications when dashboard opens
+loadTenantRentalApplications();
+
+
+// Refresh applications when My Requests is opened
+navItems.forEach(item => {
+
+    if (item.dataset.section === "my-requests") {
+        item.addEventListener("click", loadTenantRentalApplications);
+    }
+
+});
+
+
     console.log("Tenant dashboard initialized successfully.");
 
 });
+
 
 
 // ==========================================
@@ -740,8 +960,51 @@ sectionLinks.forEach(link => {
 const tenantNotificationBell =
     document.getElementById("tenantNotificationBell");
 
-tenantNotificationBell?.addEventListener("click", () => {
+tenantNotificationBell?.addEventListener("click", async () => {
 
+    // Refresh application statuses before showing notifications
+    await loadTenantRentalApplications();
+
+    const response = await fetch(
+        `${API_URL}/tenant/applications`,
+        {
+            method: "GET",
+            headers: {
+                "Authorization": `Bearer ${tenantSession.token}`
+            }
+        }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+        alert("Unable to load notifications. Please try again.");
+        return;
+    }
+
+    const notifications = (data.applications || []).filter(
+        application =>
+            application.status === "APPROVED" ||
+            application.status === "PROVIDER_REJECTED"
+    );
+
+    if (notifications.length === 0) {
+        alert("You have no new application notifications.");
+    } else {
+
+        const messages = notifications.map(application => {
+
+            if (application.status === "APPROVED") {
+                return `APPROVED\n${application.propertyName}\nYour room application has been approved by the Rental Provider.`;
+            }
+
+            return `REJECTED\n${application.propertyName}\nYour room application has been rejected by the Rental Provider.`;
+        });
+
+        alert(messages.join("\n\n--------------------\n\n"));
+    }
+
+    // Open My Requests
     const myRequestsLink = document.querySelector(
         '.sidebar-nav [data-section="my-requests"]'
     );

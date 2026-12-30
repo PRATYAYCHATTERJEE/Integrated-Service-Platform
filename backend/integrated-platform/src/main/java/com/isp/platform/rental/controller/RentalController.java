@@ -347,59 +347,59 @@ public class RentalController {
     }
 
     // ==========================================
-// PROVIDER - REVIEW ROOM APPLICATION
-// ==========================================
+    // PROVIDER - REVIEW ROOM APPLICATION
+    // ==========================================
 
-@PatchMapping("/provider/room-applications/{id}/review")
-public ResponseEntity<?> reviewProviderRoomApplication(
-        @PathVariable Long id,
-        @RequestBody Map<String, String> request,
-        Authentication authentication) {
+    @PatchMapping("/provider/room-applications/{id}/review")
+    public ResponseEntity<?> reviewProviderRoomApplication(
+            @PathVariable Long id,
+            @RequestBody Map<String, String> request,
+            Authentication authentication) {
 
-    try {
+        try {
 
-        // Only authenticated Rental Providers can review applications
-        if (authentication == null
-                || !authentication.getAuthorities()
-                .stream()
-                .anyMatch(authority ->
-                        authority.getAuthority()
-                                .equals("ROLE_RENTAL_PROVIDER"))) {
+            if (authentication == null
+                    || !authentication.getAuthorities()
+                    .stream()
+                    .anyMatch(authority ->
+                            authority.getAuthority()
+                                    .equals("ROLE_RENTAL_PROVIDER"))) {
+
+                return errorResponse(
+                        HttpStatus.FORBIDDEN,
+                        "Access denied. Only Rental Providers can review room applications."
+                );
+            }
+
+            String decision = request.get("decision");
+            String remarks = request.get("remarks");
+
+            Map<String, Object> result =
+                    rentalService.reviewProviderRoomApplication(
+                            authentication.getName(),
+                            id,
+                            decision,
+                            remarks
+                    );
+
+            return ResponseEntity.ok(result);
+
+        } catch (IllegalArgumentException e) {
 
             return errorResponse(
-                    HttpStatus.FORBIDDEN,
-                    "Access denied. Only Rental Providers can review room applications."
+                    HttpStatus.BAD_REQUEST,
+                    e.getMessage()
+            );
+
+        } catch (IllegalStateException e) {
+
+            return errorResponse(
+                    HttpStatus.CONFLICT,
+                    e.getMessage()
             );
         }
-
-        String decision = request.get("decision");
-        String remarks = request.get("remarks");
-
-        Map<String, Object> result =
-                rentalService.reviewProviderRoomApplication(
-                        authentication.getName(),
-                        id,
-                        decision,
-                        remarks
-                );
-
-        return ResponseEntity.ok(result);
-
-    } catch (IllegalArgumentException e) {
-
-        return errorResponse(
-                HttpStatus.BAD_REQUEST,
-                e.getMessage()
-        );
-
-    } catch (IllegalStateException e) {
-
-        return errorResponse(
-                HttpStatus.CONFLICT,
-                e.getMessage()
-        );
     }
-}
+
     // ==========================================
     // PROVIDER - VIEW ROOM APPROVAL REQUESTS
     // ==========================================
@@ -466,7 +466,6 @@ public ResponseEntity<?> reviewProviderRoomApplication(
 
         try {
 
-            // Only authenticated tenants can browse properties
             if (authentication == null
                     || !authentication.getAuthorities()
                     .stream()
@@ -480,7 +479,6 @@ public ResponseEntity<?> reviewProviderRoomApplication(
                 );
             }
 
-            // Fetch only admin-approved properties
             List<Map<String, Object>> properties =
                     rentalService.getApprovedProperties();
 
@@ -505,8 +503,6 @@ public ResponseEntity<?> reviewProviderRoomApplication(
         }
     }
 
-
-
     // ==========================================
     // TENANT - APPLY FOR ROOM RENT
     // ==========================================
@@ -518,7 +514,6 @@ public ResponseEntity<?> reviewProviderRoomApplication(
 
         try {
 
-            // Verify authenticated tenant
             if (authentication == null
                     || !authentication.getAuthorities()
                     .stream()
@@ -532,7 +527,6 @@ public ResponseEntity<?> reviewProviderRoomApplication(
                 );
             }
 
-            // Submit application using authenticated tenant email
             Map<String, Object> application =
                     rentalService.submitRentalApplication(
                             authentication.getName(),
@@ -567,6 +561,168 @@ public ResponseEntity<?> reviewProviderRoomApplication(
         }
     }
 
+    // ==========================================
+    // TENANT - FETCH MY RENTAL APPLICATIONS
+    // ==========================================
+
+    @GetMapping("/tenant/applications")
+    public ResponseEntity<?> getTenantRentalApplications(
+            Authentication authentication) {
+
+        try {
+
+            if (authentication == null
+                    || !authentication.getAuthorities()
+                    .stream()
+                    .anyMatch(authority ->
+                            authority.getAuthority()
+                                    .equals("ROLE_TENANT"))) {
+
+                return errorResponse(
+                        HttpStatus.FORBIDDEN,
+                        "Only authenticated tenants can view their applications."
+                );
+            }
+
+            List<Map<String, Object>> applications =
+                    rentalService.getTenantRentalApplications(
+                            authentication.getName()
+                    );
+
+            Map<String, Object> response = new HashMap<>();
+
+            response.put("success", true);
+            response.put(
+                    "message",
+                    "Your rental applications loaded successfully."
+            );
+            response.put("totalApplications", applications.size());
+            response.put("applications", applications);
+
+            return ResponseEntity.ok(response);
+
+        } catch (IllegalArgumentException e) {
+
+            return errorResponse(
+                    HttpStatus.BAD_REQUEST,
+                    e.getMessage()
+            );
+
+        } catch (IllegalStateException e) {
+
+            return errorResponse(
+                    HttpStatus.FORBIDDEN,
+                    e.getMessage()
+            );
+        }
+    }
+
+    // ==========================================
+    // TENANT - FETCH UNREAD NOTIFICATIONS
+    // ==========================================
+
+    @GetMapping("/tenant/notifications")
+    public ResponseEntity<?> getTenantUnreadNotifications(
+            Authentication authentication) {
+
+        try {
+
+            if (authentication == null
+                    || !authentication.getAuthorities()
+                    .stream()
+                    .anyMatch(authority ->
+                            authority.getAuthority()
+                                    .equals("ROLE_TENANT"))) {
+
+                return errorResponse(
+                        HttpStatus.FORBIDDEN,
+                        "Only authenticated tenants can view notifications."
+                );
+            }
+
+            List<Map<String, Object>> notifications =
+                    rentalService.getTenantUnreadNotifications(
+                            authentication.getName()
+                    );
+
+            Map<String, Object> response = new HashMap<>();
+
+            response.put("success", true);
+            response.put("totalNotifications", notifications.size());
+            response.put("notifications", notifications);
+
+            return ResponseEntity.ok(response);
+
+        } catch (IllegalArgumentException e) {
+
+            return errorResponse(
+                    HttpStatus.BAD_REQUEST,
+                    e.getMessage()
+            );
+
+        } catch (IllegalStateException e) {
+
+            return errorResponse(
+                    HttpStatus.FORBIDDEN,
+                    e.getMessage()
+            );
+        }
+    }
+
+    // ==========================================
+    // TENANT - MARK NOTIFICATION AS READ
+    // ==========================================
+
+    @PatchMapping("/tenant/notifications/{applicationId}/read")
+    public ResponseEntity<?> markTenantNotificationRead(
+            @PathVariable Long applicationId,
+            Authentication authentication) {
+
+        try {
+
+            if (authentication == null
+                    || !authentication.getAuthorities()
+                    .stream()
+                    .anyMatch(authority ->
+                            authority.getAuthority()
+                                    .equals("ROLE_TENANT"))) {
+
+                return errorResponse(
+                        HttpStatus.FORBIDDEN,
+                        "Only authenticated tenants can update notifications."
+                );
+            }
+
+            rentalService.markTenantNotificationRead(
+                    authentication.getName(),
+                    applicationId
+            );
+
+            Map<String, Object> response = new HashMap<>();
+
+            response.put("success", true);
+            response.put(
+                    "message",
+                    "Notification marked as read."
+            );
+
+            return ResponseEntity.ok(response);
+
+        } catch (IllegalArgumentException e) {
+
+            return errorResponse(
+                    HttpStatus.BAD_REQUEST,
+                    e.getMessage()
+            );
+
+        } catch (IllegalStateException e) {
+
+            return errorResponse(
+                    HttpStatus.FORBIDDEN,
+                    e.getMessage()
+            );
+        }
+    }
 
     // ==========================================
     // COMMON SUCCESS RESPONSE

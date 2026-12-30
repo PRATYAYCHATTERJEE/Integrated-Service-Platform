@@ -63,6 +63,10 @@ public class RentalApplication {
 
     private LocalDateTime providerReviewedAt;
 
+    // Tracks whether the tenant has read the provider's final decision
+@Column(nullable = false)
+private boolean providerDecisionRead = false;
+
     @PrePersist
     protected void onCreate() {
         submittedAt = LocalDateTime.now();
@@ -193,7 +197,13 @@ public class RentalApplication {
     public void setProviderRemarks(String providerRemarks) {
         this.providerRemarks = providerRemarks;
     }
+    public boolean isProviderDecisionRead() {
+    return providerDecisionRead;
+}
 
+public void setProviderDecisionRead(boolean providerDecisionRead) {
+    this.providerDecisionRead = providerDecisionRead;
+}
     public LocalDateTime getProviderReviewedAt() {
         return providerReviewedAt;
     }

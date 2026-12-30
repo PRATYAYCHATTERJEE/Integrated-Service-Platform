@@ -417,6 +417,243 @@ async function loadProviderDashboard() {
 }
 
 // ==========================================
+// PROVIDER - ROOM APPLICATIONS
+// ==========================================
+
+const providerRoomApplicationsBody =
+    document.getElementById("providerRoomApplicationsBody");
+
+const pendingRoomCount =
+    document.getElementById("pendingRoomCount");
+
+
+async function loadProviderRoomApplications() {
+
+    providerRoomApplicationsBody.innerHTML = `
+        <tr>
+            <td colspan="8">Loading room applications...</td>
+        </tr>
+    `;
+
+    try {
+
+        const response = await fetch(
+            `${API_URL}/provider/room-applications`,
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": `Bearer ${rentalSession.token}`,
+                    "Content-Type": "application/json"
+                }
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(
+                result.message || "Unable to load room applications."
+            );
+        }
+
+        const applications = result.applications || [];
+
+        pendingRoomCount.textContent = applications.length;
+
+        if (applications.length === 0) {
+
+            providerRoomApplicationsBody.innerHTML = `
+                <tr>
+                    <td colspan="8">
+                        No pending room applications at the moment.
+                    </td>
+                </tr>
+            `;
+
+            return;
+        }
+
+        providerRoomApplicationsBody.innerHTML =
+            applications.map(application => {
+
+                return `
+                    <tr>
+                        <td>
+                            <strong>
+                                ${escapeHTML(application.tenantName)}
+                            </strong>
+                        </td>
+
+                        <td>
+                            ${escapeHTML(application.tenantEmail)}
+                        </td>
+
+                        <td>
+                            ${escapeHTML(application.tenantPhone)}
+                        </td>
+
+                        <td>
+                            ${escapeHTML(application.tenantType)}
+                        </td>
+
+                        <td>
+                            ${escapeHTML(application.propertyName)}
+                        </td>
+
+                        <td>
+                            ${escapeHTML(formatDate(application.submittedAt))}
+                        </td>
+
+                        <td>
+                            <span class="property-status pending">
+                                ${escapeHTML(formatStatus(application.status))}
+                            </span>
+                        </td>
+
+                        <td>
+                            <button
+                                type="button"
+                                class="approve-room-button"
+                                data-action="approve"
+                                data-id="${application.applicationId}">
+                                Approve Room
+                            </button>
+
+                            <button
+                                type="button"
+                                class="reject-room-button"
+                                data-action="reject"
+                                data-id="${application.applicationId}">
+                                Reject
+                            </button>
+                        </td>
+                    </tr>
+                `;
+
+            }).join("");
+
+    } catch (error) {
+
+        console.error("Room applications error:", error);
+
+        providerRoomApplicationsBody.innerHTML = `
+            <tr>
+                <td colspan="8">
+                    ${escapeHTML(error.message)}
+                </td>
+            </tr>
+        `;
+    }
+}
+
+
+// ==========================================
+// PROVIDER - APPROVE / REJECT APPLICATION
+// ==========================================
+
+async function reviewProviderRoomApplication(
+    applicationId,
+    decision
+) {
+
+    let remarks = "";
+
+    if (decision === "APPROVE") {
+
+        const confirmed = confirm(
+            "Please verify the tenant before approving."
+        );
+
+        if (!confirmed) return;
+
+    } else {
+
+        remarks = prompt(
+            "Please provide a reason for rejecting this tenant:"
+        );
+
+        if (remarks === null) return;
+
+        if (!remarks.trim()) {
+            alert("Please enter a rejection reason.");
+            return;
+        }
+    }
+
+    try {
+
+        const response = await fetch(
+            `${API_URL}/provider/room-applications/${applicationId}/review`,
+            {
+                method: "PATCH",
+                headers: {
+                    "Authorization": `Bearer ${rentalSession.token}`,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    decision: decision,
+                    remarks: remarks
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(
+                result.message || "Unable to update application."
+            );
+        }
+
+        alert(result.message);
+
+        await loadProviderRoomApplications();
+
+    } catch (error) {
+
+        console.error("Application review error:", error);
+
+        alert(error.message || "Something went wrong.");
+    }
+}
+
+
+// Handle Approve and Reject button clicks
+providerRoomApplicationsBody.addEventListener(
+    "click",
+    event => {
+
+        const button = event.target.closest("button[data-action]");
+
+        if (!button) return;
+
+        const applicationId = button.dataset.id;
+        const action = button.dataset.action;
+
+        if (action === "approve") {
+            reviewProviderRoomApplication(
+                applicationId,
+                "APPROVE"
+            );
+        }
+
+        if (action === "reject") {
+            reviewProviderRoomApplication(
+                applicationId,
+                "REJECT"
+            );
+        }
+    }
+);
+
+
+// Refresh button
+document.getElementById("refreshRoomApplications")
+    ?.addEventListener("click", loadProviderRoomApplications);
+
+
+
+// ==========================================
 // DASHBOARD SECTION NAVIGATION
 // ==========================================
 
@@ -537,6 +774,7 @@ showDashboardSection(initialSection || "overview");
 // Load provider dashboard information
 if (rentalSession?.token) {
     loadProviderDashboard();
+    loadProviderRoomApplications();
 }
 
 

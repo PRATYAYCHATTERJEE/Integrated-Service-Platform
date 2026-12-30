@@ -539,7 +539,81 @@ public class RentalService {
         return response;
     }
 
-    
+    // ==========================================
+// TENANT - FETCH MY RENTAL APPLICATIONS
+// ==========================================
+
+@Transactional(readOnly = true)
+public List<Map<String, Object>> getTenantRentalApplications(
+        String tenantEmail) {
+
+    if (tenantEmail == null || tenantEmail.isBlank()) {
+        throw new IllegalArgumentException(
+                "Tenant authentication is required."
+        );
+    }
+
+    RentalUser tenant = rentalRepository
+            .findByEmail(tenantEmail.trim().toLowerCase())
+            .orElseThrow(() ->
+                    new IllegalArgumentException(
+                            "Tenant account not found."
+                    )
+            );
+
+    if (tenant.getRole() != RentalUser.RentalRole.TENANT
+            || tenant.getStatus()
+            != RentalUser.RentalAccountStatus.ACTIVE) {
+
+        throw new IllegalStateException(
+                "Only active tenants can view their applications."
+        );
+    }
+
+    List<RentalApplication> applications =
+            applicationRepository
+                    .findByTenantIdOrderBySubmittedAtDesc(
+                            tenant.getId()
+                    );
+
+    List<Map<String, Object>> result = new ArrayList<>();
+
+    for (RentalApplication application : applications) {
+
+        RentalProperty property = application.getProperty();
+
+        Map<String, Object> item = new HashMap<>();
+
+        item.put("applicationId", application.getId());
+        item.put("propertyId", property.getId());
+        item.put("propertyName", property.getPropertyName());
+        item.put("propertyType", property.getPropertyType());
+        item.put("propertyCity", property.getPropertyCity());
+        item.put("propertyState", property.getPropertyState());
+
+        item.put("status", application.getStatus().name());
+        item.put("submittedAt", application.getSubmittedAt());
+        item.put("adminRemarks", application.getAdminRemarks());
+        item.put("providerRemarks", application.getProviderRemarks());
+
+        // Provider details are shared after admin approval.
+        if (application.getStatus()
+                != ApplicationStatus.PENDING) {
+
+            RentalUser provider = property.getProvider();
+
+            if (provider != null) {
+                item.put("providerName", provider.getFullName());
+                item.put("providerEmail", provider.getEmail());
+                item.put("providerPhone", provider.getPhone());
+            }
+        }
+
+        result.add(item);
+    }
+
+    return result;
+}
     // ==========================================
     // PROVIDER - FETCH TENANT ROOM APPLICATIONS
     // ==========================================
@@ -723,7 +797,7 @@ public class RentalService {
         application.setProviderReviewedAt(
                 java.time.LocalDateTime.now()
         );
-
+        application.setProviderDecisionRead(false);
         applicationRepository.save(application);
 
         Map<String, Object> response = new HashMap<>();
@@ -747,6 +821,124 @@ public class RentalService {
         return response;
     }
 
+
+
+    // ==========================================
+    // TENANT - FETCH UNREAD PROVIDER NOTIFICATIONS
+    // ==========================================
+
+    @Transactional(readOnly = true)
+    public List<Map<String, Object>> getTenantUnreadNotifications(
+            String tenantEmail) {
+
+        if (tenantEmail == null || tenantEmail.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Tenant authentication is required.");
+        }
+
+        RentalUser tenant = rentalRepository
+                .findByEmail(tenantEmail.trim().toLowerCase())
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Tenant account not found."));
+
+        if (tenant.getRole() != RentalUser.RentalRole.TENANT
+                || tenant.getStatus()
+                != RentalUser.RentalAccountStatus.ACTIVE) {
+
+            throw new IllegalStateException(
+                    "You are not authorized to view notifications.");
+        }
+
+        List<RentalApplication> applications =
+                applicationRepository
+                        .findByTenantIdOrderBySubmittedAtDesc(
+                                tenant.getId());
+
+        List<Map<String, Object>> notifications =
+                new ArrayList<>();
+
+        for (RentalApplication application : applications) {
+
+            boolean finalDecision =
+                    application.getStatus() == ApplicationStatus.APPROVED
+                    || application.getStatus()
+                    == ApplicationStatus.PROVIDER_REJECTED;
+
+            if (!finalDecision || application.isProviderDecisionRead()) {
+                continue;
+            }
+
+            Map<String, Object> item = new HashMap<>();
+
+            item.put("applicationId", application.getId());
+            item.put("propertyName",
+                    application.getProperty().getPropertyName());
+            item.put("status", application.getStatus().name());
+            item.put("providerRemarks",
+                    application.getProviderRemarks());
+            item.put("providerReviewedAt",
+                    application.getProviderReviewedAt());
+
+            item.put(
+                    "message",
+                    application.getStatus() == ApplicationStatus.APPROVED
+                            ? "Your room application has been approved by the Rental Provider."
+                            : "Your room application has been rejected by the Rental Provider."
+            );
+
+            notifications.add(item);
+        }
+
+        return notifications;
+    }
+
+    @Transactional
+public void markTenantNotificationRead(String tenantEmail, Long applicationId) {
+
+    if (tenantEmail == null || tenantEmail.isBlank()) {
+        throw new IllegalArgumentException(
+            "Tenant authentication is required."
+        );
+    }
+
+    RentalUser tenant = rentalRepository
+        .findByEmail(tenantEmail.trim().toLowerCase())
+        .orElseThrow(() -> new IllegalArgumentException(
+            "Tenant account not found."
+        ));
+
+    if (tenant.getRole() != RentalUser.RentalRole.TENANT
+            || tenant.getStatus() != RentalUser.RentalAccountStatus.ACTIVE) {
+        throw new IllegalStateException(
+            "You are not authorized to update notifications."
+        );
+    }
+
+    RentalApplication application = applicationRepository
+        .findById(applicationId)
+        .orElseThrow(() -> new IllegalArgumentException(
+            "Application not found."
+        ));
+
+    // Ensure the application belongs to this tenant
+    if (!application.getTenant().getId().equals(tenant.getId())) {
+        throw new IllegalStateException(
+            "You cannot update another tenant's notification."
+        );
+    }
+
+    // Only final provider decisions can be marked as read
+    if (application.getStatus() != ApplicationStatus.APPROVED
+            && application.getStatus() != ApplicationStatus.PROVIDER_REJECTED) {
+        throw new IllegalStateException(
+            "This application has no final provider decision."
+        );
+    }
+
+    application.setProviderDecisionRead(true);
+    applicationRepository.save(application);
+}
     // ==========================================
     // IMAGE VALIDATION
     // ==========================================
