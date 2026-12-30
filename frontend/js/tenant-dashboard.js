@@ -731,3 +731,23 @@ sectionLinks.forEach(link => {
     console.log("Tenant dashboard initialized successfully.");
 
 });
+
+
+// ==========================================
+// TENANT NOTIFICATION BELL
+// ==========================================
+
+const tenantNotificationBell =
+    document.getElementById("tenantNotificationBell");
+
+tenantNotificationBell?.addEventListener("click", () => {
+
+    const myRequestsLink = document.querySelector(
+        '.sidebar-nav [data-section="my-requests"]'
+    );
+
+    if (myRequestsLink) {
+        myRequestsLink.click();
+    }
+
+});

@@ -105,6 +105,139 @@ public class AdminRentalApplicationController {
 
     
 // =====================================================
+// ROOM APPROVAL - GET COMPLETE TENANT APPLICATION DETAILS
+// =====================================================
+
+@GetMapping("/rooms/{id}")
+@Transactional(readOnly = true)
+public ResponseEntity<?> getRoomApplicationDetails(
+        @PathVariable Long id) {
+
+    RentalApplication application =
+            rentalApplicationRepository.findById(id)
+                    .orElseThrow(() ->
+                            new IllegalArgumentException(
+                                    "Room application not found."
+                            )
+                    );
+
+    RentalProperty property = application.getProperty();
+
+    Map<String, Object> details = new LinkedHashMap<>();
+
+    // Tenant registered details (application snapshot)
+    details.put("id", application.getId());
+    details.put("tenantName", application.getApplicantName());
+    details.put("tenantEmail", application.getApplicantEmail());
+    details.put("tenantPhone", application.getApplicantPhone());
+    details.put("tenantType", application.getTenantType());
+    details.put("tenantAddress", application.getApplicantAddress());
+
+    // Property details
+    details.put("propertyId", property.getId());
+    details.put("propertyName", property.getPropertyName());
+    details.put("propertyType", property.getPropertyType());
+    details.put("propertyCity", property.getPropertyCity());
+    details.put("propertyState", property.getPropertyState());
+    details.put("bedrooms", property.getBedrooms());
+
+    // Application details
+    details.put("status", application.getStatus().name());
+    details.put("submittedAt", application.getSubmittedAt());
+    details.put("reviewedAt", application.getReviewedAt());
+    details.put("adminRemarks", application.getAdminRemarks());
+
+    // Secure document preview URLs
+    details.put(
+            "profilePhotoUrl",
+            "/api/admin/rental-applications/rooms/"
+                    + id + "/files/profile-photo"
+    );
+
+    details.put(
+            "identityDocumentUrl",
+            "/api/admin/rental-applications/rooms/"
+                    + id + "/files/identity-document"
+    );
+
+    return ResponseEntity.ok(details);
+}
+
+
+// =====================================================
+// ROOM APPROVAL - SECURE TENANT DOCUMENT PREVIEW
+// =====================================================
+
+@GetMapping("/rooms/{id}/files/{fileType}")
+@Transactional(readOnly = true)
+public ResponseEntity<Resource> viewTenantApplicationFile(
+        @PathVariable Long id,
+        @PathVariable String fileType) throws IOException {
+
+    RentalApplication application =
+            rentalApplicationRepository.findById(id)
+                    .orElseThrow(() ->
+                            new IllegalArgumentException(
+                                    "Room application not found."
+                            )
+                    );
+
+    String storedPath = switch (fileType) {
+
+        case "profile-photo" ->
+                application.getProfilePhotoPath();
+
+        case "identity-document" ->
+                application.getIdentityDocumentPath();
+
+        default ->
+                throw new IllegalArgumentException(
+                        "Invalid tenant document type."
+                );
+    };
+
+    if (storedPath == null || storedPath.isBlank()) {
+        return ResponseEntity.notFound().build();
+    }
+
+    Path uploadRoot = Paths.get(uploadDirectory)
+            .toAbsolutePath()
+            .normalize();
+
+    Path filePath = Paths.get(storedPath)
+            .toAbsolutePath()
+            .normalize();
+
+    // Prevent access outside the rental upload directory
+    if (!filePath.startsWith(uploadRoot)
+            || !Files.isRegularFile(filePath)) {
+
+        return ResponseEntity.notFound().build();
+    }
+
+    Resource resource = new FileSystemResource(filePath);
+
+    String contentType = Files.probeContentType(filePath);
+
+    MediaType mediaType = MediaType.APPLICATION_OCTET_STREAM;
+
+    if (contentType != null
+            && (
+            contentType.equalsIgnoreCase("image/jpeg")
+            || contentType.equalsIgnoreCase("image/png")
+            || contentType.equalsIgnoreCase("image/webp")
+            )) {
+
+        mediaType = MediaType.parseMediaType(contentType);
+    }
+
+    return ResponseEntity.ok()
+            .contentType(mediaType)
+            .header(HttpHeaders.CACHE_CONTROL, "no-store")
+            .body(resource);
+}
+
+// =====================================================
 // ROOM APPROVAL - APPROVE OR REJECT TENANT APPLICATION
 // =====================================================
 

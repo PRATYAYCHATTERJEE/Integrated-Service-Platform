@@ -540,18 +540,3 @@ if (rentalSession?.token) {
 }
 
 
-// ==========================================
-// PROVIDER NOTIFICATION BELL
-// ==========================================
-
-const notificationBell = document.getElementById(
-    "providerNotificationBell"
-);
-
-notificationBell?.addEventListener("click", () => {
-
-    showDashboardSection("room-approval");
-
-    history.replaceState(null, "", "#room-approval");
-
-});

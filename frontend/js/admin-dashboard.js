@@ -1907,38 +1907,367 @@ $("rentalApplicationsTableBody")?.addEventListener(
                         </span>
                     </td>
 
-                    <td class="action-cell">
+                   
+<td class="action-cell">
 
-                        ${application.status === "PENDING" ? `
-                            <button
-                                type="button"
-                                class="action-btn approve-btn"
-                                data-room-action="approve"
-                                data-id="${escapeHTML(application.id)}"
-                                title="Approve application">
-                                <i class="fa-solid fa-check"></i>
-                            </button>
+    <button
+        type="button"
+        class="action-btn view-btn"
+        data-room-action="view"
+        data-id="${escapeHTML(application.id)}"
+        title="View Tenant Details">
 
-                            <button
-                                type="button"
-                                class="action-btn reject-btn"
-                                data-room-action="reject"
-                                data-id="${escapeHTML(application.id)}"
-                                title="Reject application">
-                                <i class="fa-solid fa-xmark"></i>
-                            </button>
-                        ` : `
-                            <span class="document-unavailable">
-                                Reviewed
-                            </span>
-                        `}
+        <i class="fa-solid fa-eye"></i>
 
-                    </td>
+    </button>
+
+    ${application.status === "PENDING" ? `
+        <button
+            type="button"
+            class="action-btn approve-btn"
+            data-room-action="approve"
+            data-id="${escapeHTML(application.id)}"
+            title="Approve application">
+
+            <i class="fa-solid fa-check"></i>
+
+        </button>
+
+        <button
+            type="button"
+            class="action-btn reject-btn"
+            data-room-action="reject"
+            data-id="${escapeHTML(application.id)}"
+            title="Reject application">
+
+            <i class="fa-solid fa-xmark"></i>
+
+        </button>
+    ` : `
+        <span class="document-unavailable">
+            Reviewed
+        </span>
+    `}
+
+</td>
+
                 </tr>
             `;
 
         }).join("");
     }
+
+
+// =====================================================
+// ROOM APPLICATION - TENANT DETAILS MODAL
+// =====================================================
+
+function createRoomDetailsModal() {
+
+    if ($("roomDetailsModal")) return;
+
+    const modal = document.createElement("div");
+
+    modal.id = "roomDetailsModal";
+    modal.className = "application-modal";
+    modal.hidden = true;
+
+    modal.innerHTML = `
+        <div class="application-modal-overlay"
+             id="roomDetailsOverlay"></div>
+
+        <div class="application-modal-content">
+
+            <div class="application-modal-header">
+                <div>
+                    <h2>Tenant Application Details</h2>
+                    <p>Review registered tenant information.</p>
+                </div>
+
+                <button type="button"
+                        class="modal-close-btn"
+                        id="closeRoomDetails">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="application-modal-body"
+                 id="roomDetailsBody">
+
+                <div class="modal-loading">
+                    <i class="fa-solid fa-spinner fa-spin"></i>
+                    <p>Loading tenant details...</p>
+                </div>
+
+            </div>
+
+            <div class="application-modal-footer">
+                <button type="button"
+                        class="modal-close-footer"
+                        id="closeRoomDetailsFooter">
+                    Close
+                </button>
+            </div>
+
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    $("closeRoomDetails").addEventListener(
+        "click", closeRoomDetailsModal
+    );
+
+    $("closeRoomDetailsFooter").addEventListener(
+        "click", closeRoomDetailsModal
+    );
+
+    $("roomDetailsOverlay").addEventListener(
+        "click", closeRoomDetailsModal
+    );
+}
+
+
+function closeRoomDetailsModal() {
+
+    const modal = $("roomDetailsModal");
+["profileUrl", "identityUrl"].forEach(key => {
+    const url = modal.dataset[key];
+
+    if (url) URL.revokeObjectURL(url);
+});
+    if (modal) {
+        modal.hidden = true;
+    }
+
+    document.body.style.overflow = "";
+}
+
+
+// Fetch protected documents using the admin JWT
+async function fetchRoomDocument(url) {
+
+    const response = await fetch(url, {
+        headers: {
+            "Authorization": `Bearer ${adminSession.token}`
+        }
+    });
+
+    if (!response.ok) {
+        throw new Error("Unable to load tenant document.");
+    }
+
+    const blob = await response.blob();
+
+    return URL.createObjectURL(blob);
+}
+
+
+// Open complete tenant details
+async function viewRoomApplicationDetails(id) {
+
+    createRoomDetailsModal();
+
+    const modal = $("roomDetailsModal");
+    const body = $("roomDetailsBody");
+
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+
+    body.innerHTML = `
+        <div class="modal-loading">
+            <i class="fa-solid fa-spinner fa-spin"></i>
+            <p>Loading tenant details...</p>
+        </div>
+    `;
+
+    try {
+
+        const details = await apiRequest(
+            `${ROOM_APPLICATIONS_API_URL}/${id}`
+        );
+
+        const profileUrl = await fetchRoomDocument(
+            `http://localhost:8080${details.profilePhotoUrl}`
+        ).catch(() => null);
+
+        const identityUrl = await fetchRoomDocument(
+            `http://localhost:8080${details.identityDocumentUrl}`
+        ).catch(() => null);
+
+        const statusClass = {
+            PENDING: "pending",
+            APPROVED: "approved",
+            REJECTED: "rejected"
+        }[details.status] || "";
+
+        body.innerHTML = `
+
+            <div class="room-detail-profile">
+
+                <div class="room-detail-photo">
+                    ${
+                        profileUrl
+                        ? `<img src="${profileUrl}"
+                                alt="Tenant profile photograph">`
+                        : `<i class="fa-solid fa-user"></i>`
+                    }
+                </div>
+
+                <div>
+                    <h3>${escapeHTML(details.tenantName)}</h3>
+
+                    <span class="status-badge ${statusClass}">
+                        ${escapeHTML(details.status)}
+                    </span>
+                </div>
+
+            </div>
+
+            <div class="room-detail-section">
+
+                <h3>
+                    <i class="fa-solid fa-user"></i>
+                    Registered Tenant Details
+                </h3>
+
+                <div class="room-detail-grid">
+
+                    <div>
+                        <span>Full Name</span>
+                        <strong>${escapeHTML(details.tenantName)}</strong>
+                    </div>
+
+                    <div>
+                        <span>Email Address</span>
+                        <strong>${escapeHTML(details.tenantEmail)}</strong>
+                    </div>
+
+                    <div>
+                        <span>Phone Number</span>
+                        <strong>${escapeHTML(details.tenantPhone)}</strong>
+                    </div>
+
+                    <div>
+                        <span>Tenant Type</span>
+                        <strong>${escapeHTML(details.tenantType)}</strong>
+                    </div>
+
+                    <div class="full-width">
+                        <span>Residential Address</span>
+                        <strong>${escapeHTML(details.tenantAddress)}</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="room-detail-section">
+
+                <h3>
+                    <i class="fa-solid fa-house"></i>
+                    Property Details
+                </h3>
+
+                <div class="room-detail-grid">
+
+                    <div>
+                        <span>Property Name</span>
+                        <strong>${escapeHTML(details.propertyName)}</strong>
+                    </div>
+
+                    <div>
+                        <span>Property Type</span>
+                        <strong>${escapeHTML(details.propertyType)}</strong>
+                    </div>
+
+                    <div>
+                        <span>City</span>
+                        <strong>${escapeHTML(details.propertyCity)}</strong>
+                    </div>
+
+                    <div>
+                        <span>State</span>
+                        <strong>${escapeHTML(details.propertyState)}</strong>
+                    </div>
+
+                    <div>
+                        <span>Bedrooms</span>
+                        <strong>${escapeHTML(details.bedrooms)}</strong>
+                    </div>
+
+                    <div>
+                        <span>Application Date</span>
+                        <strong>
+                            ${escapeHTML(
+                                formatRoomApplicationDate(
+                                    details.submittedAt
+                                )
+                            )}
+                        </strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="room-detail-section">
+
+                <h3>
+                    <i class="fa-solid fa-file-shield"></i>
+                    Identity Document
+                </h3>
+
+                ${
+                    identityUrl
+                    ? `
+                        <a class="room-document-link"
+                           href="${identityUrl}"
+                           target="_blank"
+                           rel="noopener noreferrer">
+
+                            <i class="fa-solid fa-file-image"></i>
+                            View Identity Document
+                        </a>
+                    `
+                    : `
+                        <p class="document-unavailable">
+                            Identity document is unavailable.
+                        </p>
+                    `
+                }
+
+            </div>
+
+            ${
+                details.adminRemarks
+                ? `
+                    <div class="room-detail-section">
+                        <h3>Admin Remarks</h3>
+                        <p>${escapeHTML(details.adminRemarks)}</p>
+                    </div>
+                `
+                : ""
+            }
+
+        `;
+
+        // Keep object URLs available while the modal is open.
+        modal.dataset.profileUrl = profileUrl || "";
+        modal.dataset.identityUrl = identityUrl || "";
+
+    } catch (error) {
+
+        console.error("Tenant details error:", error);
+
+        body.innerHTML = `
+            <div class="empty-state">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <p>${escapeHTML(error.message)}</p>
+            </div>
+        `;
+    }
+}
 
 
     // =====================================================
@@ -2134,7 +2463,10 @@ $("rentalApplicationsTableBody")?.addEventListener(
                 alert("Room application ID is missing.");
                 return;
             }
-
+            if (action === "view") {
+    await viewRoomApplicationDetails(id);
+    return;
+}
             if (action === "approve") {
                 await reviewRoomApplication(id, "APPROVE");
             }
