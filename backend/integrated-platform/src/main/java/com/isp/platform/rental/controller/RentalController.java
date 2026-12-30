@@ -346,6 +346,115 @@ public class RentalController {
         }
     }
 
+    // ==========================================
+// PROVIDER - REVIEW ROOM APPLICATION
+// ==========================================
+
+@PatchMapping("/provider/room-applications/{id}/review")
+public ResponseEntity<?> reviewProviderRoomApplication(
+        @PathVariable Long id,
+        @RequestBody Map<String, String> request,
+        Authentication authentication) {
+
+    try {
+
+        // Only authenticated Rental Providers can review applications
+        if (authentication == null
+                || !authentication.getAuthorities()
+                .stream()
+                .anyMatch(authority ->
+                        authority.getAuthority()
+                                .equals("ROLE_RENTAL_PROVIDER"))) {
+
+            return errorResponse(
+                    HttpStatus.FORBIDDEN,
+                    "Access denied. Only Rental Providers can review room applications."
+            );
+        }
+
+        String decision = request.get("decision");
+        String remarks = request.get("remarks");
+
+        Map<String, Object> result =
+                rentalService.reviewProviderRoomApplication(
+                        authentication.getName(),
+                        id,
+                        decision,
+                        remarks
+                );
+
+        return ResponseEntity.ok(result);
+
+    } catch (IllegalArgumentException e) {
+
+        return errorResponse(
+                HttpStatus.BAD_REQUEST,
+                e.getMessage()
+        );
+
+    } catch (IllegalStateException e) {
+
+        return errorResponse(
+                HttpStatus.CONFLICT,
+                e.getMessage()
+        );
+    }
+}
+    // ==========================================
+    // PROVIDER - VIEW ROOM APPROVAL REQUESTS
+    // ==========================================
+
+    @GetMapping("/provider/room-applications")
+    public ResponseEntity<?> getProviderRoomApplications(
+            Authentication authentication) {
+
+        try {
+
+            if (authentication == null
+                    || !authentication.getAuthorities()
+                    .stream()
+                    .anyMatch(authority ->
+                            authority.getAuthority()
+                                    .equals("ROLE_RENTAL_PROVIDER"))) {
+
+                return errorResponse(
+                        HttpStatus.FORBIDDEN,
+                        "Only authenticated Rental Providers can access room applications."
+                );
+            }
+
+            List<Map<String, Object>> applications =
+                    rentalService.getProviderRoomApplications(
+                            authentication.getName()
+                    );
+
+            Map<String, Object> response = new HashMap<>();
+
+            response.put("success", true);
+            response.put(
+                    "message",
+                    "Room applications loaded successfully."
+            );
+            response.put("totalApplications", applications.size());
+            response.put("applications", applications);
+
+            return ResponseEntity.ok(response);
+
+        } catch (IllegalArgumentException e) {
+
+            return errorResponse(
+                    HttpStatus.NOT_FOUND,
+                    e.getMessage()
+            );
+
+        } catch (IllegalStateException e) {
+
+            return errorResponse(
+                    HttpStatus.FORBIDDEN,
+                    e.getMessage()
+            );
+        }
+    }
 
     // ==========================================
     // TENANT - BROWSE APPROVED PROPERTIES

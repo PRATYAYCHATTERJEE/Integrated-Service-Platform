@@ -539,6 +539,214 @@ public class RentalService {
         return response;
     }
 
+    
+    // ==========================================
+    // PROVIDER - FETCH TENANT ROOM APPLICATIONS
+    // ==========================================
+
+    @Transactional(readOnly = true)
+    public List<Map<String, Object>> getProviderRoomApplications(
+            String providerEmail) {
+
+        if (providerEmail == null || providerEmail.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Provider authentication is required.");
+        }
+
+        RentalUser provider = rentalRepository
+                .findByEmail(providerEmail.trim().toLowerCase())
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Rental provider account not found."));
+
+        if (provider.getRole()
+                != RentalUser.RentalRole.RENTAL_PROVIDER
+                || provider.getStatus()
+                != RentalUser.RentalAccountStatus.ACTIVE) {
+
+            throw new IllegalStateException(
+                    "You are not authorized to access room applications.");
+        }
+
+        List<RentalApplication> applications =
+                applicationRepository
+                        .findByProperty_Provider_EmailAndStatusOrderBySubmittedAtDesc(
+                                provider.getEmail(),
+                                ApplicationStatus.PENDING_PROVIDER
+                        );
+
+        List<Map<String, Object>> result = new ArrayList<>();
+
+        for (RentalApplication application : applications) {
+
+            RentalProperty property = application.getProperty();
+
+            Map<String, Object> item = new HashMap<>();
+
+            item.put("applicationId", application.getId());
+
+            // Tenant details
+            item.put("tenantName", application.getApplicantName());
+            item.put("tenantEmail", application.getApplicantEmail());
+            item.put("tenantPhone", application.getApplicantPhone());
+            item.put("tenantType", application.getTenantType());
+            item.put("tenantAddress", application.getApplicantAddress());
+
+            item.put("hasProfilePhoto",
+                    application.getProfilePhotoPath() != null);
+
+            item.put("hasIdentityDocument",
+                    application.getIdentityDocumentPath() != null);
+
+            // Property details
+            item.put("propertyId", property.getId());
+            item.put("propertyName", property.getPropertyName());
+            item.put("propertyCity", property.getPropertyCity());
+            item.put("propertyState", property.getPropertyState());
+
+            item.put("submittedAt", application.getSubmittedAt());
+            item.put("status", application.getStatus().name());
+
+            result.add(item);
+        }
+
+        return result;
+    }
+
+
+
+    // ==========================================
+    // PROVIDER - FINAL ROOM APPLICATION REVIEW
+    // ==========================================
+
+    public Map<String, Object> reviewProviderRoomApplication(
+            String providerEmail,
+            Long applicationId,
+            String decision,
+            String remarks) {
+
+        if (providerEmail == null || providerEmail.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Provider authentication is required."
+            );
+        }
+
+        RentalUser provider = rentalRepository
+                .findByEmail(providerEmail.trim().toLowerCase())
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Rental provider account not found."
+                        )
+                );
+
+        if (provider.getRole()
+                != RentalUser.RentalRole.RENTAL_PROVIDER
+                || provider.getStatus()
+                != RentalUser.RentalAccountStatus.ACTIVE) {
+
+            throw new IllegalStateException(
+                    "You are not authorized to review room applications."
+            );
+        }
+
+        RentalApplication application =
+                applicationRepository.findById(applicationId)
+                        .orElseThrow(() ->
+                                new IllegalArgumentException(
+                                        "Room application not found."
+                                )
+                        );
+
+        // Verify that this property belongs to the logged-in provider
+        RentalProperty property = application.getProperty();
+
+        if (property.getProvider() == null
+                || !property.getProvider().getEmail()
+                        .equalsIgnoreCase(provider.getEmail())) {
+
+            throw new IllegalStateException(
+                    "You are not authorized to review this application."
+            );
+        }
+
+        // Only admin-approved applications can be reviewed
+        if (application.getStatus()
+                != ApplicationStatus.PENDING_PROVIDER) {
+
+            throw new IllegalStateException(
+                    "This application is not waiting for provider approval."
+            );
+        }
+
+        if (decision == null || decision.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Please select an approval decision."
+            );
+        }
+
+        String normalizedDecision =
+                decision.trim().toUpperCase();
+
+        if (!normalizedDecision.equals("APPROVE")
+                && !normalizedDecision.equals("REJECT")) {
+
+            throw new IllegalArgumentException(
+                    "Invalid approval decision."
+            );
+        }
+
+        if (normalizedDecision.equals("REJECT")
+                && (remarks == null || remarks.isBlank())) {
+
+            throw new IllegalArgumentException(
+                    "Please provide a reason for rejecting this tenant."
+            );
+        }
+
+        if (normalizedDecision.equals("APPROVE")) {
+
+            application.setStatus(
+                    ApplicationStatus.APPROVED
+            );
+
+        } else {
+
+            application.setStatus(
+                    ApplicationStatus.PROVIDER_REJECTED
+            );
+        }
+
+        application.setProviderRemarks(
+                remarks == null ? "" : remarks.trim()
+        );
+
+        application.setProviderReviewedAt(
+                java.time.LocalDateTime.now()
+        );
+
+        applicationRepository.save(application);
+
+        Map<String, Object> response = new HashMap<>();
+
+        response.put("success", true);
+        response.put(
+                "applicationId",
+                application.getId()
+        );
+        response.put(
+                "status",
+                application.getStatus().name()
+        );
+        response.put(
+                "message",
+                normalizedDecision.equals("APPROVE")
+                        ? "Tenant approved successfully."
+                        : "Tenant application rejected."
+        );
+
+        return response;
+    }
+
     // ==========================================
     // IMAGE VALIDATION
     // ==========================================

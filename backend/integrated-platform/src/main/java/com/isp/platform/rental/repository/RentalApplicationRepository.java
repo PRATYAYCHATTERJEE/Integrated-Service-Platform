@@ -28,4 +28,11 @@ public interface RentalApplicationRepository
             Long tenantId,
             Long propertyId
     );
+
+    // Find applications for properties owned by a particular provider
+    List<RentalApplication>
+            findByProperty_Provider_EmailAndStatusOrderBySubmittedAtDesc(
+                    String providerEmail,
+                    ApplicationStatus status
+            );
 }
