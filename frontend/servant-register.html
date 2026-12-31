@@ -1,0 +1,414 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Domestic Worker Registration | ServiceHub</title>
+
+    <link rel="stylesheet" href="css/servant-register.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+
+<body>
+
+    <main class="register-container">
+
+        <!-- LEFT VISUAL SECTION -->
+        <section class="register-visual">
+
+            <div class="visual-overlay"></div>
+
+            <div class="visual-content">
+
+                <a href="index.html" class="brand-logo">
+                    <i class="fa-solid fa-house-chimney-user"></i>
+                    ServiceHub
+                </a>
+
+                <div class="visual-text">
+
+                    <span class="visual-tag">DOMESTIC WORKER NETWORK</span>
+
+                    <h1>
+                        Your Skills.<br>
+                        Your Opportunity.
+                    </h1>
+
+                    <p>
+                        Connect with households, showcase your skills and
+                        discover meaningful work opportunities through ServiceHub.
+                    </p>
+
+                    <div class="visual-features">
+
+                        <div class="visual-feature">
+                            <i class="fa-solid fa-shield-halved"></i>
+                            <span>Trusted Connections</span>
+                        </div>
+
+                        <div class="visual-feature">
+                            <i class="fa-solid fa-briefcase"></i>
+                            <span>Work Opportunities</span>
+                        </div>
+
+                        <div class="visual-feature">
+                            <i class="fa-solid fa-user-check"></i>
+                            <span>Your Professional Profile</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="visual-footer">
+                    © 2026 ServiceHub. All rights reserved.
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- REGISTRATION FORM SECTION -->
+        <section class="register-form-section">
+
+            <div class="register-form-wrapper">
+
+                <a href="domestic-login.html" class="back-link">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    Back to Login
+                </a>
+
+                <div class="register-heading">
+
+                    <span class="section-label">JOIN SERVICEHUB</span>
+
+                    <h2>Worker Registration</h2>
+
+                    <p>
+                        Create your account and tell us about your skills
+                        and experience.
+                    </p>
+
+                </div>
+
+
+                <form id="servantRegisterForm">
+
+                    <!-- PERSONAL INFORMATION -->
+                    <div class="form-title">
+                        <h3>Personal Information</h3>
+                        <p>Enter your basic details.</p>
+                    </div>
+
+                    <div class="form-grid">
+
+                        <div class="form-group full-width">
+                            <label for="fullName">Full Name *</label>
+
+                            <input type="text"
+                                id="fullName"
+                                name="fullName"
+                                placeholder="Enter your full name"
+                                required>
+                        </div>
+
+
+                        <div class="form-group">
+                            <label for="email">Email Address *</label>
+
+                            <input type="email"
+                                id="email"
+                                name="email"
+                                placeholder="example@email.com"
+                                required>
+                        </div>
+
+
+                        <div class="form-group">
+                            <label for="phone">Phone Number *</label>
+
+                            <input type="tel"
+                                id="phone"
+                                name="phone"
+                                placeholder="10-digit mobile number"
+                                pattern="[0-9]{10}"
+                                maxlength="10"
+                                required>
+                        </div>
+
+
+                        <div class="form-group">
+                            <label for="dateOfBirth">Date of Birth *</label>
+
+                            <input type="date"
+                                id="dateOfBirth"
+                                name="dateOfBirth"
+                                required>
+                        </div>
+
+
+                        <div class="form-group">
+                            <label for="gender">Gender *</label>
+
+                            <select id="gender" name="gender" required>
+                                <option value="">Select gender</option>
+                                <option value="MALE">Male</option>
+                                <option value="FEMALE">Female</option>
+                                <option value="OTHER">Other</option>
+                            </select>
+                        </div>
+
+
+                        <div class="form-group full-width">
+                            <label for="profilePhoto">Profile Photo</label>
+
+                            <input type="file"
+                                id="profilePhoto"
+                                name="profilePhoto"
+                                accept="image/*">
+                        </div>
+
+                    </div>
+
+
+                    <!-- WORK INFORMATION -->
+                    <div class="form-title section-spacing">
+                        <h3>Work Information</h3>
+                        <p>Tell households about your work capabilities.</p>
+                    </div>
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="experience">Work Experience *</label>
+
+                            <select id="experience" name="experience" required>
+                                <option value="">Select experience</option>
+                                <option value="FRESHER">Fresher</option>
+                                <option value="LESS_THAN_1_YEAR">Less than 1 year</option>
+                                <option value="1_TO_3_YEARS">1–3 years</option>
+                                <option value="3_TO_5_YEARS">3–5 years</option>
+                                <option value="MORE_THAN_5_YEARS">More than 5 years</option>
+                            </select>
+                        </div>
+
+
+                        <div class="form-group">
+                            <label for="availability">Availability *</label>
+
+                            <select id="availability" name="availability" required>
+                                <option value="">Select availability</option>
+                                <option value="FULL_TIME">Full Time</option>
+                                <option value="PART_TIME">Part Time</option>
+                                <option value="BOTH">Both</option>
+                            </select>
+                        </div>
+
+
+                        <div class="form-group full-width">
+                            <label for="services">Primary Service *</label>
+
+                            <select id="services" name="services" required>
+                                <option value="">Select your primary service</option>
+                                <option value="HOUSE_CLEANING">House Cleaning</option>
+                                <option value="COOKING">Cooking</option>
+                                <option value="BABY_CARE">Baby Care</option>
+                                <option value="ELDERLY_CARE">Elderly Care</option>
+                                <option value="DISH_WASHING">Dish Washing</option>
+                                <option value="LAUNDRY">Laundry</option>
+                                <option value="MULTIPLE_SERVICES">Multiple Services</option>
+                            </select>
+                        </div>
+
+
+                        <div class="form-group full-width">
+                            <label for="otherSkills">Additional Skills</label>
+
+                            <textarea id="otherSkills"
+                                name="otherSkills"
+                                rows="3"
+                                placeholder="Mention any additional skills you have..."></textarea>
+                        </div>
+
+                    </div>
+
+
+                    <!-- ADDRESS INFORMATION -->
+                    <div class="form-title section-spacing">
+                        <h3>Address Information</h3>
+                        <p>Enter your current residential address.</p>
+                    </div>
+
+                    <div class="form-grid">
+
+                        <div class="form-group full-width">
+                            <label for="address">Complete Address *</label>
+
+                            <textarea id="address"
+                                name="address"
+                                rows="3"
+                                placeholder="House number, street, locality..."
+                                required></textarea>
+                        </div>
+
+
+                        <div class="form-group">
+                            <label for="city">City *</label>
+
+                            <input type="text"
+                                id="city"
+                                name="city"
+                                placeholder="Enter your city"
+                                required>
+                        </div>
+
+
+                        <div class="form-group">
+                            <label for="state">State *</label>
+
+                            <input type="text"
+                                id="state"
+                                name="state"
+                                placeholder="Enter your state"
+                                required>
+                        </div>
+
+
+                        <div class="form-group">
+                            <label for="pincode">PIN Code *</label>
+
+                            <input type="text"
+                                id="pincode"
+                                name="pincode"
+                                placeholder="6-digit PIN code"
+                                pattern="[0-9]{6}"
+                                maxlength="6"
+                                required>
+                        </div>
+
+                    </div>
+
+
+                    <!-- ACCOUNT SECURITY -->
+                    <div class="form-title section-spacing">
+                        <h3>Account Security</h3>
+                        <p>Create a secure password for your account.</p>
+                    </div>
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="password">Password *</label>
+
+                            <div class="password-wrapper">
+
+                                <input type="password"
+                                    id="password"
+                                    name="password"
+                                    placeholder="Create password"
+                                    minlength="8"
+                                    required>
+
+                                <button type="button"
+                                    class="password-toggle"
+                                    data-target="password"
+                                    aria-label="Show password">
+
+                                    <i class="fa-regular fa-eye"></i>
+
+                                </button>
+
+                            </div>
+                        </div>
+
+
+                        <div class="form-group">
+                            <label for="confirmPassword">Confirm Password *</label>
+
+                            <div class="password-wrapper">
+
+                                <input type="password"
+                                    id="confirmPassword"
+                                    name="confirmPassword"
+                                    placeholder="Confirm password"
+                                    minlength="8"
+                                    required>
+
+                                <button type="button"
+                                    class="password-toggle"
+                                    data-target="confirmPassword"
+                                    aria-label="Show password">
+
+                                    <i class="fa-regular fa-eye"></i>
+
+                                </button>
+
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <!-- TERMS -->
+                    <div class="terms-wrapper">
+
+                        <input type="checkbox"
+                            id="terms"
+                            name="terms"
+                            required>
+
+                        <label for="terms">
+                            I agree to the Terms & Conditions and Privacy Policy.
+                        </label>
+
+                    </div>
+
+
+                    <div id="registerMessage" class="register-message"></div>
+
+
+                    <button type="submit" class="register-btn">
+
+                        Create Worker Account
+
+                        <i class="fa-solid fa-arrow-right"></i>
+
+                    </button>
+
+                </form>
+
+
+                <p class="login-redirect">
+                    Already have an account?
+                    <a href="domestic-login.html">Sign In</a>
+                </p>
+
+                <p class="owner-redirect">
+                    Looking to hire domestic help?
+                    <a href="household-owner-register.html">Register as Household Owner</a>
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <script src="js/servant-register.js"></script>
+
+</body>
+
+</html>
