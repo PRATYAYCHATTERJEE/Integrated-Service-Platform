@@ -1,0 +1,270 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Domestic Help Login | ServiceHub</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- Domestic Login CSS -->
+    <link rel="stylesheet" href="css/domestic-login.css">
+</head>
+
+<body>
+
+    <main class="login-container">
+
+        <!-- LEFT VISUAL SECTION -->
+        <section class="login-visual">
+
+            <div class="visual-overlay"></div>
+
+            <div class="visual-content">
+
+                <a href="index.html" class="brand">
+                    <i class="fa-solid fa-layer-group"></i>
+                    ServiceHub
+                </a>
+
+                <div class="visual-text">
+
+                    <span class="eyebrow">SERVICEHUB DOMESTIC HELP</span>
+
+                    <h1>
+                        A Helping Hand.
+                        <br>
+                        A Happier Home.
+                    </h1>
+
+                    <p>
+                        Connect households with reliable domestic
+                        workers and discover meaningful work
+                        opportunities through ServiceHub.
+                    </p>
+
+                    <div class="visual-benefits">
+
+                        <div>
+                            <i class="fa-solid fa-user-shield"></i>
+                            <span>Trusted connections</span>
+                        </div>
+
+                        <div>
+                            <i class="fa-solid fa-handshake"></i>
+                            <span>Easy communication</span>
+                        </div>
+
+                        <div>
+                            <i class="fa-solid fa-house-heart"></i>
+                            <span>Better household support</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="visual-footer">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    Connecting people. Making everyday life easier.
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- RIGHT LOGIN SECTION -->
+        <section class="login-form-section">
+
+            <div class="form-wrapper">
+
+                <a href="index.html" class="mobile-brand">
+                    <i class="fa-solid fa-layer-group"></i>
+                    ServiceHub
+                </a>
+
+                <div class="form-heading">
+
+                    <span class="eyebrow">WELCOME BACK</span>
+
+                    <h2>Sign in to your account</h2>
+
+                    <p>
+                        Select your account type to continue.
+                    </p>
+
+                </div>
+
+
+                <!-- ACCOUNT TYPE TABS -->
+                <div class="role-selector">
+
+                    <button
+                        type="button"
+                        class="role-option active"
+                        data-role="DOMESTIC_WORKER">
+
+                        <i class="fa-solid fa-user-tie"></i>
+
+                        <span>Domestic Worker</span>
+
+                    </button>
+
+                    <button
+                        type="button"
+                        class="role-option"
+                        data-role="HOUSEHOLD_OWNER">
+
+                        <i class="fa-solid fa-house-user"></i>
+
+                        <span>Household Owner</span>
+
+                    </button>
+
+                </div>
+
+
+                <!-- LOGIN FORM -->
+                <form id="domesticLoginForm">
+
+                    <div class="input-group">
+
+                        <label for="email">Email Address</label>
+
+                        <div class="input-wrapper">
+
+                            <i class="fa-regular fa-envelope"></i>
+
+                            <input
+                                type="email"
+                                id="email"
+                                placeholder="Enter your email address"
+                                autocomplete="email"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="input-group">
+
+                        <label for="password">Password</label>
+
+                        <div class="input-wrapper">
+
+                            <i class="fa-solid fa-lock"></i>
+
+                            <input
+                                type="password"
+                                id="password"
+                                placeholder="Enter your password"
+                                autocomplete="current-password"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="password-toggle"
+                                id="togglePassword"
+                                aria-label="Show password">
+
+                                <i class="fa-regular fa-eye"></i>
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="form-options">
+
+                        <label class="remember-option">
+
+                            <input
+                                type="checkbox"
+                                id="rememberMe"
+                            >
+
+                            <span>Remember me</span>
+
+                        </label>
+
+                        <a href="#" id="forgotPasswordLink">
+                            Forgot password?
+                        </a>
+
+                    </div>
+
+
+                    <p
+                        id="loginMessage"
+                        class="login-message"
+                        role="status"
+                        aria-live="polite">
+                    </p>
+
+
+                    <button
+                        type="submit"
+                        class="login-button"
+                        id="loginButton">
+
+                        <span>Sign In</span>
+
+                        <i class="fa-solid fa-arrow-right"></i>
+
+                    </button>
+
+                </form>
+
+
+                <!-- REGISTER LINK -->
+                <div class="signup-link">
+
+                    Don't have an account?
+
+                    <a href="domestic-register.html">
+                        Create an account
+                    </a>
+
+                </div>
+
+
+                <!-- BACK HOME -->
+                <div class="back-link">
+
+                    <a href="index.html">
+
+                        <i class="fa-solid fa-arrow-left"></i>
+
+                        Back to ServiceHub
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- Domestic Login JavaScript -->
+    <script src="js/domestic-login.js"></script>
+
+</body>
+</html>
