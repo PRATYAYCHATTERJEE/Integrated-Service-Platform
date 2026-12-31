@@ -27,6 +27,8 @@ body {
     min-height: 100vh;
 }
 
+/* MAIN LAYOUT */
+
 .registration-container {
     min-height: 100vh;
     display: grid;
@@ -133,7 +135,6 @@ body {
     letter-spacing: 0.5px;
 }
 
-
 /* RIGHT FORM SECTION */
 
 .registration-form-section {
@@ -179,7 +180,6 @@ body {
     line-height: 1.7;
 }
 
-
 /* FORM SECTIONS */
 
 .form-section {
@@ -213,7 +213,7 @@ body {
     grid-column: 1 / -1;
 }
 
-.form-group label {
+.form-group > label {
     font-size: 13px;
     font-weight: 700;
     color: #344b48;
@@ -259,6 +259,69 @@ body {
     line-height: 1.5;
 }
 
+/* WORKER TYPE SELECTION */
+
+.field-description {
+    margin-top: -2px;
+    margin-bottom: 8px;
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.worker-type-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 5px;
+}
+
+.worker-type-option {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 55px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--white);
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.worker-type-option:hover {
+    border-color: var(--primary);
+    background: #f0fdfa;
+    transform: translateY(-2px);
+}
+
+.worker-type-option:has(input:checked) {
+    border-color: var(--primary);
+    background: #ecfdf5;
+    box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.10);
+}
+
+.worker-type-option input {
+    width: 17px;
+    height: 17px;
+    min-height: auto;
+    flex-shrink: 0;
+    padding: 0;
+    accent-color: var(--primary);
+    cursor: pointer;
+}
+
+.worker-type-option span {
+    color: #344b48;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.worker-type-option:has(input:checked) span {
+    color: var(--primary-dark);
+}
 
 /* FILE INPUT */
 
@@ -278,7 +341,6 @@ body {
     font-weight: 700;
     cursor: pointer;
 }
-
 
 /* PASSWORD */
 
@@ -307,7 +369,6 @@ body {
 .password-toggle:hover {
     color: var(--primary);
 }
-
 
 /* TERMS AND CONDITIONS */
 
@@ -347,7 +408,6 @@ body {
 .worker-redirect a:hover {
     text-decoration: underline;
 }
-
 
 /* REGISTER BUTTON */
 
@@ -393,7 +453,6 @@ body {
     font-size: 20px;
 }
 
-
 /* MESSAGES */
 
 .form-message {
@@ -419,7 +478,6 @@ body {
     border: 1px solid #fecaca;
 }
 
-
 /* REDIRECT LINKS */
 
 .login-redirect,
@@ -435,10 +493,9 @@ body {
     margin-top: 12px;
 }
 
-
 /* RESPONSIVE DESIGN */
 
-@media (max-width: 1050px) {
+@media (max-width: 1100px) {
     .registration-container {
         grid-template-columns: 0.75fr 1.25fr;
     }
@@ -453,6 +510,10 @@ body {
 
     .form-header h2 {
         font-size: 31px;
+    }
+
+    .worker-type-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
@@ -526,6 +587,20 @@ body {
         grid-column: auto;
     }
 
+    .worker-type-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+    }
+
+    .worker-type-option {
+        padding: 10px;
+        min-height: 50px;
+    }
+
+    .worker-type-option span {
+        font-size: 11px;
+    }
+
     .registration-form-section {
         padding: 30px 16px 40px;
     }
@@ -536,5 +611,11 @@ body {
 
     .form-section h3 {
         font-size: 17px;
+    }
+}
+
+@media (max-width: 350px) {
+    .worker-type-grid {
+        grid-template-columns: 1fr;
     }
 }
