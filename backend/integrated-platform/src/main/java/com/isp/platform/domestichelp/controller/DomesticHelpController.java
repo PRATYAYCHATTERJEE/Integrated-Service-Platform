@@ -199,6 +199,23 @@ public class DomesticHelpController {
     }
 
     // ==========================================
+    // ADMIN - GET DOMESTIC WORKER APPLICATIONS
+    // ==========================================
+
+    @GetMapping("/admin/workers")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> getWorkerApplications() {
+
+        java.util.List<Map<String, Object>> workers =
+                domesticHelpService.getWorkerApplications()
+                        .stream()
+                        .map(this::createUserResponse)
+                        .toList();
+
+        return ResponseEntity.ok(workers);
+    }
+
+    // ==========================================
     // ADMIN - REVIEW WORKER APPLICATION
     // ==========================================
 
