@@ -9,6 +9,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const ADMISSIONS_API_URL = "http://localhost:8080/api/admin/admissions";
     const RENTAL_API_URL = "http://localhost:8080/api/admin/rental-applications";
     const ROOM_APPLICATIONS_API_URL = `${RENTAL_API_URL}/rooms`;
+    const SERVANT_APPLICATIONS_API_URL =
+        "http://localhost:8080/api/domestic-help/admin/workers";
 
     const $ = (id) => document.getElementById(id);
 
@@ -16,6 +18,8 @@ document.addEventListener("DOMContentLoaded", () => {
     let admissions = [];
     let rentalApplications = [];
     let roomApplications = [];
+    let servantApplications = [];
+    let isLoadingServantApplications = false;
 let isLoadingRoomApplications = false;
 let isLoadingRentals = false;
     let adminSession = null;
@@ -2478,6 +2482,263 @@ async function viewRoomApplicationDetails(id) {
     );
 
     // =====================================================
+    // DOMESTIC WORKER / SERVANT APPROVAL
+    // =====================================================
+
+    function formatServantApplicationDate(value) {
+        if (!value) return "N/A";
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) return "N/A";
+
+        return date.toLocaleDateString("en-IN", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric"
+        });
+    }
+
+    function renderServantApplications() {
+        const tableBody = $("servantApplicationsTableBody");
+        if (!tableBody) return;
+
+        const searchValue =
+            $("servantApplicationSearch")?.value.toLowerCase().trim() || "";
+
+        const selectedStatus =
+            $("servantApplicationStatusFilter")?.value || "ALL";
+
+        const filtered = servantApplications.filter(worker => {
+            const name = (worker.fullName || "").toLowerCase();
+            const email = (worker.email || "").toLowerCase();
+            const phone = (worker.phone || "").toLowerCase();
+            const service = (worker.primaryService || "").toLowerCase();
+            const location = [worker.city, worker.state]
+                .filter(Boolean)
+                .join(" ")
+                .toLowerCase();
+
+            const matchesSearch =
+                name.includes(searchValue) ||
+                email.includes(searchValue) ||
+                phone.includes(searchValue) ||
+                service.includes(searchValue) ||
+                location.includes(searchValue);
+
+            const matchesStatus =
+                selectedStatus === "ALL" ||
+                worker.status === selectedStatus;
+
+            return matchesSearch && matchesStatus;
+        });
+
+        if (filtered.length === 0) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="9" class="empty-state">
+                        <i class="fa-solid fa-folder-open"></i>
+                        <p>No Domestic Worker applications found.</p>
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        tableBody.innerHTML = filtered.map(worker => {
+            const statusClass = {
+                PENDING: "pending",
+                ACTIVE: "active",
+                REJECTED: "rejected"
+            }[worker.status] || "";
+
+            const experience = Number(worker.experienceYears) === 0
+                ? "Fresher"
+                : `${escapeHTML(worker.experienceYears ?? "N/A")} years`;
+
+            return `
+                <tr>
+                    <td>
+                        <strong class="worker-name">
+                            ${escapeHTML(worker.fullName)}
+                        </strong>
+                    </td>
+                    <td>${escapeHTML(worker.email)}</td>
+                    <td>${escapeHTML(worker.phone)}</td>
+                    <td>${escapeHTML(worker.primaryService || "N/A")}</td>
+                    <td>${experience}</td>
+                    <td class="worker-location">
+                        ${escapeHTML([worker.city, worker.state].filter(Boolean).join(", ") || "N/A")}
+                    </td>
+                    <td>${escapeHTML(formatServantApplicationDate(worker.createdAt))}</td>
+                    <td>
+                        <span class="status-badge ${statusClass}">
+                            ${escapeHTML(worker.status)}
+                        </span>
+                    </td>
+                    <td class="action-cell">
+                        ${worker.status === "PENDING" ? `
+                            <button type="button"
+                                    class="action-btn approve-btn"
+                                    data-servant-action="approve"
+                                    data-id="${escapeHTML(worker.id)}"
+                                    title="Approve worker">
+                                <i class="fa-solid fa-check"></i>
+                            </button>
+                            <button type="button"
+                                    class="action-btn reject-btn"
+                                    data-servant-action="reject"
+                                    data-id="${escapeHTML(worker.id)}"
+                                    title="Reject worker">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        ` : `
+                            <span class="document-unavailable">Reviewed</span>
+                        `}
+                    </td>
+                </tr>
+            `;
+        }).join("");
+    }
+
+    async function loadServantApplications() {
+        if (isLoadingServantApplications) return;
+
+        isLoadingServantApplications = true;
+        const tableBody = $("servantApplicationsTableBody");
+
+        if (tableBody) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="9" class="empty-state">
+                        <i class="fa-solid fa-spinner fa-spin"></i>
+                        <p>Loading Domestic Worker applications...</p>
+                    </td>
+                </tr>
+            `;
+        }
+
+        try {
+            const data = await apiRequest(SERVANT_APPLICATIONS_API_URL);
+
+            if (!Array.isArray(data)) {
+                throw new Error("Unexpected Domestic Worker application data received.");
+            }
+
+            servantApplications = data;
+
+            const pendingCount = servantApplications.filter(
+                worker => worker.status === "PENDING"
+            ).length;
+
+            if ($("pendingServantCount")) {
+                $("pendingServantCount").textContent = pendingCount;
+            }
+
+            renderServantApplications();
+        } catch (error) {
+            console.error("Domestic Worker application loading error:", error);
+
+            if (tableBody) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="9" class="empty-state">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            <p>${escapeHTML(error.message)}</p>
+                        </td>
+                    </tr>
+                `;
+            }
+
+            if (
+                error.message.includes("session") ||
+                error.message.includes("authorized")
+            ) {
+                clearSession();
+                window.location.replace("admin-login.html");
+            }
+        } finally {
+            isLoadingServantApplications = false;
+        }
+    }
+
+    async function reviewServantApplication(id, decision) {
+        let remarks = "";
+
+        if (decision === "REJECT") {
+            remarks = prompt(
+                "Please enter the reason for rejecting this Domestic Worker application:"
+            );
+
+            if (remarks === null) return;
+
+            if (!remarks.trim()) {
+                alert("A rejection reason is required.");
+                return;
+            }
+        } else {
+            if (!confirm("Are you sure you want to approve this Domestic Worker?")) {
+                return;
+            }
+
+            remarks = "Domestic Worker application approved by admin.";
+        }
+
+        try {
+            const result = await apiRequest(
+                `${SERVANT_APPLICATIONS_API_URL}/${id}/review`,
+                {
+                    method: "PATCH",
+                    body: JSON.stringify({ decision, remarks })
+                }
+            );
+
+            alert(result.message || "Domestic Worker application reviewed successfully.");
+            await loadServantApplications();
+        } catch (error) {
+            console.error("Domestic Worker review error:", error);
+            alert(error.message || "Unable to review Domestic Worker application.");
+        }
+    }
+
+    $("servantApplicationSearch")?.addEventListener(
+        "input",
+        renderServantApplications
+    );
+
+    $("servantApplicationStatusFilter")?.addEventListener(
+        "change",
+        renderServantApplications
+    );
+
+    $("refreshServantApplications")?.addEventListener(
+        "click",
+        loadServantApplications
+    );
+
+    $("servantApplicationsTableBody")?.addEventListener(
+        "click",
+        async event => {
+            const button = event.target.closest("button[data-servant-action]");
+            if (!button) return;
+
+            const id = button.dataset.id;
+            const action = button.dataset.servantAction;
+
+            if (!id) {
+                alert("Domestic Worker application ID is missing.");
+                return;
+            }
+
+            if (action === "approve") {
+                await reviewServantApplication(id, "APPROVE");
+            } else if (action === "reject") {
+                await reviewServantApplication(id, "REJECT");
+            }
+        }
+    );
+
+    // =====================================================
     // 24. INITIAL DASHBOARD LOAD
     // =====================================================
 
@@ -2487,4 +2748,5 @@ async function viewRoomApplicationDetails(id) {
     loadAdmissions();
     loadRentalApplications();
     loadRoomApplications();
+    loadServantApplications();
 });
