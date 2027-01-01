@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Domestic Worker Dashboard | ServiceHub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="css/domestic-worker-dashboard.css">
+</head>
+<body>
+    <div class="worker-layout">
+        <aside class="worker-sidebar" id="workerSidebar">
+            <a class="brand" href="index.html"><i class="fa-solid fa-layer-group"></i> ServiceHub</a>
+
+            <div class="sidebar-profile">
+                <div class="avatar avatar-small" id="sidebarAvatar">DW</div>
+                <div>
+                    <strong id="sidebarWorkerName">Domestic Worker</strong>
+                    <span>Worker Account</span>
+                </div>
+            </div>
+
+            <p class="sidebar-label">WORKSPACE</p>
+            <nav class="worker-nav">
+                <a href="#overview" class="active"><i class="fa-solid fa-grid-2"></i><span>Overview</span></a>
+                <a href="#my-profile"><i class="fa-regular fa-user"></i><span>My Profile</span></a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="help-card">
+                    <i class="fa-regular fa-circle-question"></i>
+                    <strong>Need help?</strong>
+                    <span>Support features will be available here soon.</span>
+                </div>
+                <button type="button" class="logout-button" id="workerLogout">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Sign Out
+                </button>
+            </div>
+        </aside>
+
+        <main class="worker-main">
+            <header class="worker-topbar">
+                <button class="mobile-menu" id="mobileMenu" aria-label="Toggle menu"><i class="fa-solid fa-bars"></i></button>
+                <div>
+                    <h1>Worker Dashboard</h1>
+                    <p>Your ServiceHub workspace</p>
+                </div>
+                <div class="topbar-account">
+                    <span class="online-dot"></span>
+                    <span>Domestic Worker</span>
+                    <div class="avatar avatar-top" id="topAvatar">DW</div>
+                </div>
+            </header>
+
+            <section class="dashboard-content" id="overview">
+                <div class="welcome-banner">
+                    <div class="welcome-copy">
+                        <span class="eyebrow">YOUR WORKSPACE</span>
+                        <h2>Welcome back, <span id="welcomeName">there</span>!</h2>
+                        <p>Your worker account is approved. You can review your registration details below.</p>
+                    </div>
+                    <div class="welcome-art"><i class="fa-solid fa-house-chimney-user"></i></div>
+                </div>
+
+                <div class="section-title">
+                    <div><h2>Account Overview</h2><p>A quick look at your ServiceHub account.</p></div>
+                </div>
+
+                <div class="overview-grid">
+                    <article class="overview-card">
+                        <div class="overview-icon blue"><i class="fa-solid fa-user-check"></i></div>
+                        <div><span>Account Status</span><strong class="status-active" id="accountStatus">Approved</strong></div>
+                    </article>
+                    <article class="overview-card">
+                        <div class="overview-icon green"><i class="fa-solid fa-briefcase"></i></div>
+                        <div><span>Primary Service</span><strong id="primaryService">—</strong></div>
+                    </article>
+                    <article class="overview-card">
+                        <div class="overview-icon orange"><i class="fa-regular fa-clock"></i></div>
+                        <div><span>Availability</span><strong id="availability">—</strong></div>
+                    </article>
+                </div>
+
+                <section class="profile-section" id="my-profile">
+                    <div class="section-title profile-heading">
+                        <div><h2>My Profile</h2><p>Information submitted during your registration.</p></div>
+                        <span class="verified-pill"><i class="fa-solid fa-circle-check"></i> Verified account</span>
+                    </div>
+
+                    <div class="profile-card">
+                        <div class="profile-identity">
+                            <div class="avatar avatar-large" id="profileAvatar">DW</div>
+                            <div><h3 id="profileName">Domestic Worker</h3><p id="profileEmail">—</p><span class="profile-role">Domestic Worker</span></div>
+                        </div>
+
+                        <div class="details-grid">
+                            <div class="detail-item"><span>Phone Number</span><strong id="profilePhone">—</strong></div>
+                            <div class="detail-item"><span>Date of Birth</span><strong id="profileDob">—</strong></div>
+                            <div class="detail-item"><span>Gender</span><strong id="profileGender">—</strong></div>
+                            <div class="detail-item"><span>Experience</span><strong id="profileExperience">—</strong></div>
+                            <div class="detail-item"><span>Availability</span><strong id="profileAvailability">—</strong></div>
+                            <div class="detail-item"><span>Primary Service</span><strong id="profileService">—</strong></div>
+                            <div class="detail-item full-width"><span>Additional Skills</span><strong id="profileSkills">—</strong></div>
+                            <div class="detail-item full-width"><span>Address</span><strong id="profileAddress">—</strong></div>
+                        </div>
+                    </div>
+                </section>
+
+                <footer class="worker-footer">© 2027 ServiceHub. All rights reserved.</footer>
+            </section>
+        </main>
+    </div>
+    <script src="js/domestic-worker-dashboard.js"></script>
+</body>
+</html>
