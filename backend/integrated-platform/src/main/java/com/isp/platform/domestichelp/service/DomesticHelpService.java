@@ -103,6 +103,7 @@ public class DomesticHelpService {
             worker.setExperienceYears(experienceYears);
             worker.setAvailability(availability.trim());
             worker.setPrimaryService(primaryService.trim());
+
             worker.setAdditionalSkills(
                     additionalSkills == null
                             ? ""
@@ -130,6 +131,74 @@ public class DomesticHelpService {
                     e
             );
         }
+    }
+
+    // ==========================================
+    // DOMESTIC WORKER AUTHENTICATION
+    // ==========================================
+
+    @Transactional(readOnly = true)
+    public DomesticUser authenticateWorker(
+            String email,
+            String password) {
+
+        if (email == null || email.isBlank()
+                || password == null || password.isBlank()) {
+
+            throw new IllegalArgumentException(
+                    "Email and password are required."
+            );
+        }
+
+        String normalizedEmail = email.trim().toLowerCase();
+
+        DomesticUser worker = domesticUserRepository
+                .findByEmail(normalizedEmail)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Invalid email or password."
+                ));
+
+        // Verify account role
+        if (worker.getRole() != DomesticRole.DOMESTIC_WORKER) {
+
+            throw new IllegalArgumentException(
+                    "This account is not registered as a Domestic Worker."
+            );
+        }
+
+        // Verify password
+        if (!passwordEncoder.matches(
+                password,
+                worker.getPassword())) {
+
+            throw new IllegalArgumentException(
+                    "Invalid email or password."
+            );
+        }
+
+        // Check admin approval status
+        if (worker.getStatus() == AccountStatus.PENDING) {
+
+            throw new IllegalStateException(
+                    "Your application is waiting for admin approval."
+            );
+        }
+
+        if (worker.getStatus() == AccountStatus.REJECTED) {
+
+            throw new IllegalStateException(
+                    "Your Domestic Worker application has been rejected."
+            );
+        }
+
+        if (worker.getStatus() != AccountStatus.ACTIVE) {
+
+            throw new IllegalStateException(
+                    "Your account is not active."
+            );
+        }
+
+        return worker;
     }
 
     // ==========================================
@@ -336,7 +405,10 @@ public class DomesticHelpService {
 
         if (dateOfBirth == null
                 || dateOfBirth.isAfter(LocalDate.now())
-                || Period.between(dateOfBirth, LocalDate.now()).getYears() < 18) {
+                || Period.between(
+                        dateOfBirth,
+                        LocalDate.now()
+                ).getYears() < 18) {
 
             throw new IllegalArgumentException(
                     "Domestic Worker must be at least 18 years old."
@@ -394,6 +466,10 @@ public class DomesticHelpService {
             );
         }
     }
+
+    // ==========================================
+    // COMMON VALIDATION HELPER
+    // ==========================================
 
     private boolean isBlank(String value) {
         return value == null || value.isBlank();

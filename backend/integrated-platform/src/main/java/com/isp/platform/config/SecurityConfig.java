@@ -32,16 +32,25 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
+    public SecurityConfig(
+            JwtAuthenticationFilter jwtAuthenticationFilter) {
+
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
     }
+
+    // ==========================================
+    // PASSWORD ENCODER
+    // ==========================================
 
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
-    // CORS configuration
+    // ==========================================
+    // CORS CONFIGURATION
+    // ==========================================
+
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
 
@@ -67,7 +76,9 @@ public class SecurityConfig {
                 "Accept"
         ));
 
-        configuration.setExposedHeaders(List.of("Authorization"));
+        configuration.setExposedHeaders(List.of(
+                "Authorization"
+        ));
 
         configuration.setAllowCredentials(false);
 
@@ -79,40 +90,89 @@ public class SecurityConfig {
         return source;
     }
 
+    // ==========================================
+    // SECURITY FILTER CHAIN
+    // ==========================================
+
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http)
-            throws Exception {
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http) throws Exception {
 
         http
+
+            // Enable CORS
             .cors(Customizer.withDefaults())
 
+            // Disable CSRF for stateless REST APIs
             .csrf(AbstractHttpConfigurer::disable)
 
+            // Disable default login mechanisms
             .formLogin(AbstractHttpConfigurer::disable)
-
             .httpBasic(AbstractHttpConfigurer::disable)
 
+            // JWT-based stateless authentication
             .sessionManagement(session ->
-                session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                session.sessionCreationPolicy(
+                    SessionCreationPolicy.STATELESS
+                )
             )
+
+            // ==================================
+            // URL AUTHORIZATION RULES
+            // ==================================
 
             .authorizeHttpRequests(auth -> auth
 
-                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-
-                .requestMatchers("/api/auth/**").permitAll()
+                // Allow browser preflight requests
                 .requestMatchers(
-    "/api/rental/provider/register",
-    "/api/rental/tenant/register",
-    "/api/rental/login"
-).permitAll()
+                    HttpMethod.OPTIONS,
+                    "/**"
+                ).permitAll()
 
+                // Existing authentication endpoints
+                .requestMatchers(
+                    "/api/auth/**"
+                ).permitAll()
+
+                // Rental Provider and Tenant registration/login
+                .requestMatchers(
+                    "/api/rental/provider/register",
+                    "/api/rental/tenant/register",
+                    "/api/rental/login"
+                ).permitAll()
+
+                // Teacher application submission
                 .requestMatchers(
                     "/api/teacher-applications/apply"
                 ).permitAll()
-                .requestMatchers("/api/public/**").permitAll()
+
+                // Existing public APIs
+                .requestMatchers(
+                    "/api/public/**"
+                ).permitAll()
+
+                // ==================================
+                // DOMESTIC HELP MODULE
+                // ==================================
+
+                // Domestic Worker registration and login
+                .requestMatchers(
+                    "/api/domestic-help/worker/register",
+                    "/api/domestic-help/worker/login"
+                ).permitAll()
+
+                // Domestic Help admin operations
+                .requestMatchers(
+                    "/api/domestic-help/admin/**"
+                ).hasRole("ADMIN")
+
+                // All remaining endpoints require authentication
                 .anyRequest().authenticated()
             )
+
+            // ==================================
+            // JWT AUTHENTICATION FILTER
+            // ==================================
 
             .addFilterBefore(
                 jwtAuthenticationFilter,

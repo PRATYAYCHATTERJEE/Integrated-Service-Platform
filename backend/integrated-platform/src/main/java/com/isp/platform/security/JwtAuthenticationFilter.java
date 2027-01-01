@@ -3,6 +3,11 @@ package com.isp.platform.security;
 
 import com.isp.platform.entity.User;
 import com.isp.platform.repository.UserRepository;
+import com.isp.platform.domestichelp.entity.DomesticUser;
+import com.isp.platform.domestichelp.repository.DomesticUserRepository;
+
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -23,12 +28,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final UserRepository userRepository;
+    private final DomesticUserRepository domesticUserRepository;
 
     public JwtAuthenticationFilter(
             JwtService jwtService,
-            UserRepository userRepository) {
+            UserRepository userRepository,
+            DomesticUserRepository domesticUserRepository) {
+
         this.jwtService = jwtService;
         this.userRepository = userRepository;
+        this.domesticUserRepository = domesticUserRepository;
     }
 
     @Override
@@ -53,27 +62,66 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             if (email != null &&
                     SecurityContextHolder.getContext().getAuthentication() == null) {
 
-                User user = userRepository.findByEmail(email).orElse(null);
+                // Identify which module issued the token.
+                String module = jwtService.extractClaim(
+                        token,
+                        claims -> claims.get("module", String.class)
+                );
 
-                if (user != null && jwtService.isTokenValid(token, user)) {
+                if ("DOMESTIC_HELP".equals(module)) {
 
-                    var authentication =
-                            new UsernamePasswordAuthenticationToken(
-                                    email,
-                                    null,
-                                    List.of(new SimpleGrantedAuthority(
-                                            "ROLE_" + user.getRole().name()))
-                            );
+                    // Domestic Help authentication
+                    DomesticUser domesticUser = domesticUserRepository
+                            .findByEmail(email)
+                            .orElse(null);
 
-                    SecurityContextHolder.getContext()
-                            .setAuthentication(authentication);
+                    if (domesticUser != null
+                            && domesticUser.getRole()
+                            == DomesticUser.DomesticRole.DOMESTIC_WORKER
+                            && domesticUser.getStatus()
+                            == DomesticUser.AccountStatus.ACTIVE
+                            && jwtService.isDomesticTokenValid(token, domesticUser)) {
+
+                        setAuthentication(
+                                email,
+                                domesticUser.getRole().name()
+                        );
+                    }
+
+                } else if (module == null) {
+
+                    // Existing main platform authentication
+                    User user = userRepository.findByEmail(email).orElse(null);
+
+                    if (user != null && jwtService.isTokenValid(token, user)) {
+
+                        setAuthentication(
+                                email,
+                                user.getRole().name()
+                        );
+                    }
                 }
             }
-        } catch (io.jsonwebtoken.JwtException |
-                 IllegalArgumentException e) {
+
+        } catch (JwtException | IllegalArgumentException e) {
             SecurityContextHolder.clearContext();
         }
 
         filterChain.doFilter(request, response);
+    }
+
+    private void setAuthentication(String email, String role) {
+
+        UsernamePasswordAuthenticationToken authentication =
+                new UsernamePasswordAuthenticationToken(
+                        email,
+                        null,
+                        List.of(
+                                new SimpleGrantedAuthority("ROLE_" + role)
+                        )
+                );
+
+        SecurityContextHolder.getContext()
+                .setAuthentication(authentication);
     }
 }
