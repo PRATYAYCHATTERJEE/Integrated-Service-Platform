@@ -89,6 +89,15 @@
     <span class="nav-count" id="pendingRoomCount">0</span>
 
 </a>
+
+            <!-- DOMESTIC WORKER APPROVAL -->
+            <a href="#servant-approval"
+               class="nav-link"
+               data-section="servant-approval">
+                <i class="fa-solid fa-user-check"></i>
+                <span>Servant Approval</span>
+                <span class="nav-count" id="pendingServantCount">0</span>
+            </a>
         </nav>
 
         <button class="logout-btn" id="adminLogout">
@@ -607,6 +616,82 @@
     </section>
 
 </section>
+
+
+        <!-- DOMESTIC WORKER APPROVAL -->
+        <section class="dashboard-content dashboard-view"
+                 id="servant-approval"
+                 data-view="servant-approval"
+                 hidden>
+
+            <div class="page-heading">
+                <div>
+                    <h1>Servant Approval</h1>
+                    <p>Review and manage Domestic Worker registration applications.</p>
+                </div>
+            </div>
+
+            <section class="applications-section">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Domestic Worker Applications</h2>
+                        <p>Verify worker information and approve or reject applications.</p>
+                    </div>
+
+                    <button class="refresh-btn"
+                            id="refreshServantApplications"
+                            type="button">
+                        <i class="fa-solid fa-rotate"></i>
+                        Refresh
+                    </button>
+                </div>
+
+                <div class="application-toolbar">
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="search"
+                               id="servantApplicationSearch"
+                               placeholder="Search by worker name, email or phone...">
+                    </div>
+
+                    <select id="servantApplicationStatusFilter">
+                        <option value="ALL">All Applications</option>
+                        <option value="PENDING">Pending</option>
+                        <option value="ACTIVE">Approved</option>
+                        <option value="REJECTED">Rejected</option>
+                    </select>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Worker</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Primary Service</th>
+                                <th>Experience</th>
+                                <th>Location</th>
+                                <th>Applied Date</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="servantApplicationsTableBody">
+                            <tr>
+                                <td colspan="9" class="empty-state">
+                                    <i class="fa-solid fa-spinner fa-spin"></i>
+                                    <p>Loading Domestic Worker applications...</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </section>
+        </section>
 
 
         <!-- FOOTER -->
