@@ -134,6 +134,17 @@ public class DomesticHelpService {
     }
 
     // ==========================================
+    // ADMIN - LIST DOMESTIC WORKER APPLICATIONS
+    // ==========================================
+
+    @Transactional(readOnly = true)
+    public java.util.List<DomesticUser> getWorkerApplications() {
+        return domesticUserRepository.findByRoleOrderByCreatedAtDesc(
+                DomesticRole.DOMESTIC_WORKER
+        );
+    }
+
+    // ==========================================
     // DOMESTIC WORKER AUTHENTICATION
     // ==========================================
 
