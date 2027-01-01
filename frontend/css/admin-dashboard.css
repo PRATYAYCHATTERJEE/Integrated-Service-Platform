@@ -1441,3 +1441,40 @@ body.modal-open {
         grid-column: auto;
     }
 }
+
+
+/* =========================================
+   DOMESTIC WORKER / SERVANT APPROVAL
+========================================= */
+
+#servantApplicationsTableBody .worker-name {
+    color: var(--text);
+    font-weight: 700;
+}
+
+#servantApplicationsTableBody .worker-location {
+    white-space: nowrap;
+}
+
+#servantApplicationsTableBody .status-badge.pending {
+    background: #fff3e3;
+    color: #c47b19;
+}
+
+#servantApplicationsTableBody .status-badge.active {
+    background: #e5f8ee;
+    color: #15945b;
+}
+
+#servantApplicationsTableBody .status-badge.rejected {
+    background: #ffeaea;
+    color: #dc2626;
+}
+
+#servantApplicationsTableBody .action-cell {
+    white-space: nowrap;
+}
+
+#servantApplicationsTableBody .action-btn {
+    margin: 2px;
+}
