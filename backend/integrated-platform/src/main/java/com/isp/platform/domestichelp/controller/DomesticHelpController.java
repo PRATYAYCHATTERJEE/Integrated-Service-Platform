@@ -347,6 +347,11 @@ public class DomesticHelpController {
         data.put("state", user.getState());
         data.put("pincode", user.getPincode());
 
+        data.put("householdType", user.getHouseholdType());
+        data.put("preferredWorker", user.getPreferredWorker());
+        data.put("workerTypes", user.getWorkerTypes());
+        data.put("additionalRequirements", user.getAdditionalRequirements());
+
         data.put("role", user.getRole().name());
         data.put("status", user.getStatus().name());
 
