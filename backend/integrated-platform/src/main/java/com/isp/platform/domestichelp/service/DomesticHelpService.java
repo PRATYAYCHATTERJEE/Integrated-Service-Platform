@@ -225,6 +225,18 @@ public class DomesticHelpService {
     }
 
     // ==========================================
+    // ==========================================
+    // HOUSEHOLD OWNER - LIST APPROVED WORKERS
+    // ==========================================
+
+    @Transactional(readOnly = true)
+    public java.util.List<DomesticUser> getAvailableWorkers() {
+        return domesticUserRepository.findByRoleAndStatusOrderByCreatedAtDesc(
+                DomesticRole.DOMESTIC_WORKER,
+                AccountStatus.ACTIVE
+        );
+    }
+
     // ADMIN - LIST DOMESTIC WORKER APPLICATIONS
     // ==========================================
 
