@@ -46,14 +46,6 @@ document.addEventListener("DOMContentLoaded", function () {
         loginMessage.textContent = "";
         loginMessage.className = "login-message";
 
-        if (selectedRole !== "DOMESTIC_WORKER") {
-            showMessage(
-                "Household Owner login is not connected yet. Please use the Domestic Worker option.",
-                "error"
-            );
-            return;
-        }
-
         if (!email || !password) {
             showMessage("Please enter your email address and password.", "error");
             return;
@@ -63,7 +55,11 @@ document.addEventListener("DOMContentLoaded", function () {
         loginButton.innerHTML = '<span>Signing in...</span><i class="fa-solid fa-spinner fa-spin"></i>';
 
         try {
-            const response = await fetch(`${API_URL}/worker/login`, {
+            const loginPath = selectedRole === "DOMESTIC_OWNER"
+                ? "/owner/login"
+                : "/worker/login";
+
+            const response = await fetch(API_URL + loginPath, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ email, password })
@@ -75,38 +71,41 @@ document.addEventListener("DOMContentLoaded", function () {
                 throw new Error(data.message || "Unable to sign in. Please try again.");
             }
 
-            if (!data.success || !data.token || !data.worker) {
+            const account = selectedRole === "DOMESTIC_OWNER"
+                ? data.owner
+                : data.worker;
+
+            if (!data.success || !data.token || !account) {
                 throw new Error("The server returned an incomplete login response.");
             }
 
-            if (data.worker.role !== "DOMESTIC_WORKER" ||
-                data.worker.status !== "ACTIVE") {
-                throw new Error("This account is not approved for Domestic Worker access.");
+            if (account.role !== selectedRole || account.status !== "ACTIVE") {
+                throw new Error("This account does not have active access for the selected account type.");
             }
 
-            const domesticWorkerSession = {
+            const session = {
                 token: data.token,
                 tokenType: data.tokenType || "Bearer",
-                worker: data.worker,
+                account: account,
                 loggedIn: true
             };
 
+            const storageKey = selectedRole === "DOMESTIC_OWNER"
+                ? "domesticOwnerSession"
+                : "domesticWorkerSession";
+
             if (rememberMe) {
-                localStorage.setItem(
-                    "domesticWorkerSession",
-                    JSON.stringify(domesticWorkerSession)
-                );
-                sessionStorage.removeItem("domesticWorkerSession");
+                localStorage.setItem(storageKey, JSON.stringify(session));
+                sessionStorage.removeItem(storageKey);
             } else {
-                sessionStorage.setItem(
-                    "domesticWorkerSession",
-                    JSON.stringify(domesticWorkerSession)
-                );
-                localStorage.removeItem("domesticWorkerSession");
+                sessionStorage.setItem(storageKey, JSON.stringify(session));
+                localStorage.removeItem(storageKey);
             }
 
             showMessage("Login successful! Opening your dashboard...", "success");
-            window.location.href = "domestic-worker-dashboard.html";
+            window.location.href = selectedRole === "DOMESTIC_OWNER"
+                ? "domestic-owner-dashboard.html"
+                : "domestic-worker-dashboard.html";
 
         } catch (error) {
             showMessage(error.message || "Something went wrong. Please try again.", "error");
@@ -123,6 +122,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function showMessage(message, type) {
         loginMessage.textContent = message;
-        loginMessage.className = `login-message ${type}`;
+        loginMessage.className = "login-message " + type;
     }
 });
