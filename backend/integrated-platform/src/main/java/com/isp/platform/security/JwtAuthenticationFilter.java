@@ -76,8 +76,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                             .orElse(null);
 
                     if (domesticUser != null
-                            && domesticUser.getRole()
-                            == DomesticUser.DomesticRole.DOMESTIC_WORKER
+                            && (domesticUser.getRole()
+                                == DomesticUser.DomesticRole.DOMESTIC_WORKER
+                                || domesticUser.getRole()
+                                == DomesticUser.DomesticRole.DOMESTIC_OWNER)
                             && domesticUser.getStatus()
                             == DomesticUser.AccountStatus.ACTIVE
                             && jwtService.isDomesticTokenValid(token, domesticUser)) {
