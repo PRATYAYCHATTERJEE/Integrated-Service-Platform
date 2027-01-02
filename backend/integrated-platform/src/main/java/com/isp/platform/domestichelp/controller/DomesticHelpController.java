@@ -293,6 +293,31 @@ public class DomesticHelpController {
     }
 
     // ==========================================
+    // ==========================================
+    // HOUSEHOLD OWNER - BROWSE APPROVED WORKERS
+    // ==========================================
+
+    @GetMapping("/workers/available")
+    @PreAuthorize("hasRole('DOMESTIC_OWNER')")
+    public ResponseEntity<?> getAvailableWorkers() {
+        java.util.List<Map<String, Object>> workers =
+                domesticHelpService.getAvailableWorkers().stream()
+                        .map(worker -> {
+                            Map<String, Object> data = new HashMap<>();
+                            data.put("id", worker.getId());
+                            data.put("fullName", worker.getFullName());
+                            data.put("experienceYears", worker.getExperienceYears());
+                            data.put("availability", worker.getAvailability());
+                            data.put("primaryService", worker.getPrimaryService());
+                            data.put("additionalSkills", worker.getAdditionalSkills());
+                            data.put("city", worker.getCity());
+                            data.put("state", worker.getState());
+                            return data;
+                        })
+                        .toList();
+        return ResponseEntity.ok(workers);
+    }
+
     // ADMIN - REVIEW WORKER APPLICATION
     // ==========================================
 
