@@ -65,7 +65,16 @@
 
     <section class="dashboard-view" id="find-servant" data-view="find-servant" hidden>
       <div class="page-heading"><div><span class="eyebrow">DISCOVER SUPPORT</span><h2>Find a Home Servant</h2><p>Explore domestic workers who can help with your household needs.</p></div></div>
-      <div class="content-card discovery-card"><div class="empty-illustration"><i class="fa-solid fa-magnifying-glass"></i></div><h3>Worker discovery is coming next</h3><p>Your account is ready. We're preparing the worker directory and matching process so you can browse available workers and review their services.</p><span class="feature-note"><i class="fa-solid fa-circle-info"></i> Worker listings will appear here once the discovery feature is connected to the backend.</span></div>
+      <div class="worker-discovery">
+<div class="worker-toolbar">
+<label class="worker-search"><i class="fa-solid fa-magnifying-glass"></i><input id="workerSearch" type="search" placeholder="Search by name, service or location..." autocomplete="off"></label>
+<select id="workerServiceFilter" aria-label="Filter workers by service"><option value="">All services</option></select>
+<button class="worker-refresh" id="refreshWorkers" type="button"><i class="fa-solid fa-rotate"></i> Refresh</button>
+</div>
+<p class="worker-results-meta" id="workerResultsMeta">Loading approved domestic workers...</p>
+<div class="worker-grid" id="workerGrid" aria-live="polite"></div>
+<div class="worker-empty" id="workerEmpty" hidden><div class="empty-illustration"><i class="fa-solid fa-magnifying-glass"></i></div><h3 id="workerEmptyTitle">No approved workers found</h3><p id="workerEmptyText">Approved domestic workers will appear here when available.</p></div>
+</div>
     </section>
 
     <section class="dashboard-view" id="my-servants" data-view="my-servants" hidden>
