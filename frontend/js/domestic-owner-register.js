@@ -35,11 +35,11 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     phoneInput.addEventListener("input", () => {
-        phoneInput.value = phoneInput.value.replace(/\\D/g, "").slice(0, 10);
+        phoneInput.value = phoneInput.value.replace(/\D/g, "").slice(0, 10);
     });
 
     pincodeInput.addEventListener("input", () => {
-        pincodeInput.value = pincodeInput.value.replace(/\\D/g, "").slice(0, 6);
+        pincodeInput.value = pincodeInput.value.replace(/\D/g, "").slice(0, 6);
     });
 
     function calculateAge(value) {
@@ -86,11 +86,11 @@ document.addEventListener("DOMContentLoaded", () => {
             showMessage("Please enter a valid full name.", "error");
             return;
         }
-        if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
             showMessage("Please enter a valid email address.", "error");
             return;
         }
-        if (!/^[6-9]\\d{9}$/.test(phoneInput.value)) {
+        if (!/^[6-9]\d{9}$/.test(phoneInput.value)) {
             showMessage("Please enter a valid 10-digit Indian mobile number.", "error");
             phoneInput.focus();
             return;
@@ -108,7 +108,7 @@ document.addEventListener("DOMContentLoaded", () => {
             showMessage("Please enter your complete address.", "error");
             return;
         }
-        if (!/^\\d{6}$/.test(pincodeInput.value)) {
+        if (!/^\d{6}$/.test(pincodeInput.value)) {
             showMessage("Please enter a valid 6-digit PIN code.", "error");
             pincodeInput.focus();
             return;
