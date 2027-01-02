@@ -151,6 +151,52 @@ public class DomesticHelpController {
     }
 
     // ==========================================
+    // DOMESTIC OWNER REGISTRATION
+    // ==========================================
+
+    @PostMapping(
+        value = "/owner/register",
+        consumes = MediaType.MULTIPART_FORM_DATA_VALUE
+    )
+    public ResponseEntity<?> registerOwner(
+            @RequestParam("fullName") String fullName,
+            @RequestParam("email") String email,
+            @RequestParam("phone") String phone,
+            @RequestParam("dateOfBirth")
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateOfBirth,
+            @RequestParam("gender") String gender,
+            @RequestParam(value = "profilePhoto", required = false) MultipartFile profilePhoto,
+            @RequestParam("householdType") String householdType,
+            @RequestParam("preferredWorker") String preferredWorker,
+            @RequestParam("workerTypes") String workerTypes,
+            @RequestParam(value = "additionalRequirements", required = false) String additionalRequirements,
+            @RequestParam("address") String address,
+            @RequestParam("city") String city,
+            @RequestParam("state") String state,
+            @RequestParam("pincode") String pincode,
+            @RequestParam("password") String password) {
+
+        try {
+            DomesticUser owner = domesticHelpService.registerOwner(
+                    fullName, email, phone, dateOfBirth, gender, profilePhoto,
+                    householdType, preferredWorker, workerTypes, additionalRequirements,
+                    address, city, state, pincode, password);
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("message", "Household Owner account created successfully. You can now sign in.");
+            response.put("owner", createUserResponse(owner));
+
+            return ResponseEntity.status(HttpStatus.CREATED).body(response);
+
+        } catch (IllegalArgumentException e) {
+            return errorResponse(HttpStatus.BAD_REQUEST, e.getMessage());
+        } catch (IllegalStateException e) {
+            return errorResponse(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage());
+        }
+    }
+
+    // ==========================================
     // DOMESTIC WORKER LOGIN
     // ==========================================
 
