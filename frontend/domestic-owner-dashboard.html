@@ -1,84 +1,97 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Domestic Owner Dashboard | ServiceHub</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        *{box-sizing:border-box;margin:0;padding:0}
-        body{font-family:Inter,sans-serif;background:#f4f7fb;color:#17243b;min-height:100vh}
-        header{height:76px;background:#fff;border-bottom:1px solid #e7edf5;display:flex;align-items:center;justify-content:space-between;padding:0 6%;box-shadow:0 3px 14px rgba(20,45,80,.04)}
-        .brand{font-size:24px;font-weight:800;color:#087e78;text-decoration:none}
-        .logout{border:0;background:#eaf5f4;color:#087e78;padding:11px 19px;border-radius:9px;font-weight:700;cursor:pointer}
-        main{max-width:1100px;margin:55px auto;padding:0 24px}
-        .eyebrow{color:#087e78;font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
-        h1{font-size:clamp(30px,4vw,42px);margin:12px 0}
-        .sub{color:#718096;line-height:1.7}
-        .welcome{background:linear-gradient(120deg,#087e78,#0d5d70);color:white;border-radius:20px;padding:38px;margin-top:30px;box-shadow:0 18px 40px rgba(8,126,120,.16)}
-        .welcome .eyebrow{color:#b9f3e8}
-        .welcome h2{font-size:28px;margin:12px 0}
-        .welcome p{color:#e0f7f3;line-height:1.7}
-        .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:24px}
-        .card{background:#fff;border:1px solid #e8edf4;border-radius:16px;padding:24px;min-height:135px}
-        .card h3{font-size:16px;margin-bottom:10px}
-        .card p{font-size:14px;color:#718096;line-height:1.6}
-        @media(max-width:600px){header{padding:0 20px}main{margin:32px auto}.welcome{padding:26px}}
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Household Dashboard | ServiceHub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/domestic-owner-dashboard.css">
 </head>
 <body>
-    <header>
-        <a class="brand" href="index.html">ServiceHub</a>
-        <button class="logout" id="logoutButton">Log out</button>
+<div class="owner-layout">
+  <aside class="owner-sidebar" id="ownerSidebar">
+    <a class="brand" href="index.html"><i class="fa-solid fa-handshake-angle"></i><span>ServiceHub</span></a>
+    <div class="sidebar-profile">
+      <div class="avatar avatar-small" id="sidebarAvatar">HO</div>
+      <div class="profile-copy"><strong id="sidebarOwnerName">Household Owner</strong><span>Household account</span></div>
+    </div>
+    <p class="sidebar-label">WORKSPACE</p>
+    <nav class="owner-nav" aria-label="Household dashboard navigation">
+      <a href="#overview" class="nav-link active" data-section="overview"><i class="fa-solid fa-house"></i><span>Overview</span></a>
+      <a href="#find-servant" class="nav-link" data-section="find-servant"><i class="fa-solid fa-magnifying-glass"></i><span>Find a Home Servant</span></a>
+      <a href="#my-servants" class="nav-link" data-section="my-servants"><i class="fa-solid fa-people-group"></i><span>My Servants</span><span class="nav-count" id="servantCount">0</span></a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="support-card"><i class="fa-regular fa-circle-question"></i><strong>Need assistance?</strong><span>We're here to help you manage household support.</span></div>
+      <button class="logout-button" id="ownerLogout" type="button"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sign out</button>
+    </div>
+  </aside>
+
+  <main class="owner-main">
+    <header class="owner-topbar">
+      <button class="mobile-menu" id="mobileMenu" type="button" aria-label="Open navigation"><i class="fa-solid fa-bars"></i></button>
+      <div class="topbar-heading"><h1>Household Dashboard</h1><p>Your personal space to manage domestic help.</p></div>
+      <div class="topbar-actions">
+        <div class="notification-wrap">
+          <button class="icon-button" id="notificationButton" type="button" aria-label="Notifications" aria-expanded="false"><i class="fa-regular fa-bell"></i><span class="notification-dot" id="notificationDot" hidden></span></button>
+          <div class="notification-panel" id="notificationPanel" hidden>
+            <div class="notification-heading"><strong>Notifications</strong><span>Updates</span></div>
+            <div class="notification-empty"><i class="fa-regular fa-bell-slash"></i><strong>You're all caught up</strong><span>New updates about your household services will appear here.</span></div>
+          </div>
+        </div>
+        <button class="account-menu" id="profileShortcut" type="button" aria-label="Open profile section">
+          <span class="account-name" id="topbarOwnerName">Household Owner</span><span class="avatar avatar-top" id="topAvatar">HO</span>
+        </button>
+      </div>
     </header>
-    <main>
-        <span class="eyebrow">Domestic Help • Household Owner</span>
-        <h1 id="welcomeTitle">Welcome to your dashboard</h1>
-        <p class="sub">Manage your household support and find trusted domestic workers through ServiceHub.</p>
-        <section class="welcome">
-            <span class="eyebrow">YOUR SERVICEHUB ACCOUNT</span>
-            <h2 id="welcomeName">Welcome back!</h2>
-            <p>Your Household Owner account is active. Your dashboard is ready for the next stage of domestic help services.</p>
-        </section>
-        <section class="grid">
-            <article class="card"><h3>Find Domestic Workers</h3><p>Explore available workers based on the services your household needs.</p></article>
-            <article class="card"><h3>Your Requirements</h3><p>Review the household preferences and worker types submitted during registration.</p></article>
-            <article class="card"><h3>Profile</h3><p id="profileSummary">Your account details will appear here.</p></article>
-        </section>
-    </main>
-    <script>
-        (function () {
-            const key = "domesticOwnerSession";
-            const session = sessionStorage.getItem(key) || localStorage.getItem(key);
-            if (!session) {
-                window.location.replace("domestic-login.html");
-                return;
-            }
-            let account;
-            try {
-                const parsed = JSON.parse(session);
-                account = parsed.account;
-                if (!parsed.loggedIn || !account || account.role !== "DOMESTIC_OWNER") {
-                    throw new Error("Invalid owner session");
-                }
-            } catch (error) {
-                sessionStorage.removeItem(key);
-                localStorage.removeItem(key);
-                window.location.replace("domestic-login.html");
-                return;
-            }
-            document.getElementById("welcomeTitle").textContent = "Welcome, " + account.fullName;
-            document.getElementById("welcomeName").textContent = "Hello, " + account.fullName + "!";
-            document.getElementById("profileSummary").textContent =
-                (account.email || "") + (account.city ? " • " + account.city : "");
-            document.getElementById("logoutButton").addEventListener("click", function () {
-                sessionStorage.removeItem(key);
-                localStorage.removeItem(key);
-                window.location.replace("domestic-login.html");
-            });
-        })();
-    </script>
+
+    <section class="dashboard-view active" id="overview" data-view="overview">
+      <div class="page-heading"><div><span class="eyebrow">YOUR HOUSEHOLD WORKSPACE</span><h2>Welcome back, <span id="welcomeName">there</span>!</h2><p>Find reliable help and keep your household support organised.</p></div><span class="date-chip" id="todayDate"></span></div>
+      <section class="welcome-banner">
+        <div class="welcome-copy"><span class="banner-eyebrow">SERVICEHUB • DOMESTIC HELP</span><h2>A little help makes<br>home feel even better.</h2><p>Discover trusted domestic workers for the services your household needs.</p><button class="banner-action" type="button" data-go="find-servant">Find a home servant <i class="fa-solid fa-arrow-right"></i></button></div>
+        <div class="welcome-art"><i class="fa-solid fa-house-chimney-user"></i></div>
+      </section>
+      <div class="section-heading"><div><h3>Your workspace</h3><p>Quick access to your household services.</p></div></div>
+      <div class="overview-grid">
+        <button class="overview-card" type="button" data-go="find-servant"><span class="overview-icon blue"><i class="fa-solid fa-magnifying-glass"></i></span><span class="card-copy"><strong>Find a Home Servant</strong><small>Explore workers for your household needs.</small></span><i class="fa-solid fa-arrow-up-right-from-square card-arrow"></i></button>
+        <button class="overview-card" type="button" data-go="my-servants"><span class="overview-icon green"><i class="fa-solid fa-people-group"></i></span><span class="card-copy"><strong>My Servants</strong><small>View the workers connected to your household.</small></span><i class="fa-solid fa-arrow-up-right-from-square card-arrow"></i></button>
+        <button class="overview-card" type="button" data-go="profile"><span class="overview-icon purple"><i class="fa-regular fa-user"></i></span><span class="card-copy"><strong>My Profile</strong><small>Review your household account details.</small></span><i class="fa-solid fa-arrow-up-right-from-square card-arrow"></i></button>
+      </div>
+      <section class="account-strip"><div class="strip-icon"><i class="fa-solid fa-shield-heart"></i></div><div><strong>Your account is active</strong><p>You can use your Household Owner account to access domestic help services.</p></div><span class="active-pill"><i class="fa-solid fa-circle-check"></i> Active</span></section>
+    </section>
+
+    <section class="dashboard-view" id="find-servant" data-view="find-servant" hidden>
+      <div class="page-heading"><div><span class="eyebrow">DISCOVER SUPPORT</span><h2>Find a Home Servant</h2><p>Explore domestic workers who can help with your household needs.</p></div></div>
+      <div class="content-card discovery-card"><div class="empty-illustration"><i class="fa-solid fa-magnifying-glass"></i></div><h3>Worker discovery is coming next</h3><p>Your account is ready. We're preparing the worker directory and matching process so you can browse available workers and review their services.</p><span class="feature-note"><i class="fa-solid fa-circle-info"></i> Worker listings will appear here once the discovery feature is connected to the backend.</span></div>
+    </section>
+
+    <section class="dashboard-view" id="my-servants" data-view="my-servants" hidden>
+      <div class="page-heading"><div><span class="eyebrow">YOUR HOUSEHOLD TEAM</span><h2>My Servants</h2><p>Manage domestic workers connected with your household.</p></div></div>
+      <div class="content-card empty-list"><div class="empty-illustration"><i class="fa-solid fa-people-group"></i></div><h3>No servants added yet</h3><p>When you connect with a domestic worker, their details and service information will be available here.</p><button class="primary-button" type="button" data-go="find-servant">Explore home servants <i class="fa-solid fa-arrow-right"></i></button></div>
+    </section>
+
+    <section class="dashboard-view" id="profile" data-view="profile" hidden>
+      <div class="page-heading"><div><span class="eyebrow">ACCOUNT SETTINGS</span><h2>My Profile</h2><p>Your Household Owner registration information.</p></div></div>
+      <div class="content-card profile-card">
+        <div class="profile-identity"><div class="avatar avatar-large" id="profileAvatar">HO</div><div><h3 id="profileName">Household Owner</h3><p id="profileEmail">—</p><span class="role-pill">Household Owner</span></div></div>
+        <div class="details-grid">
+          <div class="detail-item"><span>Phone number</span><strong id="profilePhone">—</strong></div>
+          <div class="detail-item"><span>Date of birth</span><strong id="profileDob">—</strong></div>
+          <div class="detail-item"><span>Gender</span><strong id="profileGender">—</strong></div>
+          <div class="detail-item"><span>Household type</span><strong id="profileHousehold">—</strong></div>
+          <div class="detail-item"><span>Preferred worker</span><strong id="profilePreferred">—</strong></div>
+          <div class="detail-item"><span>Worker types</span><strong id="profileWorkerTypes">—</strong></div>
+          <div class="detail-item full-width"><span>Additional requirements</span><strong id="profileRequirements">—</strong></div>
+          <div class="detail-item full-width"><span>Address</span><strong id="profileAddress">—</strong></div>
+        </div>
+      </div>
+    </section>
+    <footer class="owner-footer">© 2027 ServiceHub. All rights reserved.</footer>
+  </main>
+</div>
+<script src="js/domestic-owner-dashboard.js"></script>
 </body>
 </html>
