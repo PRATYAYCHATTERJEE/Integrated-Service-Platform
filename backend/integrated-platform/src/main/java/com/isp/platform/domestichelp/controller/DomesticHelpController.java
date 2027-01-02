@@ -245,6 +245,37 @@ public class DomesticHelpController {
     }
 
     // ==========================================
+    // DOMESTIC OWNER LOGIN
+    // ==========================================
+
+    @PostMapping("/owner/login")
+    public ResponseEntity<?> ownerLogin(
+            @RequestBody Map<String, String> request) {
+        try {
+            DomesticUser owner = domesticHelpService.authenticateOwner(
+                    request.get("email"),
+                    request.get("password")
+            );
+
+            String token = jwtService.generateDomesticToken(owner);
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("message", "Login successful.");
+            response.put("token", token);
+            response.put("tokenType", "Bearer");
+            response.put("owner", createUserResponse(owner));
+
+            return ResponseEntity.ok(response);
+
+        } catch (IllegalArgumentException e) {
+            return errorResponse(HttpStatus.UNAUTHORIZED, e.getMessage());
+        } catch (IllegalStateException e) {
+            return errorResponse(HttpStatus.FORBIDDEN, e.getMessage());
+        }
+    }
+
+    // ==========================================
     // ADMIN - GET DOMESTIC WORKER APPLICATIONS
     // ==========================================
 
