@@ -134,6 +134,97 @@ public class DomesticHelpService {
     }
 
     // ==========================================
+    // DOMESTIC OWNER REGISTRATION
+    // ==========================================
+
+    public DomesticUser registerOwner(
+            String fullName,
+            String email,
+            String phone,
+            LocalDate dateOfBirth,
+            String gender,
+            MultipartFile profilePhoto,
+            String householdType,
+            String preferredWorker,
+            String workerTypes,
+            String additionalRequirements,
+            String address,
+            String city,
+            String state,
+            String pincode,
+            String password) {
+
+        if (isBlank(fullName) || fullName.trim().length() < 3) {
+            throw new IllegalArgumentException("Please enter a valid full name.");
+        }
+        if (email == null || email.isBlank()
+                || !email.trim().matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
+            throw new IllegalArgumentException("Please enter a valid email address.");
+        }
+        if (phone == null || !phone.trim().matches("[6-9][0-9]{9}")) {
+            throw new IllegalArgumentException("Please enter a valid 10-digit Indian mobile number.");
+        }
+        if (dateOfBirth == null || dateOfBirth.isAfter(LocalDate.now())
+                || Period.between(dateOfBirth, LocalDate.now()).getYears() < 18) {
+            throw new IllegalArgumentException("Household Owner must be at least 18 years old.");
+        }
+        if (isBlank(gender) || isBlank(householdType) || isBlank(preferredWorker)) {
+            throw new IllegalArgumentException("Please complete all required household details.");
+        }
+        if (isBlank(workerTypes)) {
+            throw new IllegalArgumentException("Please select at least one worker type.");
+        }
+        if (isBlank(address) || isBlank(city) || isBlank(state)) {
+            throw new IllegalArgumentException("Complete address details are required.");
+        }
+        if (pincode == null || !pincode.trim().matches("[0-9]{6}")) {
+            throw new IllegalArgumentException("Please enter a valid 6-digit PIN code.");
+        }
+        if (password == null || password.length() < 8) {
+            throw new IllegalArgumentException("Password must contain at least 8 characters.");
+        }
+
+        String normalizedEmail = email.trim().toLowerCase();
+        if (domesticUserRepository.existsByEmail(normalizedEmail)) {
+            throw new IllegalArgumentException("An account with this email already exists.");
+        }
+
+        String photoPath = null;
+        if (profilePhoto != null && !profilePhoto.isEmpty()) {
+            validateImage(profilePhoto);
+            try {
+                photoPath = saveImage(profilePhoto);
+            } catch (IOException e) {
+                throw new IllegalStateException("Unable to store profile photo. Please try again.", e);
+            }
+        }
+
+        DomesticUser owner = new DomesticUser();
+        owner.setFullName(fullName.trim());
+        owner.setEmail(normalizedEmail);
+        owner.setPhone(phone.trim());
+        owner.setDateOfBirth(dateOfBirth);
+        owner.setGender(gender.trim().toUpperCase());
+        owner.setProfilePhotoPath(photoPath);
+        owner.setHouseholdType(householdType.trim().toUpperCase());
+        owner.setPreferredWorker(preferredWorker.trim().toUpperCase());
+        owner.setWorkerTypes(workerTypes.trim());
+        owner.setAdditionalRequirements(
+                additionalRequirements == null ? "" : additionalRequirements.trim());
+        owner.setAddress(address.trim());
+        owner.setCity(city.trim());
+        owner.setState(state.trim());
+        owner.setPincode(pincode.trim());
+        owner.setPassword(passwordEncoder.encode(password));
+        owner.setRole(DomesticRole.DOMESTIC_OWNER);
+
+        // Household owners can use the platform immediately after registration.
+        owner.setStatus(AccountStatus.ACTIVE);
+
+        return domesticUserRepository.save(owner);
+    }
+
+    // ==========================================
     // ADMIN - LIST DOMESTIC WORKER APPLICATIONS
     // ==========================================
 
