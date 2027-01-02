@@ -304,6 +304,33 @@ public class DomesticHelpService {
     }
 
     // ==========================================
+    // DOMESTIC OWNER AUTHENTICATION
+    // ==========================================
+
+    @Transactional(readOnly = true)
+    public DomesticUser authenticateOwner(String email, String password) {
+        if (email == null || email.isBlank()
+                || password == null || password.isBlank()) {
+            throw new IllegalArgumentException("Email and password are required.");
+        }
+
+        String normalizedEmail = email.trim().toLowerCase();
+        DomesticUser owner = domesticUserRepository.findByEmail(normalizedEmail)
+                .orElseThrow(() -> new IllegalArgumentException("Invalid email or password."));
+
+        if (owner.getRole() != DomesticRole.DOMESTIC_OWNER) {
+            throw new IllegalArgumentException("This account is not registered as a Domestic Owner.");
+        }
+        if (!passwordEncoder.matches(password, owner.getPassword())) {
+            throw new IllegalArgumentException("Invalid email or password.");
+        }
+        if (owner.getStatus() != AccountStatus.ACTIVE) {
+            throw new IllegalStateException("Your Domestic Owner account is not active.");
+        }
+        return owner;
+    }
+
+    // ==========================================
     // ADMIN - APPROVE OR REJECT WORKER
     // ==========================================
 
