@@ -158,7 +158,8 @@ public class SecurityConfig {
                 // Domestic Worker registration and login
                 .requestMatchers(
                     "/api/domestic-help/worker/register",
-                    "/api/domestic-help/worker/login"
+                    "/api/domestic-help/worker/login",
+                    "/api/domestic-help/owner/register"
                 ).permitAll()
 
                 // Domestic Help admin operations
